@@ -10,14 +10,11 @@ apps/web/public/vision-assets/
 bun.lock
 *.bundle
 
-# Preserve historical material and generated registry/worker sources
-archive/
+# Preserve historical documentation and generated Worker bundles
+archive/youtv/web/public/
 docs/
 CHANGELOG.md
-apps/web/src/template/shadcn/
-apps/web/src/template/shadcn.css
 apps/worker/dashboard-worker.mjs
-scripts/upgrade-*
 
 # Generated design hook cache
 .impeccable/
