@@ -17,8 +17,8 @@ export class ProxyError extends Error {
 }
 
 function entries(csv?: string): string[] {
-  return (csv || "")
-    .split(",")
+  return (csv || '')
+    .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 }
@@ -26,17 +26,17 @@ function entries(csv?: string): string[] {
 function blockedHost(hostname: string): boolean {
   const host = hostname
     .toLowerCase()
-    .replace(/^\[|\]$/g, "")
-    .replace(/\.$/, "");
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
   if (
-    host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host.endsWith(".onion")
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.onion')
   )
     return true;
-  if (host.includes(":")) {
+  if (host.includes(':')) {
     // IPv6 literals: block all to avoid private ranges and ambiguity.
     return true;
   }
@@ -59,52 +59,52 @@ export function assertAllowedUrl(raw: string, env: ProxyEnv): URL {
   try {
     url = new URL(raw);
   } catch {
-    throw new ProxyError(400, "invalid_url", "Invalid source URL");
+    throw new ProxyError(400, 'invalid_url', 'Invalid source URL');
   }
   if (
-    !["https:", "http:"].includes(url.protocol) ||
+    !['https:', 'http:'].includes(url.protocol) ||
     url.username ||
     url.password
   )
     throw new ProxyError(
       400,
-      "invalid_url",
-      "Only HTTP(S) without embedded credentials is supported",
+      'invalid_url',
+      'Only HTTP(S) without embedded credentials is supported',
     );
   if (blockedHost(url.hostname))
     throw new ProxyError(
       403,
-      "blocked_host",
-      "Cloudflare Workers cannot fetch IP-literal URLs directly; private and local hosts are also blocked. Use a public DNS hostname.",
+      'blocked_host',
+      'Cloudflare Workers cannot fetch IP-literal URLs directly; private and local hosts are also blocked. Use a public DNS hostname.',
     );
   const allowed = entries(env.ALLOWED_HOSTS);
-  if (!allowed.length) allowed.push("*");
-  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (!allowed.length) allowed.push('*');
+  const host = url.hostname.toLowerCase().replace(/\.$/, '');
   if (
     !allowed.some(
       (pattern) =>
-        pattern === "*" ||
-        (pattern.startsWith("*.")
+        pattern === '*' ||
+        (pattern.startsWith('*.')
           ? host.endsWith(pattern.slice(1)) && host !== pattern.slice(2)
           : host === pattern),
     )
   ) {
     throw new ProxyError(
       403,
-      "host_not_allowed",
-      "Source host is not in ALLOWED_HOSTS",
+      'host_not_allowed',
+      'Source host is not in ALLOWED_HOSTS',
     );
   }
   return url;
 }
 
-const DEFAULT_WEB_ORIGIN = "https://mohammadrezaamani.github.io";
-const LOCAL_ORIGIN_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const DEFAULT_WEB_ORIGIN = 'https://mohammadrezaamani.github.io';
+const LOCAL_ORIGIN_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /** Default YouTV site + loopback development origins; extra origins are additive. */
 export function allowedOrigin(request: Request, env: ProxyEnv): string | null {
-  const origin = request.headers.get("Origin");
-  if (!origin || origin === "null") return null;
+  const origin = request.headers.get('Origin');
+  if (!origin || origin === 'null') return null;
   let parsed: URL;
   try {
     parsed = new URL(origin);
@@ -112,13 +112,13 @@ export function allowedOrigin(request: Request, env: ProxyEnv): string | null {
     return null;
   }
   if (
-    !["http:", "https:"].includes(parsed.protocol) ||
+    !['http:', 'https:'].includes(parsed.protocol) ||
     parsed.origin.toLowerCase() !== origin.toLowerCase()
   )
     return null;
   const list = entries(env.ALLOWED_ORIGINS);
   if (
-    list.includes("*") ||
+    list.includes('*') ||
     origin.toLowerCase() === DEFAULT_WEB_ORIGIN ||
     LOCAL_ORIGIN_HOSTS.has(parsed.hostname.toLowerCase()) ||
     list.includes(origin.toLowerCase())
@@ -128,45 +128,45 @@ export function allowedOrigin(request: Request, env: ProxyEnv): string | null {
 }
 
 export function assertOrigin(request: Request, env: ProxyEnv): void {
-  if (request.headers.has("Origin") && !allowedOrigin(request, env))
+  if (request.headers.has('Origin') && !allowedOrigin(request, env))
     throw new ProxyError(
       403,
-      "origin_not_allowed",
-      "Browser origin is not allowed",
+      'origin_not_allowed',
+      'Browser origin is not allowed',
     );
 }
 
 /** A missing/blank secret makes the personal Worker passwordless. */
 export function assertToken(token: string | null, env: ProxyEnv): void {
-  const expected = env.PROXY_TOKEN?.trim() || "";
+  const expected = env.PROXY_TOKEN?.trim() || '';
   if (!expected) return;
-  const candidate = token || "";
+  const candidate = token || '';
   let mismatch = candidate.length ^ expected.length;
   const length = Math.max(candidate.length, expected.length);
   for (let i = 0; i < length; i++)
     mismatch |= (candidate.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
   if (mismatch !== 0)
-    throw new ProxyError(401, "unauthorized", "Invalid proxy access token");
+    throw new ProxyError(401, 'unauthorized', 'Invalid proxy access token');
 }
 
 export function corsHeaders(request: Request, env: ProxyEnv): Headers {
   const h = new Headers({
-    Vary: "Origin",
-    "Referrer-Policy": "no-referrer",
-    "X-Content-Type-Options": "nosniff",
-    "Content-Security-Policy": "sandbox; default-src 'none'",
+    Vary: 'Origin',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "sandbox; default-src 'none'",
   });
   const origin = allowedOrigin(request, env);
-  if (origin) h.set("Access-Control-Allow-Origin", origin);
-  h.set("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
+  if (origin) h.set('Access-Control-Allow-Origin', origin);
+  h.set('Access-Control-Allow-Methods', 'GET, HEAD, POST, OPTIONS');
   h.set(
-    "Access-Control-Allow-Headers",
-    "Range, If-Range, Accept, Content-Type, Authorization, X-YouTV-Admin-Token, X-YouTube-Client-Name, X-YouTube-Client-Version, X-Goog-Visitor-Id, X-Goog-Api-Format-Version",
+    'Access-Control-Allow-Headers',
+    'Range, If-Range, Accept, Content-Type, Authorization, X-YouTV-Admin-Token, X-YouTube-Client-Name, X-YouTube-Client-Version, X-Goog-Visitor-Id, X-Goog-Api-Format-Version',
   );
   h.set(
-    "Access-Control-Expose-Headers",
-    "Content-Length, Content-Range, Content-Disposition, Accept-Ranges, ETag, Last-Modified, Retry-After, X-YouTV-Proxy, X-YouTV-Source-URL, X-YouTV-Upstream-Status, X-YouTV-HLS-Result",
+    'Access-Control-Expose-Headers',
+    'Content-Length, Content-Range, Content-Disposition, Accept-Ranges, ETag, Last-Modified, Retry-After, X-YouTV-Proxy, X-YouTV-Source-URL, X-YouTV-Upstream-Status, X-YouTV-HLS-Result',
   );
-  h.set("Access-Control-Max-Age", "3600");
+  h.set('Access-Control-Max-Age', '3600');
   return h;
 }
