@@ -35,9 +35,7 @@
         "X-Content-Type-Options": "nosniff",
         "Permissions-Policy": "camera=(self), microphone=(), geolocation=()"
       },
-      "capabilities": [
-        "main"
-      ]
+      "capabilities": ["main"]
     }
   },
   "bundle": {

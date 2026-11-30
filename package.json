@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "bun run --cwd apps/web dev",
     "build": "bun run check && bun run --cwd apps/web build",
-    "check": "bun run --cwd packages/shared check && bun run --cwd apps/web check",
-    "test": "bun run --cwd apps/web test",
+    "check": "bun run --cwd packages/shared check && bun run --cwd apps/web check && bun run --cwd apps/worker check",
+    "test": "bun run --cwd apps/web test && bun run worker:test",
     "worker:dev": "bun run --cwd apps/worker dev",
     "worker:deploy": "bun run --cwd apps/worker deploy",
     "smoke": "bun run --cwd apps/web vision:test",
@@ -21,7 +21,13 @@
     "vision:photo-tags": "bun run --cwd apps/web vision:photo-tags",
     "vision:photo-intelligence": "bun run --cwd apps/web vision:photo-intelligence",
     "vision:photo-ocr": "bun run --cwd apps/web vision:photo-ocr",
-    "vision:photo-ram": "bun run --cwd apps/web vision:photo-ram"
+    "vision:photo-ram": "bun run --cwd apps/web vision:photo-ram",
+    "test:unit": "bun run --cwd apps/web test:unit && bun run worker:test",
+    "worker:test": "bun run --cwd apps/worker test",
+    "sources:test": "python3 -m unittest discover -s scripts -p test_curate_iptv_sources.py",
+    "format": "bunx prettier@3.9.10 --write .",
+    "format:check": "bunx prettier@3.9.10 --check .",
+    "verify:build": "node --experimental-strip-types scripts/verify-pages-assets.mjs && node scripts/verify-startup-assets.mjs"
   },
   "workspaces": [
     "apps/*",

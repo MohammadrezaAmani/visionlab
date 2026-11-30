@@ -1,8 +1,8 @@
-import { createReadStream, existsSync } from "node:fs";
-import { readdir, stat, rm } from "node:fs/promises";
-import { createInterface } from "node:readline";
-import { join, relative, resolve, sep } from "node:path";
-import type { Plugin } from "vite";
+import { createReadStream, existsSync } from 'node:fs';
+import { readdir, stat, rm } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
+import { join, relative, resolve, sep } from 'node:path';
+import type { Plugin } from 'vite';
 
 /** Scan only at development/build time. The deployed client reads a static JSON catalog. */
 export type LocalSourceEntry = {
@@ -10,7 +10,7 @@ export type LocalSourceEntry = {
   name: string;
   channelCount: number;
   bytes: number;
-  kind: "playlist" | "hls" | "invalid";
+  kind: 'playlist' | 'hls' | 'invalid';
 };
 export type LocalSourceFolder = {
   path: string;
@@ -27,13 +27,13 @@ export type LocalSourceCatalog = {
 
 /** Vitest can transform import.meta.url into an HTTP URL; avoid fileURLToPath(import.meta.url). */
 const defaultRoot = () => {
-  const local = resolve(process.cwd(), "public", "sources");
-  const monorepo = resolve(process.cwd(), "apps", "web", "public", "sources");
+  const local = resolve(process.cwd(), 'public', 'sources');
+  const monorepo = resolve(process.cwd(), 'apps', 'web', 'public', 'sources');
   // Vite runs from apps/web; `bun run sources:check` runs from the monorepo root.
   return existsSync(local) ? local : existsSync(monorepo) ? monorepo : local;
 };
 const webPath = (root: string, full: string) =>
-  relative(root, full).split(sep).join("/");
+  relative(root, full).split(sep).join('/');
 const hlsTag =
   /^#EXT-X-(?:TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE|VERSION|PART-INF|PLAYLIST-TYPE|MAP|KEY|ENDLIST|PART|PRELOAD-HINT|SERVER-CONTROL|I-FRAME-STREAM-INF|DISCONTINUITY-SEQUENCE)(?=[:\s]|$)/i;
 const streamUrl =
@@ -42,17 +42,17 @@ const streamUrl =
 /** Stream line by line: files of any size can be catalogued without a 15 MB cut-off. */
 async function classify(
   full: string,
-): Promise<Pick<LocalSourceEntry, "kind" | "channelCount">> {
+): Promise<Pick<LocalSourceEntry, 'kind' | 'channelCount'>> {
   let urls = 0;
   let hls = false;
   let awaitingUri = false;
   const lines = createInterface({
-    input: createReadStream(full, { encoding: "utf8" }),
+    input: createReadStream(full, { encoding: 'utf8' }),
     crlfDelay: Infinity,
   });
   try {
     for await (const raw of lines) {
-      const line = raw.replace(/^\uFEFF/, "").trim();
+      const line = raw.replace(/^\uFEFF/, '').trim();
       if (hlsTag.test(line)) {
         hls = true;
         continue;
@@ -61,17 +61,17 @@ async function classify(
         awaitingUri = true;
         continue;
       }
-      if (!line || line.startsWith("#")) continue;
+      if (!line || line.startsWith('#')) continue;
       if (streamUrl.test(line) || (awaitingUri && !/\s/.test(line))) urls++;
       awaitingUri = false;
     }
   } finally {
     lines.close();
   }
-  if (hls) return { kind: "hls", channelCount: 1 };
+  if (hls) return { kind: 'hls', channelCount: 1 };
   // Headerless IPTV sources and bare URL lists are valid as long as there are streams.
-  if (urls > 0) return { kind: "playlist", channelCount: urls };
-  return { kind: "invalid", channelCount: 0 };
+  if (urls > 0) return { kind: 'playlist', channelCount: urls };
+  return { kind: 'invalid', channelCount: 0 };
 }
 
 export async function scanSourceCatalog(
@@ -84,22 +84,22 @@ export async function scanSourceCatalog(
     try {
       children = await readdir(dir, { withFileTypes: true });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
       throw error;
     }
     const folderPath = webPath(root, dir);
     const folder: LocalSourceFolder = {
-      path: folderPath === "." ? "" : folderPath,
+      path: folderPath === '.' ? '' : folderPath,
       name:
-        folderPath === "." ? "sources" : dir.split(sep).at(-1) || folderPath,
+        folderPath === '.' ? 'sources' : dir.split(sep).at(-1) || folderPath,
       readme: null,
       fileCount: 0,
       channelCount: 0,
     };
     folders.push(folder);
     for (const entry of children.sort((a, b) => a.name.localeCompare(b.name))) {
-      if (entry.name === "_verified") continue;
-      if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
+      if (entry.name === '_verified') continue;
+      if (entry.name.startsWith('.') || entry.isSymbolicLink()) continue;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
         await visit(full);
@@ -119,7 +119,7 @@ export async function scanSourceCatalog(
   }
   await visit(root);
   for (const folder of folders) {
-    const prefix = folder.path ? `${folder.path}/` : "";
+    const prefix = folder.path ? `${folder.path}/` : '';
     const relevant = sources.filter((source) => source.path.startsWith(prefix));
     folder.fileCount = relevant.length;
     folder.channelCount = relevant.reduce(
@@ -143,12 +143,12 @@ export async function scanLocalSources(
 
 export function sourceCatalogPlugin(): Plugin {
   let root = defaultRoot();
-  let outputRoot = "";
+  let outputRoot = '';
   const catalog = () => scanSourceCatalog(root);
   return {
-    name: "youtv-source-catalog",
+    name: 'youtv-source-catalog',
     configResolved(config) {
-      root = resolve(config.root, "public", "sources");
+      root = resolve(config.root, 'public', 'sources');
       outputRoot = resolve(config.root, config.build.outDir);
     },
     configureServer(server) {
@@ -159,20 +159,20 @@ export function sourceCatalogPlugin(): Plugin {
           absolute.startsWith(root + sep) &&
           /(?:\.m3u8?|readme\.(?:md|txt))$/i.test(absolute)
         ) {
-          server.ws.send({ type: "custom", event: "youtv:sources-changed" });
+          server.ws.send({ type: 'custom', event: 'youtv:sources-changed' });
         }
       };
-      server.watcher.on("add", publish);
-      server.watcher.on("unlink", publish);
-      server.watcher.on("change", publish);
+      server.watcher.on('add', publish);
+      server.watcher.on('unlink', publish);
+      server.watcher.on('change', publish);
       server.middlewares.use(async (req, res, next) => {
-        if (!(req.url || "").split("?")[0]?.endsWith("/sources/index.json"))
+        if (!(req.url || '').split('?')[0]?.endsWith('/sources/index.json'))
           return next();
         try {
           const result = await catalog();
           res.statusCode = 200;
-          res.setHeader("Content-Type", "application/json; charset=utf-8");
-          res.setHeader("Cache-Control", "no-store");
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
           res.end(JSON.stringify(result));
         } catch (error) {
           next(error);
@@ -181,13 +181,17 @@ export function sourceCatalogPlugin(): Plugin {
     },
     async generateBundle() {
       this.emitFile({
-        type: "asset",
-        fileName: "sources/index.json",
+        type: 'asset',
+        fileName: 'sources/index.json',
         source: JSON.stringify(await catalog()),
       });
     },
     async closeBundle() {
-      if (outputRoot) await rm(resolve(outputRoot, "sources", "_verified"), { recursive: true, force: true });
+      if (outputRoot)
+        await rm(resolve(outputRoot, 'sources', '_verified'), {
+          recursive: true,
+          force: true,
+        });
     },
   };
 }

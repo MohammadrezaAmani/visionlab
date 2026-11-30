@@ -8,12 +8,12 @@
     "build": "node scripts/vision-assets.mjs && tsc -b && vite build",
     "check": "tsc --noEmit -p tsconfig.app.json",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run && bun run template:test && bun run vision:test",
+    "test": "vitest run && node scripts/test.mjs all",
     "template:setup": "bash scripts/setup-template.sh",
-    "template:test": "node --experimental-strip-types --test src/template/data/model.test.mts src/template/data/filter-draft.test.mts src/template/forms/model.test.mts src/template/data/pivot.test.mts src/template/forms/calendar-model.test.mts src/template/forms/hierarchy.test.mts",
+    "template:test": "node scripts/test.mjs template",
     "vision:yolox": "node scripts/vision-assets.mjs --yolox",
     "vision:assets": "node scripts/vision-assets.mjs",
-    "vision:test": "node --experimental-strip-types --test src/vision/model.test.mts src/vision/tracking.test.mts src/vision/dense.test.mts src/vision/yolox-runtime.test.mjs src/vision/counter-model-policy.test.mts src/app/mobile-keyboard.test.mts src/seo/seo.test.mts src/seo/startup.test.mts src/seo/startup-assets.test.mjs src/seo/lean-build.test.mts src/i18n/locale.test.mts src/vision/model-registry.test.mjs src/vision/offline-models.test.mts src/vision/camera.test.mts scripts/desktop-assets.test.mjs scripts/desktop-config.test.mjs src/vision/annotations.test.mts src/vision/video-analysis.test.mts src/vision/session-cache.test.mts src/vision/image-batch.test.mts src/vision/spatial.test.mts src/vision/photo-catalog.test.mts src/vision/photo-models.test.mts src/vision/photo-library.test.mts src/vision/photo-metadata.test.mts src/vision/photo-workspace.test.mts src/vision/photo-semantics.test.mts src/vision/photo-ram.test.mts scripts/pages-assets.test.mjs",
+    "vision:test": "node scripts/test.mjs vision",
     "vision:models": "node scripts/vision-assets.mjs --standard",
     "desktop:dev": "bunx --package @tauri-apps/cli@2.12.6 tauri dev",
     "desktop:build": "bunx --package @tauri-apps/cli@2.12.6 tauri build",
@@ -25,7 +25,8 @@
     "vision:photo-intelligence": "node scripts/vision-assets.mjs --photo-intelligence",
     "vision:photo-ocr": "node scripts/vision-assets.mjs --photo-ocr",
     "vision:photo-ram": "node scripts/vision-assets.mjs --photo-ram",
-    "build:static": "tsc -b && vite build"
+    "build:static": "tsc -b && vite build",
+    "test:unit": "vitest run && node scripts/test.mjs all --unit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
