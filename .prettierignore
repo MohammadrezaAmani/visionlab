@@ -1,0 +1,21 @@
+# Generated dependencies, assets and build output
+**/node_modules/
+**/dist/
+**/dist-desktop/
+**/target/
+**/gen/
+**/.desktop-public/
+**/.pages-public/
+apps/web/public/vision-assets/
+bun.lock
+.git-local/
+*.bundle
+
+# Preserve historical material and generated registry/worker sources
+archive/
+docs/
+CHANGELOG.md
+apps/web/src/template/shadcn/
+apps/web/src/template/shadcn.css
+apps/worker/dashboard-worker.mjs
+scripts/upgrade-*

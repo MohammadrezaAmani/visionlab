@@ -32,3 +32,6 @@ apps/web/.pages-public/
 .agents/
 .codex/
 .aws/
+
+# Portable Git history exports
+*.bundle
