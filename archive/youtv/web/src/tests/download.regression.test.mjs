@@ -1,13 +1,13 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   downloadStreamFactory,
   downloadUrl,
-} from "../features/media/services/download.ts";
+} from '../features/media/services/download.ts';
 import {
   fileWriteBytes,
   textByteStream,
-} from "../features/media/services/byteStream.ts";
+} from '../features/media/services/byteStream.ts';
 
 function mockPicker(t, { failWrite = false } = {}) {
   const prior = globalThis.window;
@@ -16,7 +16,7 @@ function mockPicker(t, { failWrite = false } = {}) {
     showSaveFilePicker: async () => ({
       createWritable: async () => ({
         write: async (chunk) => {
-          if (failWrite) throw new Error("Disk full");
+          if (failWrite) throw new Error('Disk full');
           state.writes.push([...chunk]);
         },
         close: async () => {
@@ -34,12 +34,12 @@ function mockPicker(t, { failWrite = false } = {}) {
   });
   return state;
 }
-test("a completed stream is written without losing or changing bytes", async (t) => {
+test('a completed stream is written without losing or changing bytes', async (t) => {
   const sink = mockPicker(t);
   const progress = [];
   await downloadStreamFactory(
     async () => new Blob([Uint8Array.of(1, 2, 3, 4)]).stream(),
-    "video.mp4",
+    'video.mp4',
     4,
     (p) => progress.push(p),
   );
@@ -48,7 +48,7 @@ test("a completed stream is written without losing or changing bytes", async (t)
   assert.equal(sink.aborted, false);
   assert.equal(progress.at(-1).loaded, 4);
 });
-test("abort during a pending read does not close a partial file as completed", async (t) => {
+test('abort during a pending read does not close a partial file as completed', async (t) => {
   const sink = mockPicker(t);
   let cancelled = false;
   const controller = new AbortController();
@@ -66,7 +66,7 @@ test("abort during a pending read does not close a partial file as completed", a
           cancelled = true;
         },
       }),
-    "large.mkv",
+    'large.mkv',
     null,
     () => {},
     controller.signal,
@@ -74,12 +74,12 @@ test("abort during a pending read does not close a partial file as completed", a
   await ready;
   await new Promise((resolve) => setTimeout(resolve, 0));
   controller.abort();
-  await assert.rejects(download, { name: "AbortError" });
+  await assert.rejects(download, { name: 'AbortError' });
   assert.equal(sink.closed, false);
   assert.equal(sink.aborted, true);
   assert.equal(cancelled, true);
 });
-test("disk write failure cancels the source and aborts the partial destination", async (t) => {
+test('disk write failure cancels the source and aborts the partial destination', async (t) => {
   const sink = mockPicker(t, { failWrite: true });
   let cancelled = false;
   await assert.rejects(
@@ -93,7 +93,7 @@ test("disk write failure cancels the source and aborts the partial destination",
             cancelled = true;
           },
         }),
-      "disk-full.mp4",
+      'disk-full.mp4',
       null,
     ),
     /Disk full/,
@@ -102,13 +102,13 @@ test("disk write failure cancels the source and aborts the partial destination",
   assert.equal(sink.closed, false);
   assert.equal(sink.aborted, true);
 });
-test("cancellation before opening a URL does not start a network request", async (t) => {
+test('cancellation before opening a URL does not start a network request', async (t) => {
   const sink = mockPicker(t);
   const previous = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => {
     calls++;
-    return new Response("unexpected");
+    return new Response('unexpected');
   };
   t.after(() => {
     globalThis.fetch = previous;
@@ -117,25 +117,25 @@ test("cancellation before opening a URL does not start a network request", async
   controller.abort();
   await assert.rejects(
     downloadUrl(
-      "https://example.org/video.mp4",
-      "video.mp4",
+      'https://example.org/video.mp4',
+      'video.mp4',
       () => {},
       controller.signal,
     ),
-    { name: "AbortError" },
+    { name: 'AbortError' },
   );
   assert.equal(calls, 0);
   assert.equal(sink.closed, false);
 });
 
-test("file writes preserve the exact byte offset and length of a subarray", () => {
+test('file writes preserve the exact byte offset and length of a subarray', () => {
   const original = Uint8Array.of(99, 1, 2, 3, 98);
   const view = fileWriteBytes(original.subarray(1, 4));
   assert.deepEqual([...view], [1, 2, 3]);
   assert.equal(view.buffer, original.buffer);
   assert.equal(view.byteOffset, 1);
 });
-test("SharedArrayBuffer chunks are copied into valid DOM file-write buffers", async (t) => {
+test('SharedArrayBuffer chunks are copied into valid DOM file-write buffers', async (t) => {
   const sink = mockPicker(t);
   const shared = new Uint8Array(new SharedArrayBuffer(5));
   shared.set([99, 4, 5, 6, 98]);
@@ -153,13 +153,13 @@ test("SharedArrayBuffer chunks are copied into valid DOM file-write buffers", as
           controller.close();
         },
       }),
-    "shared.bin",
+    'shared.bin',
     3,
   );
   assert.deepEqual(sink.writes.flat(), [4, 5, 6]);
   assert.equal(sink.closed, true);
 });
-test("generated HLS/DASH text streams do not depend on Blob.stream", async () => {
+test('generated HLS/DASH text streams do not depend on Blob.stream', async () => {
   // Bun can expose Blob.prototype.stream as non-configurable. Disable the
   // global constructor instead of attempting to redefine its native methods.
   const original = globalThis.Blob;
@@ -167,10 +167,10 @@ test("generated HLS/DASH text streams do not depend on Blob.stream", async () =>
     globalThis.Blob = undefined;
     assert.equal(globalThis.Blob, undefined);
     for (const text of [
-      "#EXTM3U\n#EXTINF:4,شبکه\nsegment.ts\n#EXT-X-ENDLIST",
+      '#EXTM3U\n#EXTINF:4,شبکه\nsegment.ts\n#EXT-X-ENDLIST',
       '<?xml version="1.0"?><MPD type="static"><Period/></MPD>',
-      "WEBVTT\n\nمتن زیرنویس",
-      "",
+      'WEBVTT\n\nمتن زیرنویس',
+      '',
     ]) {
       // Read the stream directly: Response/Blob implementations are not part
       // of the functionality under test and may use native Blob internals.
