@@ -1,5 +1,5 @@
-import {registerLocale} from './register.ts';
-import type {AddedLocale,LanguagePack} from './pack.ts';
+import { registerLocale } from './register.ts';
+import type { AddedLocale, LanguagePack } from './pack.ts';
 import ckb from './data/ckb.ts';
 import cs from './data/cs.ts';
 import da from './data/da.ts';
@@ -26,5 +26,32 @@ import vi from './data/vi.ts';
 import zh_Hans from './data/zh-Hans.ts';
 import zh_Hant from './data/zh-Hant.ts';
 
-export const allPacks:Record<AddedLocale,LanguagePack>={'ckb':ckb,'cs':cs,'da':da,'de':de,'el':el,'es':es,'fi':fi,'fr':fr,'he':he,'hi':hi,'id':id,'it':it,'ja':ja,'ko':ko,'ku':ku,'nb':nb,'nl':nl,'pl':pl,'pt':pt,'ro':ro,'sv':sv,'uk':uk,'vi':vi,'zh-Hans':zh_Hans,'zh-Hant':zh_Hant};
-for(const [locale,pack] of Object.entries(allPacks))registerLocale(locale as AddedLocale,pack);
+export const allPacks: Record<AddedLocale, LanguagePack> = {
+  ckb: ckb,
+  cs: cs,
+  da: da,
+  de: de,
+  el: el,
+  es: es,
+  fi: fi,
+  fr: fr,
+  he: he,
+  hi: hi,
+  id: id,
+  it: it,
+  ja: ja,
+  ko: ko,
+  ku: ku,
+  nb: nb,
+  nl: nl,
+  pl: pl,
+  pt: pt,
+  ro: ro,
+  sv: sv,
+  uk: uk,
+  vi: vi,
+  'zh-Hans': zh_Hans,
+  'zh-Hant': zh_Hant,
+};
+for (const [locale, pack] of Object.entries(allPacks))
+  registerLocale(locale as AddedLocale, pack);
