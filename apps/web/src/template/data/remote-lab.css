@@ -1,0 +1,7 @@
+.ds-remote-lab,.ds-remote-form{display:grid;gap:var(--tpl-gap,12px);min-inline-size:0}
+.ds-remote-form{max-inline-size:48rem}.ds-remote-form>label:not(.tpl-row){display:grid;gap:6px;min-inline-size:0}.ds-remote-form>button{justify-self:start}
+.ds-remote-lab pre{max-inline-size:100%;overflow:auto;padding:12px;border:1px solid var(--border);border-radius:var(--radius);white-space:pre-wrap;overflow-wrap:anywhere}
+.ds-remote-toolbar{flex-wrap:wrap}.ds-remote-address{overflow-wrap:anywhere;min-inline-size:0;flex:1 1 12rem}
+.ds-remote-mutation{max-inline-size:min(44rem,calc(100vw - 2rem));max-block-size:85dvh;overflow:auto}
+.ds-remote-record{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0}.ds-remote-record dd{margin:0;overflow-wrap:anywhere}
+.ds-remote-edit-fields,.ds-remote-edit-field{display:grid;gap:8px;min-inline-size:0}.ds-remote-edit-field textarea{min-block-size:3rem;resize:vertical;font-family:monospace}
