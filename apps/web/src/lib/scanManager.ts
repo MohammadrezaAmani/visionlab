@@ -3,8 +3,8 @@ import type {
   HealthResult,
   Settings,
   WorkerProfile,
-} from "@youtv/shared";
-import { scanChannels, type ScanProgress } from "./connectivity";
+} from '@youtv/shared';
+import { scanChannels, type ScanProgress } from './connectivity';
 
 export type ScanSnapshot = {
   running: boolean;
@@ -21,7 +21,7 @@ const emptyProgress: ScanProgress = {
 let snapshot: ScanSnapshot = {
   running: false,
   progress: emptyProgress,
-  error: "",
+  error: '',
 };
 let controller: AbortController | null = null;
 const listeners = new Set<(value: ScanSnapshot) => void>();
@@ -54,7 +54,7 @@ export function startScan(
   update({
     running: true,
     progress: { ...emptyProgress, total: channels.length },
-    error: "",
+    error: '',
   });
   void scanChannels(
     channels,
@@ -63,7 +63,7 @@ export function startScan(
     run.signal,
     (batch, progress) => {
       save(batch);
-      update({ running: true, progress, error: "" });
+      update({ running: true, progress, error: '' });
     },
   )
     .catch((error) => {

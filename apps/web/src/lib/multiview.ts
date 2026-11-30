@@ -1,4 +1,4 @@
-import type { Channel } from "@youtv/shared";
+import type { Channel } from '@youtv/shared';
 
 export const MAX_MULTI_VIEWS = 4;
 

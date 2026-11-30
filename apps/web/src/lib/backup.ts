@@ -1,9 +1,9 @@
-import { stateSchema, type AppState, type Channel } from "@youtv/shared";
-import { downloadText } from "./playlist";
+import { stateSchema, type AppState, type Channel } from '@youtv/shared';
+import { downloadText } from './playlist';
 
-export type RestoreMode = "merge" | "replace";
+export type RestoreMode = 'merge' | 'replace';
 export type BackupFile = {
-  format: "youtv-backup";
+  format: 'youtv-backup';
   formatVersion: 2;
   exportedAt: string;
   includesWorkerTokens: boolean;
@@ -27,9 +27,9 @@ export function createBackup(
 ): BackupFile {
   const data = stripActions(state);
   if (!includeWorkerTokens)
-    data.workers = data.workers.map((w) => ({ ...w, token: "" }));
+    data.workers = data.workers.map((w) => ({ ...w, token: '' }));
   return {
-    format: "youtv-backup",
+    format: 'youtv-backup',
     formatVersion: 2,
     exportedAt: new Date().toISOString(),
     includesWorkerTokens: includeWorkerTokens,
@@ -44,7 +44,7 @@ export function downloadBackup(
   downloadText(
     JSON.stringify(backup, null, 2),
     `youtv-full-backup-${new Date().toISOString().slice(0, 10)}.json`,
-    "application/json",
+    'application/json',
   );
 }
 export function parseBackupText(text: string): BackupFile {
@@ -52,16 +52,16 @@ export function parseBackupText(text: string): BackupFile {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw Error("Invalid JSON file");
+    throw Error('Invalid JSON file');
   }
-  if (!raw || typeof raw !== "object") throw Error("Invalid backup structure");
+  if (!raw || typeof raw !== 'object') throw Error('Invalid backup structure');
   const value = raw as Record<string, unknown>;
-  if (value.format === "youtv-backup" && value.formatVersion === 2) {
+  if (value.format === 'youtv-backup' && value.formatVersion === 2) {
     const data = stateSchema.parse(value.data);
     return {
-      format: "youtv-backup",
+      format: 'youtv-backup',
       formatVersion: 2,
-      exportedAt: String(value.exportedAt || ""),
+      exportedAt: String(value.exportedAt || ''),
       includesWorkerTokens: value.includesWorkerTokens === true,
       data,
     };
@@ -69,14 +69,14 @@ export function parseBackupText(text: string): BackupFile {
   if (value.version === 1) {
     // backward compatibility with v0.3 exported raw-state format
     return {
-      format: "youtv-backup",
+      format: 'youtv-backup',
       formatVersion: 2,
-      exportedAt: "",
+      exportedAt: '',
       includesWorkerTokens: false,
       data: stateSchema.parse(value),
     };
   }
-  throw Error("Unsupported YouTV backup format");
+  throw Error('Unsupported YouTV backup format');
 }
 export function mergeBackup(current: AppState, incoming: AppState): AppState {
   const existing = stripActions(current),
@@ -104,7 +104,7 @@ export function mergeBackup(current: AppState, incoming: AppState): AppState {
   const workers = new Map(existing.workers.map((w) => [w.id, w]));
   for (const w of next.workers) {
     const old = workers.get(w.id);
-    workers.set(w.id, { ...w, token: w.token || old?.token || "" });
+    workers.set(w.id, { ...w, token: w.token || old?.token || '' });
   }
   return stateSchema.parse({
     version: 1,
@@ -127,8 +127,8 @@ export function mergeBackup(current: AppState, incoming: AppState): AppState {
 export function importBackupText(
   text: string,
   current: AppState,
-  mode: RestoreMode = "replace",
+  mode: RestoreMode = 'replace',
 ): AppState {
   const incoming = parseBackupText(text).data;
-  return mode === "replace" ? incoming : mergeBackup(current, incoming);
+  return mode === 'replace' ? incoming : mergeBackup(current, incoming);
 }

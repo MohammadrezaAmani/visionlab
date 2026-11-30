@@ -1,10 +1,10 @@
 export type CfOperation =
-  | "verify"
-  | "list"
-  | "getSubdomain"
-  | "setSubdomain"
-  | "getSettings"
-  | "setSecret";
+  | 'verify'
+  | 'list'
+  | 'getSubdomain'
+  | 'setSubdomain'
+  | 'getSettings'
+  | 'setSecret';
 export type CfReply = {
   success?: boolean;
   result?: unknown;
@@ -18,25 +18,25 @@ export async function cloudflareRequest(params: {
   operation: CfOperation;
   scriptName?: string;
   enabled?: boolean;
-  secretName?: "PROXY_TOKEN" | "ADMIN_TOKEN";
+  secretName?: 'PROXY_TOKEN' | 'ADMIN_TOKEN';
   secretValue?: string;
 }): Promise<CfReply> {
   const base = new URL(params.workerUrl);
   if (
-    base.protocol !== "https:" &&
-    !["localhost", "127.0.0.1"].includes(base.hostname)
+    base.protocol !== 'https:' &&
+    !['localhost', '127.0.0.1'].includes(base.hostname)
   )
-    throw Error("HTTPS required for Cloudflare management");
-  const endpoint = new URL("/admin/cloudflare", base);
+    throw Error('HTTPS required for Cloudflare management');
+  const endpoint = new URL('/admin/cloudflare', base);
   const response = await fetch(endpoint, {
-    method: "POST",
-    credentials: "omit",
-    cache: "no-store",
+    method: 'POST',
+    credentials: 'omit',
+    cache: 'no-store',
     signal: AbortSignal.timeout(15000),
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${params.apiToken}`,
-      "X-YouTV-Admin-Token": params.adminToken,
+      'X-YouTV-Admin-Token': params.adminToken,
     },
     body: JSON.stringify({
       operation: params.operation,
@@ -50,7 +50,7 @@ export async function cloudflareRequest(params: {
   const data = (await response.json()) as CfReply;
   if (!response.ok || data.success === false)
     throw Error(
-      data.errors?.map((e) => e.message).join("; ") ||
+      data.errors?.map((e) => e.message).join('; ') ||
         `Cloudflare HTTP ${response.status}`,
     );
   return data;
@@ -60,6 +60,6 @@ export function parseCfScripts(reply: CfReply): CfScript[] {
   if (!Array.isArray(reply.result)) return [];
   return reply.result.filter(
     (v): v is CfScript =>
-      Boolean(v) && typeof v === "object" && typeof v.id === "string",
+      Boolean(v) && typeof v === 'object' && typeof v.id === 'string',
   );
 }

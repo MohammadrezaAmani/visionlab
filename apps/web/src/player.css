@@ -818,9 +818,17 @@
   pointer-events: none;
 }
 @media (max-width: 700px) {
-  .pro-error strong { font-size: 15px; }
-  .pro-error > svg { width: 24px; height: 24px; flex-shrink: 0; }
-  .pro-error-actions button { min-height: 44px; }
+  .pro-error strong {
+    font-size: 15px;
+  }
+  .pro-error > svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .pro-error-actions button {
+    min-height: 44px;
+  }
 }
 
 .preparation-indicator {
@@ -836,11 +844,30 @@
   color: #fff;
   cursor: pointer;
 }
-.preparation-indicator svg { position: absolute; width: 28px; height: 28px; fill: none; stroke-width: 1.5; }
-.preparation-indicator > span[aria-hidden] { font-size: 14px; font-weight: 600; }
-.preparation-ring-track { stroke: rgb(255 255 255 / 30%); }
-.preparation-ring-value { stroke: var(--accent); transform: rotate(-90deg); transform-origin: center; }
-.preparation-indicator:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 50%; }
+.preparation-indicator svg {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke-width: 1.5;
+}
+.preparation-indicator > span[aria-hidden] {
+  font-size: 14px;
+  font-weight: 600;
+}
+.preparation-ring-track {
+  stroke: rgb(255 255 255 / 30%);
+}
+.preparation-ring-value {
+  stroke: var(--accent);
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+.preparation-indicator:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
 .preparation-popover {
   position: fixed;
   z-index: 10010;
@@ -858,4 +885,7 @@
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-.preparation-popover strong { color: var(--text); font-size: 13px; }
+.preparation-popover strong {
+  color: var(--text);
+  font-size: 13px;
+}

@@ -1,8 +1,9 @@
-import {allowedPaths,MODEL_CACHE} from './src/vision/offline-models.ts';
+import { allowedPaths, MODEL_CACHE } from './src/vision/offline-models.ts';
 /** Both production and development workers use the same digest-addressed model cache. */
-export function modelCacheRuntime(externalRoot?:string){return `
+export function modelCacheRuntime(externalRoot?: string) {
+  return `
 const VISION_CACHE=${JSON.stringify(MODEL_CACHE)};
-const VISION_ROOT=${externalRoot?JSON.stringify(externalRoot):"new URL('vision-assets/',self.registration.scope).href"};
+const VISION_ROOT=${externalRoot ? JSON.stringify(externalRoot) : "new URL('vision-assets/',self.registration.scope).href"};
 const VISION_LOCAL_ROOT=new URL('vision-assets/',self.registration.scope).href;
 const VISION_PATHS=new Set(${JSON.stringify(allowedPaths)});
 const VISION_MANIFEST=VISION_ROOT+'manifest.json';
@@ -17,4 +18,5 @@ function visionFetch(event){const request=event.request,url=new URL(request.url)
  const copy=response.clone();event.waitUntil((async()=>{try{const bytes=await copy.arrayBuffer();if(bytes.byteLength!==entry.bytes)return;const digest=await crypto.subtle.digest('SHA-256',bytes);if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==entry.sha256)return;await cache.put(key,copyResponse(bytes,path));}catch{}})());return response;})());return true;
 }
 function copyResponse(bytes,path){return new Response(bytes,{headers:{'Content-Type':path.endsWith('.wasm')?'application/wasm':/\\.m?js$/.test(path)?'application/javascript':path.endsWith('.json')?'application/json':path.endsWith('/LICENSE')?'text/plain':'application/octet-stream','Content-Length':String(bytes.byteLength)}});}
-`;}
+`;
+}

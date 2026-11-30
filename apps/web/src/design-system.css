@@ -85,8 +85,8 @@
 .ui-radio {
   border-radius: 50%;
 }
-.ui-checkbox[aria-checked="true"],
-.ui-radio[aria-checked="true"] {
+.ui-checkbox[aria-checked='true'],
+.ui-radio[aria-checked='true'] {
   background: var(--accent, #20bbbe);
   border-color: var(--accent, #20bbbe);
   color: #071b20;

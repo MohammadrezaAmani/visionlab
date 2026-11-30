@@ -1,7 +1,10 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { createIndexedDbStorage, reportRecoveryIssue } from "@/lib/indexedDbStorage";
-import { parseExtinf, parseM3u, displayNameFromUrl } from "@/lib/playlist";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import {
+  createIndexedDbStorage,
+  reportRecoveryIssue,
+} from '@/lib/indexedDbStorage';
+import { parseExtinf, parseM3u, displayNameFromUrl } from '@/lib/playlist';
 import {
   defaultState,
   stateSchema,
@@ -21,10 +24,10 @@ import {
   DEFAULT_COUNTRY_SOURCE,
   BUILTIN_WORKER_ID,
   ensureDefaultWorker,
-} from "@youtv/shared";
+} from '@youtv/shared';
 
 type Store = AppState & {
-  addChannel: (value: Pick<Channel, "name" | "url"> & Partial<Channel>) => void;
+  addChannel: (value: Pick<Channel, 'name' | 'url'> & Partial<Channel>) => void;
   upsertChannels: (
     values: Channel[],
     sourceId?: string,
@@ -52,7 +55,8 @@ type Store = AppState & {
 };
 
 const empty = structuredClone(defaultState);
-const parseState = (unknown: unknown): AppState => ensureDefaultWorker(stateSchema.parse(unknown), true);
+const parseState = (unknown: unknown): AppState =>
+  ensureDefaultWorker(stateSchema.parse(unknown), true);
 /** Repair a legacy import that saved EXTINF attributes as a channel title. */
 export function repairLegacyMetadata(channel: Channel): Channel {
   const title = channel.name.trim();
@@ -89,32 +93,71 @@ export function repairLegacyMetadata(channel: Channel): Channel {
   return {
     ...channel,
     name,
-    group: channel.group || attrs["group-title"] || "",
-    logo: channel.logo || attrs["tvg-logo"] || "",
-    tvgId: channel.tvgId || attrs["tvg-id"] || "",
+    group: channel.group || attrs['group-title'] || '',
+    logo: channel.logo || attrs['tvg-logo'] || '',
+    tvgId: channel.tvgId || attrs['tvg-id'] || '',
   };
 }
 
 /** One malformed record must not erase unrelated preferences or library rows. */
 export function recoverStoredState(value: unknown): AppState {
   reportRecoveryIssue();
-  const raw = value && typeof value === "object" ? value as Record<string, unknown> : {};
-  const rawSettings = raw.settings && typeof raw.settings === "object" ? raw.settings as Record<string, unknown> : {};
+  const raw =
+    value && typeof value === 'object'
+      ? (value as Record<string, unknown>)
+      : {};
+  const rawSettings =
+    raw.settings && typeof raw.settings === 'object'
+      ? (raw.settings as Record<string, unknown>)
+      : {};
   const settings = { ...defaultState.settings, routingDefaultsVersion: 0 };
   for (const key of Object.keys(settingsSchema.shape) as (keyof Settings)[]) {
     const result = settingsSchema.shape[key].safeParse(rawSettings[key]);
     if (result.success) Object.assign(settings, { [key]: result.data });
   }
-  const validRows = <T,>(rows: unknown, schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } }): T[] =>
-    Array.isArray(rows) ? rows.flatMap(row => { const parsed = schema.safeParse(row); return parsed.success ? [parsed.data] : []; }) : [];
-  const resume = raw.resume && typeof raw.resume === "object" ? Object.fromEntries(Object.entries(raw.resume).filter(([, v]) => typeof v === "number" && Number.isFinite(v) && v >= 0)) : {};
-  const health = raw.health && typeof raw.health === "object" ? Object.fromEntries(Object.entries(raw.health).flatMap(([key, value]) => { const result = healthResultSchema.safeParse(value); return result.success ? [[key, result.data]] : []; })) : {};
-  return stateSchema.parse({ ...defaultState, settings,
+  const validRows = <T>(
+    rows: unknown,
+    schema: {
+      safeParse: (
+        value: unknown,
+      ) => { success: true; data: T } | { success: false };
+    },
+  ): T[] =>
+    Array.isArray(rows)
+      ? rows.flatMap((row) => {
+          const parsed = schema.safeParse(row);
+          return parsed.success ? [parsed.data] : [];
+        })
+      : [];
+  const resume =
+    raw.resume && typeof raw.resume === 'object'
+      ? Object.fromEntries(
+          Object.entries(raw.resume).filter(
+            ([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0,
+          ),
+        )
+      : {};
+  const health =
+    raw.health && typeof raw.health === 'object'
+      ? Object.fromEntries(
+          Object.entries(raw.health).flatMap(([key, value]) => {
+            const result = healthResultSchema.safeParse(value);
+            return result.success ? [[key, result.data]] : [];
+          }),
+        )
+      : {};
+  return stateSchema.parse({
+    ...defaultState,
+    settings,
     workers: validRows(raw.workers, workerSchema),
     channels: validRows(raw.channels, channelSchema).map(repairLegacyMetadata),
     playlists: validRows(raw.playlists, playlistSchema),
-    recent: Array.isArray(raw.recent) ? raw.recent.filter((v): v is string => typeof v === "string") : [],
-    resume, health });
+    recent: Array.isArray(raw.recent)
+      ? raw.recent.filter((v): v is string => typeof v === 'string')
+      : [],
+    resume,
+    health,
+  });
 }
 
 export const useYoutv = create<Store>()(
@@ -135,15 +178,21 @@ export const useYoutv = create<Store>()(
             );
             // Recover IDs and user metadata for matching Iran channels from the
             // obsolete aggregate, without enabling that entire aggregate again.
-            const legacy = sourceId === `youtv:folder:${DEFAULT_COUNTRY_SOURCE}`
-              ? new Map(s.channels.filter(c => c.sourceId === BUILTIN_PLAYLIST_ID).map(c => [c.url, c]))
-              : new Map<string, Channel>();
+            const legacy =
+              sourceId === `youtv:folder:${DEFAULT_COUNTRY_SOURCE}`
+                ? new Map(
+                    s.channels
+                      .filter((c) => c.sourceId === BUILTIN_PLAYLIST_ID)
+                      .map((c) => [c.url, c]),
+                  )
+                : new Map<string, Channel>();
             const transferred = new Set<string>();
             const others = s.channels.filter((c) => c.sourceId !== sourceId);
             const owned = new Map<string, Channel>();
             for (const value of values) {
               const old = previous.get(value.url) ?? legacy.get(value.url);
-              if (old?.sourceId === BUILTIN_PLAYLIST_ID) transferred.add(old.id);
+              if (old?.sourceId === BUILTIN_PLAYLIST_ID)
+                transferred.add(old.id);
               owned.set(
                 value.url,
                 old
@@ -162,7 +211,12 @@ export const useYoutv = create<Store>()(
                   : { ...value, sourceId },
               );
             }
-            return { channels: [...others.filter(c => !transferred.has(c.id)), ...owned.values()] };
+            return {
+              channels: [
+                ...others.filter((c) => !transferred.has(c.id)),
+                ...owned.values(),
+              ],
+            };
           }
           const existing =
             replaceSource && sourceId
@@ -306,32 +360,52 @@ export const useYoutv = create<Store>()(
       saveWorker: (w) =>
         set((s) => ({
           workers: s.workers.some((item) => item.id === w.id)
-            ? s.workers.map((item) => item.id === w.id ? w : item)
+            ? s.workers.map((item) => (item.id === w.id ? w : item))
             : [...s.workers, w],
-          settings: { ...s.settings, defaultWorkerId: s.settings.defaultWorkerId === w.id && !w.enabled
-            ? s.workers.find(item => item.id !== w.id && item.enabled)?.id ?? ""
-            : (w.enabled && (!s.settings.defaultWorkerId || (s.settings.defaultWorkerId === BUILTIN_WORKER_ID && w.id !== BUILTIN_WORKER_ID && !s.workers.some(item => item.id !== BUILTIN_WORKER_ID && item.enabled))) ? w.id : s.settings.defaultWorkerId) },
-        })),
-      removeWorker: (id) =>
-        set((s) => ensureDefaultWorker({
-          workers: s.workers.filter((w) => w.id !== id),
           settings: {
             ...s.settings,
-            mediaWorkerId: s.settings.mediaWorkerId === id ? "" : s.settings.mediaWorkerId,
-            cloudflareManagerWorkerId: s.settings.cloudflareManagerWorkerId === id ? "" : s.settings.cloudflareManagerWorkerId,
             defaultWorkerId:
-              s.settings.defaultWorkerId === id
-                ? s.workers.find((w) => w.id !== id && w.enabled)?.id ?? ""
-                : s.settings.defaultWorkerId,
+              s.settings.defaultWorkerId === w.id && !w.enabled
+                ? (s.workers.find((item) => item.id !== w.id && item.enabled)
+                    ?.id ?? '')
+                : w.enabled &&
+                    (!s.settings.defaultWorkerId ||
+                      (s.settings.defaultWorkerId === BUILTIN_WORKER_ID &&
+                        w.id !== BUILTIN_WORKER_ID &&
+                        !s.workers.some(
+                          (item) =>
+                            item.id !== BUILTIN_WORKER_ID && item.enabled,
+                        )))
+                  ? w.id
+                  : s.settings.defaultWorkerId,
           },
         })),
+      removeWorker: (id) =>
+        set((s) =>
+          ensureDefaultWorker({
+            workers: s.workers.filter((w) => w.id !== id),
+            settings: {
+              ...s.settings,
+              mediaWorkerId:
+                s.settings.mediaWorkerId === id ? '' : s.settings.mediaWorkerId,
+              cloudflareManagerWorkerId:
+                s.settings.cloudflareManagerWorkerId === id
+                  ? ''
+                  : s.settings.cloudflareManagerWorkerId,
+              defaultWorkerId:
+                s.settings.defaultWorkerId === id
+                  ? (s.workers.find((w) => w.id !== id && w.enabled)?.id ?? '')
+                  : s.settings.defaultWorkerId,
+            },
+          }),
+        ),
       updateSettings: (changes) =>
         set((s) => ({ settings: { ...s.settings, ...changes } })),
       importState: (state) => set(() => parseState(state)),
       reset: () => set(() => structuredClone(defaultState)),
     }),
     {
-      name: "youtv:v1",
+      name: 'youtv:v1',
       version: 1,
       storage: createIndexedDbStorage(),
       partialize: (s) => ({
@@ -353,19 +427,22 @@ export const useYoutv = create<Store>()(
               ...ensureDefaultWorker(parsed.data, true),
               channels: parsed.data.channels.map(repairLegacyMetadata),
             }
-          : { ...current, ...ensureDefaultWorker(recoverStoredState(persisted), true) };
+          : {
+              ...current,
+              ...ensureDefaultWorker(recoverStoredState(persisted), true),
+            };
       },
     },
   ),
 );
 
 // Compatibility functions are retained for older imports. Full backup management is in lib/backup.ts.
-import { downloadBackup, importBackupText } from "../lib/backup";
+import { downloadBackup, importBackupText } from '../lib/backup';
 export function exportBackup(): void {
   downloadBackup(useYoutv.getState());
 }
 export function restoreBackup(text: string): void {
   useYoutv
     .getState()
-    .importState(importBackupText(text, useYoutv.getState(), "replace"));
+    .importState(importBackupText(text, useYoutv.getState(), 'replace'));
 }

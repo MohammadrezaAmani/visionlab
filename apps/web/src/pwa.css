@@ -27,12 +27,12 @@
   }
   /* Safari auto-zooms focused form fields smaller than 16 CSS pixels.
      Do not disable pinch-zoom: that harms accessibility. */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
-      [type="file"]
-    ):not([type="color"]),
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='file']
+    ):not([type='color']),
   textarea,
   select,
-  [contenteditable="true"],
+  [contenteditable='true'],
   .yt-app-shell .yt-header-search .ds-search-input,
   .yt-app-shell .yt-side-search .ds-search-input,
   .ui-input,
@@ -46,7 +46,7 @@
     padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
   }
   /* Preserve the original bottom bar unless a real keyboard covers the viewport. */
-  .yt-app-shell[data-mobile-keyboard-open="true"] .yt-mobile-nav {
+  .yt-app-shell[data-mobile-keyboard-open='true'] .yt-mobile-nav {
     display: none;
   }
   .yt-app-shell input,
@@ -82,7 +82,8 @@
 
 /* Physical safe-area insets are not logical RTL margins. */
 @media (max-width: 740px) {
-  .vision-shell .yt-topbar, .vision-shell .yt-mobile-nav {
+  .vision-shell .yt-topbar,
+  .vision-shell .yt-mobile-nav {
     padding-left: max(8px, env(safe-area-inset-left, 0px));
     padding-right: max(8px, env(safe-area-inset-right, 0px));
   }

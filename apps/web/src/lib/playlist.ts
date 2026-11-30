@@ -3,7 +3,7 @@ import {
   normalizeStreamUrl,
   type Channel,
   type IptvMetadata,
-} from "@youtv/shared";
+} from '@youtv/shared';
 
 export type ParsedPlaylist = {
   title: string;
@@ -15,7 +15,7 @@ const DIRECTIVE_NAME =
 const KV_DIRECTIVE = /^#?(EXTVLCOPT|KODIPROP|WEBPROP)\s*:\s*(.+)$/i;
 
 export function isHlsManifest(text: string): boolean {
-  const content = text.replace(/^\uFEFF/, "").trimStart();
+  const content = text.replace(/^\uFEFF/, '').trimStart();
   // Kodi can place EXT-X-PLAYLIST-TYPE as a hint inside an IPTV list.
   // Recognize a real HLS master/media playlist by structural HLS tags.
   return /^#EXT-X-(?:TARGETDURATION|STREAM-INF|I-FRAME-STREAM-INF|MEDIA-SEQUENCE|PART-INF|PART|PRELOAD-HINT|SERVER-CONTROL)(?=:|\b)/im.test(
@@ -27,25 +27,25 @@ function splitExtinf(line: string): { before: string; after: string } {
   let quoted: string | null = null;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
-    if ((ch === '"' || ch === "'") && line[i - 1] !== "\\")
+    if ((ch === '"' || ch === "'") && line[i - 1] !== '\\')
       quoted = quoted === ch ? null : quoted ? quoted : ch;
-    if (ch === "," && !quoted)
+    if (ch === ',' && !quoted)
       return { before: line.slice(0, i), after: line.slice(i + 1).trim() };
   }
-  return { before: line, after: "" };
+  return { before: line, after: '' };
 }
 function extractAttributes(input: string): Record<string, string> {
   const attrs: Record<string, string> = {};
   const re =
     /(?:^|\s)([\w-]+)\s*=\s*(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^\s,]+))/g;
   for (const m of input.matchAll(re))
-    attrs[m[1]!.toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+    attrs[m[1]!.toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? '';
   return attrs;
 }
 function cleanAttributes(value: string): string {
   return value
-    .replace(/(?:^|\s)[\w-]+\s*=\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,]+)/g, " ")
-    .replace(/^[\s\-–—|:]+/, "")
+    .replace(/(?:^|\s)[\w-]+\s*=\s*(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,]+)/g, ' ')
+    .replace(/^[\s\-–—|:]+/, '')
     .trim();
 }
 export function parseExtinf(line: string): {
@@ -62,7 +62,7 @@ export function parseExtinf(line: string): {
   const name = metadataAfterComma ? cleanAttributes(after) : after;
   // A tag in the title position is not a television channel name.
   return {
-    name: (DIRECTIVE_NAME.test(name) ? "" : name) || attrs["tvg-name"] || "",
+    name: (DIRECTIVE_NAME.test(name) ? '' : name) || attrs['tvg-name'] || '',
     attrs,
   };
 }
@@ -71,8 +71,8 @@ export function displayNameFromUrl(raw: string): string {
   try {
     const url = new URL(raw);
     const filename = decodeURIComponent(
-      url.pathname.split("/").filter(Boolean).at(-1) || "",
-    ).replace(/\.(?:m3u8?|mp4|mpd|ts|m4s|flv|mkv)$/i, "");
+      url.pathname.split('/').filter(Boolean).at(-1) || '',
+    ).replace(/\.(?:m3u8?|mp4|mpd|ts|m4s|flv|mkv)$/i, '');
     const label =
       filename &&
       filename.length <= 36 &&
@@ -81,10 +81,10 @@ export function displayNameFromUrl(raw: string): string {
         filename,
       )
         ? filename
-        : "";
-    return `${url.hostname}${label ? ` · ${label}` : ""}`.slice(0, 160);
+        : '';
+    return `${url.hostname}${label ? ` · ${label}` : ''}`.slice(0, 160);
   } catch {
-    return "Unnamed stream";
+    return 'Unnamed stream';
   }
 }
 
@@ -94,32 +94,32 @@ function readDirective(raw: string, iptv: IptvMetadata): boolean {
   const match = line.match(KV_DIRECTIVE);
   if (match) {
     const [, type, body] = match;
-    const eq = body!.indexOf("=");
+    const eq = body!.indexOf('=');
     if (eq < 1) return true;
     const key = body!.slice(0, eq).trim().toLowerCase(),
       value = body!.slice(eq + 1).trim();
-    if (type!.toUpperCase() === "EXTVLCOPT") {
+    if (type!.toUpperCase() === 'EXTVLCOPT') {
       iptv.vlcOptions[key] = value;
-      if (key === "http-user-agent" || key === "user-agent")
+      if (key === 'http-user-agent' || key === 'user-agent')
         iptv.userAgent = value;
       if (
-        key === "http-referrer" ||
-        key === "http-referer" ||
-        key === "referer" ||
-        key === "referrer"
+        key === 'http-referrer' ||
+        key === 'http-referer' ||
+        key === 'referer' ||
+        key === 'referrer'
       )
         iptv.referer = value;
-    } else if (type!.toUpperCase() === "KODIPROP") iptv.kodiProps[key] = value;
+    } else if (type!.toUpperCase() === 'KODIPROP') iptv.kodiProps[key] = value;
     else iptv.webProps[key] = value;
     return true;
   }
   if (/^#?EXTHTTP\s*:/i.test(line)) {
-    const value = line.replace(/^#?EXTHTTP\s*:/i, "").trim();
+    const value = line.replace(/^#?EXTHTTP\s*:/i, '').trim();
     try {
       const headers = JSON.parse(value) as unknown;
-      if (headers && typeof headers === "object" && !Array.isArray(headers)) {
+      if (headers && typeof headers === 'object' && !Array.isArray(headers)) {
         for (const [k, v] of Object.entries(headers)) {
-          if (typeof v !== "string") continue;
+          if (typeof v !== 'string') continue;
           // Never persist cookies, authorization or arbitrary request credentials.
           if (/^user-agent$/i.test(k)) iptv.userAgent = v;
           if (/^referr?er$/i.test(k)) iptv.referer = v;
@@ -135,16 +135,16 @@ function readDirective(raw: string, iptv: IptvMetadata): boolean {
 function freshMetadata(): IptvMetadata {
   return {
     duration: null,
-    tvgName: "",
-    channelNumber: "",
+    tvgName: '',
+    channelNumber: '',
     radio: false,
-    tvgShift: "",
-    catchup: "",
-    catchupDays: "",
-    catchupSource: "",
+    tvgShift: '',
+    catchup: '',
+    catchupDays: '',
+    catchupSource: '',
     epgUrls: [],
-    userAgent: "",
-    referer: "",
+    userAgent: '',
+    referer: '',
     vlcOptions: {},
     kodiProps: {},
     webProps: {},
@@ -169,30 +169,30 @@ function metadataFromAttrs(
     attributes: { ...base.attributes, ...attrs },
     epgUrls: [...base.epgUrls],
   };
-  data.tvgName = attrs["tvg-name"] || data.tvgName;
+  data.tvgName = attrs['tvg-name'] || data.tvgName;
   data.channelNumber =
-    attrs["tvg-chno"] || attrs["channel-number"] || data.channelNumber;
+    attrs['tvg-chno'] || attrs['channel-number'] || data.channelNumber;
   data.radio =
-    attrs.radio === "true" ||
-    attrs.radio === "1" ||
+    attrs.radio === 'true' ||
+    attrs.radio === '1' ||
     (attrs.radio === undefined && data.radio);
-  data.tvgShift = attrs["tvg-shift"] || attrs.timeshift || data.tvgShift;
-  data.catchup = attrs.catchup || attrs["catchup-type"] || data.catchup;
-  data.catchupDays = attrs["catchup-days"] || data.catchupDays;
-  data.catchupSource = attrs["catchup-source"] || data.catchupSource;
-  appendEpgUrls(data.epgUrls, attrs["x-tvg-url"] || attrs["url-tvg"] || "");
-  if (attrs["user-agent"]) data.userAgent = attrs["user-agent"];
-  if (attrs["http-user-agent"]) data.userAgent = attrs["http-user-agent"];
+  data.tvgShift = attrs['tvg-shift'] || attrs.timeshift || data.tvgShift;
+  data.catchup = attrs.catchup || attrs['catchup-type'] || data.catchup;
+  data.catchupDays = attrs['catchup-days'] || data.catchupDays;
+  data.catchupSource = attrs['catchup-source'] || data.catchupSource;
+  appendEpgUrls(data.epgUrls, attrs['x-tvg-url'] || attrs['url-tvg'] || '');
+  if (attrs['user-agent']) data.userAgent = attrs['user-agent'];
+  if (attrs['http-user-agent']) data.userAgent = attrs['http-user-agent'];
   if (attrs.referer || attrs.referrer)
-    data.referer = attrs.referer || attrs.referrer || "";
+    data.referer = attrs.referer || attrs.referrer || '';
   return data;
 }
 
 export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
-  const cleaned = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const cleaned = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   if (isHlsManifest(cleaned))
     throw Error(
-      "This is an HLS video manifest, not an IPTV channel list. Add its URL as a single channel.",
+      'This is an HLS video manifest, not an IPTV channel list. Add its URL as a single channel.',
     );
   const channels: Channel[] = [],
     warnings: string[] = [];
@@ -207,9 +207,9 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
     iptv: IptvMetadata;
   } | null = null;
   let globalIptv = freshMetadata(),
-    title = "IPTV Playlist",
-    pendingGroup = "";
-  for (const [i, raw] of cleaned.split("\n").entries()) {
+    title = 'IPTV Playlist',
+    pendingGroup = '';
+  for (const [i, raw] of cleaned.split('\n').entries()) {
     const line = raw.trim();
     if (!line) continue;
     if (/^#EXTM3U(?:\s|$)/i.test(line)) {
@@ -226,7 +226,7 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
         attrs = parsed.attrs;
       const duration = Number(
         before
-          .replace(/^#EXTINF:/i, "")
+          .replace(/^#EXTINF:/i, '')
           .trim()
           .split(/\s/)[0],
       );
@@ -237,19 +237,19 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
       readDirective(after, iptv);
       meta = {
         name: parsed.name,
-        logo: attrs["tvg-logo"] || "",
-        group: attrs["group-title"] || pendingGroup,
-        tvgId: attrs["tvg-id"] || "",
-        language: attrs["tvg-language"] || attrs.language || "",
-        country: attrs["tvg-country"] || attrs.country || "",
+        logo: attrs['tvg-logo'] || '',
+        group: attrs['group-title'] || pendingGroup,
+        tvgId: attrs['tvg-id'] || '',
+        language: attrs['tvg-language'] || attrs.language || '',
+        country: attrs['tvg-country'] || attrs.country || '',
         tags:
-          attrs["youtv-tags"]
-            ?.split("|")
+          attrs['youtv-tags']
+            ?.split('|')
             .map((v) => v.trim())
             .filter(Boolean) || [],
         iptv,
       };
-      pendingGroup = "";
+      pendingGroup = '';
       continue;
     }
     if (/^#EXTGRP:/i.test(line)) {
@@ -260,10 +260,10 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
     }
     if (/^#(?:EXTALBUMARTURL|EXTIMG):/i.test(line)) {
       if (meta)
-        meta.logo = line.slice(line.indexOf(":") + 1).trim() || meta.logo;
+        meta.logo = line.slice(line.indexOf(':') + 1).trim() || meta.logo;
       continue;
     }
-    if (line.startsWith("#")) {
+    if (line.startsWith('#')) {
       if (meta) readDirective(line, meta.iptv);
       continue;
     }
@@ -282,7 +282,7 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
       const iptv = meta?.iptv || metadataFromAttrs({}, globalIptv);
       // Some IPTV players encode per-channel HTTP hints after a | separator.
       // These hints must not be mistaken for part of the HTTP stream URL.
-      const bar = streamUrl.indexOf("|");
+      const bar = streamUrl.indexOf('|');
       if (
         bar >= 0 &&
         /^(?:user-agent|http-user-agent|referr?er|http-referr?er)=/i.test(
@@ -304,11 +304,11 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
         createChannel({
           name: (meta?.name || displayNameFromUrl(url)).slice(0, 160),
           url,
-          logo: meta?.logo || "",
-          group: meta?.group || "",
-          tvgId: meta?.tvgId || "",
-          language: meta?.language || "",
-          country: meta?.country || "",
+          logo: meta?.logo || '',
+          group: meta?.group || '',
+          tvgId: meta?.tvgId || '',
+          language: meta?.language || '',
+          country: meta?.country || '',
           tags: meta?.tags || [],
           iptv,
         }),
@@ -319,59 +319,59 @@ export function parseM3u(text: string, baseUrl?: string): ParsedPlaylist {
     meta = null;
   }
   if (!channels.length)
-    throw Error("No valid channels found in this M3U playlist");
+    throw Error('No valid channels found in this M3U playlist');
   return { title, channels, warnings };
 }
 
 export function toM3u(channels: Channel[]): string {
-  const clean = (value: string) => value.replace(/[\r\n"]/g, " ").trim();
-  const escapeName = (value: string) => value.replace(/[\r\n]/g, " ").trim();
+  const clean = (value: string) => value.replace(/[\r\n"]/g, ' ').trim();
+  const escapeName = (value: string) => value.replace(/[\r\n]/g, ' ').trim();
   const known = new Set([
-    "tvg-id",
-    "tvg-name",
-    "tvg-logo",
-    "group-title",
-    "tvg-country",
-    "tvg-language",
-    "tvg-chno",
-    "radio",
-    "tvg-shift",
-    "timeshift",
-    "catchup",
-    "catchup-type",
-    "catchup-days",
-    "catchup-source",
-    "youtv-tags",
-    "x-tvg-url",
-    "url-tvg",
+    'tvg-id',
+    'tvg-name',
+    'tvg-logo',
+    'group-title',
+    'tvg-country',
+    'tvg-language',
+    'tvg-chno',
+    'radio',
+    'tvg-shift',
+    'timeshift',
+    'catchup',
+    'catchup-type',
+    'catchup-days',
+    'catchup-source',
+    'youtv-tags',
+    'x-tvg-url',
+    'url-tvg',
   ]);
-  const allEpg = channels.map((ch) => ch.iptv.epgUrls.join(","));
+  const allEpg = channels.map((ch) => ch.iptv.epgUrls.join(','));
   const sharedEpg =
-    allEpg.length && allEpg.every((v) => v === allEpg[0]) ? allEpg[0] : "";
+    allEpg.length && allEpg.every((v) => v === allEpg[0]) ? allEpg[0] : '';
   const header = sharedEpg
     ? `#EXTM3U x-tvg-url="${clean(sharedEpg)}"`
-    : "#EXTM3U";
+    : '#EXTM3U';
   const lines = [header];
   for (const c of channels) {
     const i = c.iptv;
     const attrs: Record<string, string> = {
-      "tvg-id": c.tvgId,
-      "tvg-name": i.tvgName,
-      "tvg-logo": c.logo,
-      "group-title": c.group,
-      "tvg-country": c.country,
-      "tvg-language": c.language,
-      "tvg-chno": i.channelNumber,
-      ...(i.radio ? { radio: "true" } : {}),
-      ...(i.tvgShift ? { "tvg-shift": i.tvgShift } : {}),
+      'tvg-id': c.tvgId,
+      'tvg-name': i.tvgName,
+      'tvg-logo': c.logo,
+      'group-title': c.group,
+      'tvg-country': c.country,
+      'tvg-language': c.language,
+      'tvg-chno': i.channelNumber,
+      ...(i.radio ? { radio: 'true' } : {}),
+      ...(i.tvgShift ? { 'tvg-shift': i.tvgShift } : {}),
       ...(i.catchup ? { catchup: i.catchup } : {}),
-      ...(i.catchupDays ? { "catchup-days": i.catchupDays } : {}),
-      ...(i.catchupSource ? { "catchup-source": i.catchupSource } : {}),
-      ...(c.tags.length ? { "youtv-tags": c.tags.map(clean).join("|") } : {}),
+      ...(i.catchupDays ? { 'catchup-days': i.catchupDays } : {}),
+      ...(i.catchupSource ? { 'catchup-source': i.catchupSource } : {}),
+      ...(c.tags.length ? { 'youtv-tags': c.tags.map(clean).join('|') } : {}),
       ...(sharedEpg
         ? {}
         : i.epgUrls.length
-          ? { "x-tvg-url": i.epgUrls.join(",") }
+          ? { 'x-tvg-url': i.epgUrls.join(',') }
           : {}),
     };
     for (const [key, value] of Object.entries(i.attributes))
@@ -379,10 +379,10 @@ export function toM3u(channels: Channel[]): string {
     const properties = Object.entries(attrs)
       .filter(
         ([key, value]) =>
-          value !== "" || ["tvg-id", "tvg-logo", "group-title"].includes(key),
+          value !== '' || ['tvg-id', 'tvg-logo', 'group-title'].includes(key),
       )
       .map(([key, value]) => `${key}="${clean(value)}"`)
-      .join(" ");
+      .join(' ');
     lines.push(
       `#EXTINF:${i.duration ?? -1} ${properties},${escapeName(c.name)}`,
     );
@@ -391,13 +391,13 @@ export function toM3u(channels: Channel[]): string {
         lines.push(`#EXTVLCOPT:${key}=${value}`);
     if (
       i.userAgent &&
-      !i.vlcOptions["http-user-agent"] &&
-      !i.vlcOptions["user-agent"]
+      !i.vlcOptions['http-user-agent'] &&
+      !i.vlcOptions['user-agent']
     )
       lines.push(`#EXTVLCOPT:http-user-agent=${clean(i.userAgent)}`);
     if (
       i.referer &&
-      !["http-referrer", "http-referer", "referer", "referrer"].some(
+      !['http-referrer', 'http-referer', 'referer', 'referrer'].some(
         (key) => key in i.vlcOptions,
       )
     )
@@ -410,15 +410,15 @@ export function toM3u(channels: Channel[]): string {
         lines.push(`#WEBPROP:${key}=${value}`);
     lines.push(c.url);
   }
-  return lines.join("\n") + "\n";
+  return lines.join('\n') + '\n';
 }
 export function downloadText(
   text: string,
   filename: string,
-  mime = "text/plain",
+  mime = 'text/plain',
 ): void {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
-  const a = document.createElement("a");
+  const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();

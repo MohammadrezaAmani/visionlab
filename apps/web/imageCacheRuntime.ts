@@ -11,16 +11,26 @@ export type PublicAssetCacheOptions = {
  * Public assets persist across releases; application code and media never enter
  * this runtime cache. Opaque responses remain on the browser's HTTP cache path.
  */
-export function imageCacheRuntime(prefix: string, options: PublicAssetCacheOptions = {}): string {
-  const bounds = (value: number | undefined, fallback: number, minimum: number, maximum: number) =>
-    Number.isFinite(value) ? Math.max(minimum, Math.min(maximum, value!)) : fallback;
+export function imageCacheRuntime(
+  prefix: string,
+  options: PublicAssetCacheOptions = {},
+): string {
+  const bounds = (
+    value: number | undefined,
+    fallback: number,
+    minimum: number,
+    maximum: number,
+  ) =>
+    Number.isFinite(value)
+      ? Math.max(minimum, Math.min(maximum, value!))
+      : fallback;
   return String.raw`
-const IMAGE_CACHE=${JSON.stringify(prefix + "images-v1")};
-const IMAGE_META=${JSON.stringify(prefix + "image-meta-v1")};
+const IMAGE_CACHE=${JSON.stringify(prefix + 'images-v1')};
+const IMAGE_META=${JSON.stringify(prefix + 'image-meta-v1')};
 const IMAGE_MAX_ENTRIES=${bounds(options.maxEntries, 512, 1, 4096)};
-const IMAGE_MAX_BYTES=${bounds(options.maxObjectBytes, 2*1024*1024, 1024, 16*1024*1024)};
-const IMAGE_TOTAL_BYTES=${bounds(options.maxTotalBytes, 64*1024*1024, 1024, 256*1024*1024)};
-const IMAGE_MAX_AGE=${bounds(options.maxAgeMs, 7*86400000, 1000, 30*86400000)};
+const IMAGE_MAX_BYTES=${bounds(options.maxObjectBytes, 2 * 1024 * 1024, 1024, 16 * 1024 * 1024)};
+const IMAGE_TOTAL_BYTES=${bounds(options.maxTotalBytes, 64 * 1024 * 1024, 1024, 256 * 1024 * 1024)};
+const IMAGE_MAX_AGE=${bounds(options.maxAgeMs, 7 * 86400000, 1000, 30 * 86400000)};
 const IMAGE_TIMEOUT=${bounds(options.timeoutMs, 30000, 1000, 300000)};
 const IMAGE_CONCURRENCY=${bounds(options.concurrency, 3, 1, 6)};
 const imagePending=new Map();

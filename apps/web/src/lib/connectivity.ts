@@ -3,8 +3,13 @@ import {
   type HealthResult,
   type Settings,
   type WorkerProfile,
-} from "@youtv/shared";
-import { activeWorker, proxyUrl, needsHttpsRelay, effectiveConnectionMode } from "./proxy";
+} from '@youtv/shared';
+import {
+  activeWorker,
+  proxyUrl,
+  needsHttpsRelay,
+  effectiveConnectionMode,
+} from './proxy';
 
 type ProbeAnswer = {
   ok?: boolean;
@@ -34,7 +39,7 @@ function isFailedToFetch(error: unknown): boolean {
 function isValidHttpUrl(value: string) {
   try {
     const u = new URL(value);
-    return u.protocol === "https:" || u.protocol === "http:";
+    return u.protocol === 'https:' || u.protocol === 'http:';
   } catch {
     return false;
   }
@@ -46,85 +51,85 @@ export async function probeChannel(
   settings: Settings,
   workers: WorkerProfile[],
   signal?: AbortSignal,
-  appProtocol = typeof window === "undefined"
-    ? "https:"
+  appProtocol = typeof window === 'undefined'
+    ? 'https:'
     : window.location.protocol,
 ): Promise<HealthResult> {
   const started = performance.now();
   const worker = activeWorker(channel, settings, workers);
-  const auto = effectiveConnectionMode(channel, settings) === "auto";
+  const auto = effectiveConnectionMode(channel, settings) === 'auto';
   const useProxy =
     needsHttpsRelay(channel.url, appProtocol) ||
-    channel.proxyMode === "proxy" ||
-    (channel.proxyMode === "inherit" && settings.proxyMode === "proxy");
+    channel.proxyMode === 'proxy' ||
+    (channel.proxyMode === 'inherit' && settings.proxyMode === 'proxy');
   if (!isValidHttpUrl(channel.url))
     return {
-      status: "offline",
-      mode: "direct",
+      status: 'offline',
+      mode: 'direct',
       elapsedMs: elapsed(started),
       checkedAt: Date.now(),
-      detail: "Invalid stream URL",
+      detail: 'Invalid stream URL',
     };
   const viaProxy = async (): Promise<HealthResult> => {
     if (!worker)
       return {
-        status: "unknown",
-        mode: "proxy",
+        status: 'unknown',
+        mode: 'proxy',
         elapsedMs: elapsed(started),
         checkedAt: Date.now(),
-        detail: "Worker unavailable",
+        detail: 'Worker unavailable',
       };
-    if (appProtocol === "https:" && !/^https:\/\//i.test(worker.baseUrl))
+    if (appProtocol === 'https:' && !/^https:\/\//i.test(worker.baseUrl))
       return {
-        status: "unknown",
-        mode: "proxy",
+        status: 'unknown',
+        mode: 'proxy',
         elapsedMs: elapsed(started),
         checkedAt: Date.now(),
-        detail: "HTTPS Worker endpoint required for secure pages",
+        detail: 'HTTPS Worker endpoint required for secure pages',
       };
     try {
-      const endpoint = proxyUrl(channel.url, worker, "probe");
+      const endpoint = proxyUrl(channel.url, worker, 'probe');
       const response = await fetch(endpoint, {
         signal: AbortSignal.any([
           signal || new AbortController().signal,
           AbortSignal.timeout(TIMEOUT_MS),
         ]),
-        credentials: "omit",
-        cache: "no-store",
+        credentials: 'omit',
+        cache: 'no-store',
       });
       const value = (await response.json()) as ProbeAnswer;
-      if (!response.ok || typeof value.status !== "number") {
+      if (!response.ok || typeof value.status !== 'number') {
         return {
-          status: "unknown",
-          mode: "proxy",
+          status: 'unknown',
+          mode: 'proxy',
           elapsedMs: elapsed(started),
           checkedAt: Date.now(),
           detail: value.error || `Proxy probe HTTP ${response.status}`,
         };
       }
       return {
-        status: validStatus(value.status) ? "online" : "offline",
-        mode: "proxy",
+        status: validStatus(value.status) ? 'online' : 'offline',
+        mode: 'proxy',
         httpStatus: value.status,
         elapsedMs: value.elapsedMs ?? elapsed(started),
         checkedAt: Date.now(),
-        detail: value.contentType || "",
+        detail: value.contentType || '',
       };
     } catch (error) {
       return {
         status: signal?.aborted
-          ? "unknown"
+          ? 'unknown'
           : isFailedToFetch(error)
-            ? "offline"
-            : "unknown",
-        mode: "proxy",
+            ? 'offline'
+            : 'unknown',
+        mode: 'proxy',
         elapsedMs: elapsed(started),
         checkedAt: Date.now(),
         detail: signal?.aborted
-          ? "Cancelled"
+          ? 'Cancelled'
           : error instanceof Error
             ? error.message
-            : "Proxy unreachable",
+            : 'Proxy unreachable',
       };
     }
   };
@@ -133,11 +138,11 @@ export async function probeChannel(
   }
   try {
     const response = await fetch(channel.url, {
-      method: "HEAD",
-      mode: "cors",
-      credentials: "omit",
-      redirect: "follow",
-      cache: "no-store",
+      method: 'HEAD',
+      mode: 'cors',
+      credentials: 'omit',
+      redirect: 'follow',
+      cache: 'no-store',
       signal: AbortSignal.any([
         signal || new AbortController().signal,
         AbortSignal.timeout(TIMEOUT_MS),
@@ -145,66 +150,68 @@ export async function probeChannel(
     });
     if (response.status === 405 || response.status === 501) {
       const fallback = await fetch(channel.url, {
-        method: "GET",
-        headers: { Range: "bytes=0-0" },
-        credentials: "omit",
+        method: 'GET',
+        headers: { Range: 'bytes=0-0' },
+        credentials: 'omit',
         signal: AbortSignal.any([
           signal || new AbortController().signal,
           AbortSignal.timeout(TIMEOUT_MS),
         ]),
       });
       await fallback.body?.cancel().catch(() => undefined);
-      if (auto && worker && !validStatus(fallback.status) && !signal?.aborted) return viaProxy();
+      if (auto && worker && !validStatus(fallback.status) && !signal?.aborted)
+        return viaProxy();
       return {
-        status: validStatus(fallback.status) ? "online" : "offline",
-        mode: "direct",
+        status: validStatus(fallback.status) ? 'online' : 'offline',
+        mode: 'direct',
         httpStatus: fallback.status,
         elapsedMs: elapsed(started),
         checkedAt: Date.now(),
-        detail: "HTTP probe completed",
+        detail: 'HTTP probe completed',
       };
     }
-    if (auto && worker && !validStatus(response.status) && !signal?.aborted) return viaProxy();
+    if (auto && worker && !validStatus(response.status) && !signal?.aborted)
+      return viaProxy();
     return {
-      status: validStatus(response.status) ? "online" : "offline",
-      mode: "direct",
+      status: validStatus(response.status) ? 'online' : 'offline',
+      mode: 'direct',
       httpStatus: response.status,
       elapsedMs: elapsed(started),
       checkedAt: Date.now(),
-      detail: "HTTP probe completed",
+      detail: 'HTTP probe completed',
     };
   } catch (error) {
     if (signal?.aborted)
       return {
-        status: "unknown",
-        mode: "direct",
+        status: 'unknown',
+        mode: 'direct',
         elapsedMs: elapsed(started),
         checkedAt: Date.now(),
-        detail: "Cancelled",
+        detail: 'Cancelled',
       };
     if (auto && worker) {
       const result = await viaProxy();
-      if (result.status !== "unknown") return result;
+      if (result.status !== 'unknown') return result;
       if (isFailedToFetch(error))
         return {
-          status: "offline",
-          mode: "direct",
+          status: 'offline',
+          mode: 'direct',
           elapsedMs: elapsed(started),
           checkedAt: Date.now(),
-          detail: error instanceof Error ? error.message : "Failed to fetch",
+          detail: error instanceof Error ? error.message : 'Failed to fetch',
         };
       return {
         ...result,
         detail:
-          result.detail || "Direct probe inconclusive; checked through Worker",
+          result.detail || 'Direct probe inconclusive; checked through Worker',
       };
     }
     return {
-      status: isFailedToFetch(error) ? "offline" : "unknown",
-      mode: "direct",
+      status: isFailedToFetch(error) ? 'offline' : 'unknown',
+      mode: 'direct',
       elapsedMs: elapsed(started),
       checkedAt: Date.now(),
-      detail: error instanceof Error ? error.message : "Network restriction",
+      detail: error instanceof Error ? error.message : 'Network restriction',
     };
   }
 }

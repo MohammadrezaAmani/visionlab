@@ -387,10 +387,9 @@
 .diagnostics-table-header,
 .diagnostics-result {
   display: grid;
-  grid-template-columns: minmax(185px, 2.5fr) minmax(120px, 1.3fr) minmax(
-      100px,
-      1fr
-    ) minmax(130px, 1fr) minmax(75px, 0.7fr);
+  grid-template-columns:
+    minmax(185px, 2.5fr) minmax(120px, 1.3fr) minmax(100px, 1fr)
+    minmax(130px, 1fr) minmax(75px, 0.7fr);
   align-items: center;
   gap: 12px;
 }

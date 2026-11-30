@@ -2,13 +2,12 @@ import {
   readStaticCacheRecord,
   writeStaticCacheRecord,
   type StaticCacheRecord,
-} from "./indexedDbStorage";
+} from './indexedDbStorage';
 
 /** Only immutable-ish application metadata is cached; never cache streaming media or Worker responses. */
-export type CatalogAsset =
-  "sources/index.json";
+export type CatalogAsset = 'sources/index.json';
 
-const CACHE_NAMESPACE = "youtv:static-catalog:v2:";
+const CACHE_NAMESPACE = 'youtv:static-catalog:v2:';
 export const CATALOG_REFRESH_MS = 6 * 60 * 60 * 1000;
 export const CATALOG_RETRY_MS = 15 * 60 * 1000;
 const memory = new Map<CatalogAsset, StaticCacheRecord>();
@@ -55,21 +54,21 @@ async function download(path: CatalogAsset): Promise<string> {
   if (current) return current;
   const pending = (async () => {
     const response = await fetch(`${import.meta.env.BASE_URL}${path}`, {
-      credentials: "omit",
-      cache: "no-cache",
+      credentials: 'omit',
+      cache: 'no-cache',
     });
     if (!response.ok)
       throw new Error(`Catalog ${path}: HTTP ${response.status}`);
     const text = await response.text();
     // Do not poison disk cache with an HTML error page or invalid JSON.
     if (!text.trim()) throw new Error(`Empty catalog asset: ${path}`);
-    if (path.endsWith(".json")) {
+    if (path.endsWith('.json')) {
       const data: unknown = JSON.parse(text);
-      if (!data || typeof data !== "object")
+      if (!data || typeof data !== 'object')
         throw new Error(`Invalid catalog JSON: ${path}`);
       const record = data as Record<string, unknown>;
-      if (path.endsWith("/index.json") && !Array.isArray(record.sources))
-        throw new Error("Invalid sources index");
+      if (path.endsWith('/index.json') && !Array.isArray(record.sources))
+        throw new Error('Invalid sources index');
     }
     const now = Date.now();
     await diskWrite(path, {
