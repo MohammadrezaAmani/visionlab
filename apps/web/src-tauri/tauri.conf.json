@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "VisionLab",
+  "version": "0.6.0",
+  "identifier": "app.visionlab.desktop",
+  "build": {
+    "beforeDevCommand": "bun run desktop:frontend:dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "bun run desktop:frontend:build",
+    "frontendDist": "../dist-desktop"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "VisionLab",
+        "width": 1280,
+        "height": 850,
+        "minWidth": 360,
+        "minHeight": 560,
+        "resizable": true,
+        "center": true,
+        "dragDropEnabled": false,
+        "useHttpsScheme": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost; script-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost 'wasm-unsafe-eval'; style-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost 'unsafe-inline'; img-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost data: blob:; font-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost data:; media-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost blob:; worker-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost blob:; connect-src 'self' tauri://localhost https://tauri.localhost http://tauri.localhost ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+      "devCsp": "default-src 'self' http://127.0.0.1:1420; script-src 'self' http://127.0.0.1:1420 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' ws://127.0.0.1:1420 ipc: http://ipc.localhost https://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'self'",
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "X-Content-Type-Options": "nosniff",
+        "Permissions-Policy": "camera=(self), microphone=(), geolocation=()"
+      },
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Utility",
+    "shortDescription": "On-device object detection and counting",
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "entitlements": "Entitlements.plist"
+    }
+  }
+}
