@@ -28,7 +28,6 @@ apps/web/src-tauri/gen/
 apps/web/.pages-public/
 
 # Local repository metadata and environment-owned configuration
-.git-local/
 .agents/
 .codex/
 .aws/

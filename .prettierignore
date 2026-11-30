@@ -8,7 +8,6 @@
 **/.pages-public/
 apps/web/public/vision-assets/
 bun.lock
-.git-local/
 *.bundle
 
 # Preserve historical material and generated registry/worker sources
