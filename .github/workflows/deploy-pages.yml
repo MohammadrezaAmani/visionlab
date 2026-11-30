@@ -1,0 +1,112 @@
+name: Deploy VisionLab to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+env:
+  VISIONLAB_MODEL_PROFILE: ${{ vars.VISIONLAB_MODEL_PROFILE || 'standard' }}
+  VISIONLAB_ENABLE_FACE_MODELS: ${{ vars.VISIONLAB_ENABLE_FACE_MODELS }}
+  VISIONLAB_ENABLE_PHOTO_OCR: ${{ vars.VISIONLAB_ENABLE_PHOTO_OCR }}
+  VISIONLAB_ENABLE_PHOTO_DEEP: ${{ vars.VISIONLAB_ENABLE_PHOTO_DEEP }}
+  VISIONLAB_ENABLE_PHOTO_RAM: ${{ vars.VISIONLAB_ENABLE_PHOTO_RAM }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      artifact_name: ${{ steps.artifact-name.outputs.name }}
+      deployment_id: ${{ steps.artifact-name.outputs.deployment_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Configure canonical URL and repository base
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          node --input-type=module -e 'import {appendFileSync} from "node:fs";const u=new URL(process.env.PAGES_URL);u.pathname=u.pathname.replace(/\/+$/, "")+"/";appendFileSync(process.env.GITHUB_ENV,`VITE_BASE_PATH=${u.pathname}\nVITE_SITE_URL=${u.href}\n`);'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Test and typecheck
+        run: bun run check && bun run test
+      - name: Restore verified model cache
+        uses: actions/cache@v4
+        with:
+          path: apps/web/public/vision-assets
+          key: visionlab-assets-v2-${{ env.VISIONLAB_MODEL_PROFILE }}-${{ env.VISIONLAB_ENABLE_FACE_MODELS }}-${{ env.VISIONLAB_ENABLE_PHOTO_OCR }}-${{ env.VISIONLAB_ENABLE_PHOTO_DEEP }}-${{ env.VISIONLAB_ENABLE_PHOTO_RAM }}-${{ hashFiles('apps/web/src/vision/model-registry.mjs', 'apps/web/src/vision/photo-models.mjs', 'apps/web/scripts/vision-asset-plan.mjs', 'apps/web/scripts/vision-assets.mjs') }}
+      - name: Download and verify selected models; publish external pack if configured
+        env:
+          VISIONLAB_MODEL_PUBLIC_URL: ${{ vars.VISIONLAB_MODEL_PUBLIC_URL }}
+          VISIONLAB_MODEL_BUCKET: ${{ vars.VISIONLAB_MODEL_BUCKET }}
+          VISIONLAB_MODEL_S3_ENDPOINT: ${{ vars.VISIONLAB_MODEL_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.VISIONLAB_MODEL_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.VISIONLAB_MODEL_SECRET_ACCESS_KEY }}
+        run: node apps/web/scripts/pages-assets.mjs prepare
+      - name: Build static app (no implicit network downloads)
+        env:
+          VITE_SPONSORS: ${{ vars.VISION_SPONSORS }}
+          VITE_AD_PREVIEW: ${{ vars.VISION_AD_PREVIEW }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+        run: bun run --cwd apps/web build:static
+      - name: Stage exact model inventory and check deployment size
+        run: node apps/web/scripts/pages-assets.mjs stage
+      - name: Verify base paths, PWA, localized HTML and startup graph
+        run: |
+          node --experimental-strip-types scripts/verify-pages-assets.mjs
+          node scripts/verify-startup-assets.mjs
+      - name: Assign unique artifact name (including reruns)
+        id: artifact-name
+        run: |
+          echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+          echo "deployment_id=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ steps.artifact-name.outputs.name }}
+          path: apps/web/dist
+          retention-days: 7
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      actions: read
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
+  verify-live:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public routes, model inventory, MIME types and served model bytes
+        env:
+          PAGES_URL: ${{ needs.deploy.outputs.page_url }}
+          DEPLOYMENT_ID: ${{ needs.build.outputs.deployment_id }}
+        run: node apps/web/scripts/pages-assets.mjs live "$PAGES_URL" "$GITHUB_SHA" "$DEPLOYMENT_ID"
