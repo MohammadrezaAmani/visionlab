@@ -1,0 +1,15 @@
+# Phase 3 continuation: analytics, import sources, color and shared collections
+
+This patch targets the exact source tree after `shared-editors`. Spreadsheet/Workbook are deliberately untouched.
+
+- Pivot: numeric distinct counts; population variance/stddev (Welford); weighted mean using finite positive weights; filter dimensions before building totals; percentages are ratios of the same raw aggregate, with null on zero denominator. Percentage CSV columns export numeric ratios, not localized display strings. Non-additive aggregates do not necessarily sum to 100%. No remote pivot or calculated aggregate expressions are added here.
+- Import: the existing DataTable mapping/dry-run/commit flow now opens a source dialog first. CSV/TSV/text support four delimiters and selected TextDecoder encodings. JSONL/NDJSON are streamed and validated line by line. XLSX sheet selection is real, using ExcelJS; workbook metadata and selected sheet are currently loaded separately. The parser reads text incrementally with AbortSignal and byte progress; the existing table import still collects parsed records in memory, and ExcelJS's workbook parsing is not interruptible until its Promise resolves. This is not an end-to-end bounded-memory import transaction.
+- Color: CMYK is a mathematical conversion, not an ICC print profile conversion. OKLab/OKLCH convert to 8-bit sRGB and report clipping; no wide-gamut persistence. Gradient `kind` is optional for backward compatibility. A radial gradient is a centered circle. Contrast requires an opaque background and composites alpha before calculating WCAG luminance. Palettes persist locally, with up to twelve recent colors.
+- Foundation: Box, ResponsiveStack, SplitLayout, CollectionState, CopyButton, ConfirmButton, SelectableList. Interactive examples in PrimitiveCatalog. SelectableList has controlled selection and keyboard-accessible reorder buttons, not drag-and-drop.
+- No new dependencies or registry changes. Existing design primitives and native-control policy are retained. Only the new and affected components are addressed; legacy product layouts are not comprehensively audited in this patch.
+
+## Verification and limitations
+
+Independent Node tests, strict checking of model modules, syntax transpilation and patch application are the available acceptance checks. Full React type checking/build/interaction and visual/accessibility tests require the installed registry and dependencies. No claim of overall Phase 3 completion.
+
+Still open: full design token/theme system and catalog; specialized inputs and selectors; time-zone/recurrence rules; file persistence/upload/media streaming; full document editors and general expression engine; broader form-builder layout/versioning; shared DataTable/DataGrid state, full remote tree and pivot capabilities; remaining property, remote and import/export functions; complete browser/translation/accessibility testing. The preceding audit remains the requirements checklist. Spreadsheet remains excluded at user request.

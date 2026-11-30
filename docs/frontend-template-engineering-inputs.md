@@ -1,0 +1,19 @@
+# Phase 3 — Engineering inputs and transfer selection
+
+Status: partial implementation of the existing remaining-feature contract. Spreadsheet is intentionally unchanged. The baseline is the delivered `analytics-collections` patch.
+
+## Implemented
+
+- `engineering-model.ts` owns CIDR and IP range parsing, exact BigInt address counts, MAC formatting, finite numerical matrix/vector parsing, exact rational reduction, dimension conversion and URL/mailbox normalization.
+- `EngineeringInputs.tsx` exposes controlled shared controls. CIDR output explicitly shows the canonical network and last address (not an IPv6 broadcast address). IP range counts include both endpoints; no network traffic is generated. MAC format and casing can be changed. Matrix cells accept draft strings while editing and are normalized at form-definition submission. Resizing preserves overlapping cells and destructive shrink requires confirmation. Vector reuses the matrix editor. Fractions and ratios have exact integer numerator and denominator strings. Dimensions share physical units for the axes, support two or three axes, and retain the physical magnitude when changing unit. Clipboard access only occurs on a user gesture and reports errors.
+- `TransferList` manages two independently searchable panes, multi-selection, select-visible, add/remove, disabled options and selection capacity, using shared checkbox/button/input components. It accepts actual caller options and never invents entries.
+- Nine new serializable field types (`cidr`, `ip-range`, `matrix`, `vector`, `fraction`, `ratio`, `dimension`, `transfer`, `clipboard`) are connected to builder decoding, compilation, rendering and validation. Existing email, URL and MAC controls are upgraded. The same `FieldControl` remains usable by PropertyGrid. Existing numeric `currency` stays unchanged to preserve its value contract; `money` is the structured currency alternative.
+- `EngineeringGallery` is a live catalog entry. The transfer demo uses the application's five language codes with Intl display names. The rest of the controls begin empty for real user input.
+
+## Acceptance and limits
+
+- Independent model tests assert IPv4/IPv6 boundaries, exact huge counts, mixed/reversed ranges, MAC formats, matrix shape and transposition, invalid cells, rational arithmetic, URL/email checks, physical unit conversion, selection limits, imported definition safety and authoritative compiled-definition output. `SchemaForm` also checks newly introduced input semantics before advancing/submitting. For hand-authored forms, the caller's Zod schema still owns requiredness and output type/transforms.
+- The matrix is an input control, not a spreadsheet. This non-virtualized control has a documented default interactive maximum of 100 rows and 100 columns, configurable via its component props; imported form definitions are capped at that default to avoid enormous render allocations. No implicit trimming of oversized externally supplied matrices. A virtualized matrix editor remains future work.
+- Email validation supports ASCII dot-atom local parts and DNS hostnames (including IDN hostname normalization), not all RFC mailbox syntaxes or deliverability. URL normalization supports HTTP/HTTPS without embedded credentials. Multiple email entry, advanced mask/cursor behavior, UTM, CIDR membership operations and other specialized input needs remain open.
+- No new dependency or setup invocation is needed on an already configured project. No package.json/lockfile changes.
+- Full React type check and browser behavior remain unverified in the dependency-free reconstruction. Do not count transpilation or pure model tests as React E2E proof. The comprehensive remaining-feature list is still active; other Foundation/catalog, selector, calendar, file/media, editor, table/grid, tree, pivot, remote, import/export and accessibility work remains open.

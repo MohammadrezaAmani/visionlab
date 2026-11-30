@@ -1,0 +1,15 @@
+# Phase 3 extension (partial)
+
+Apply after `phase-3-remove-legacy-ui`. Run `bun run --cwd apps/web template:setup` to declare and install libphonenumber-js and CodeMirror dependencies, then `bun run --cwd apps/web template:test` and `bun run check`. The setup script is used rather than replacing the locally updated package.json or lockfile. No legacy UI directory is restored.
+
+## Implemented paths
+
+- DataTable: CSV/JSON/XLSX first-sheet import, mapping and row-level validation preview, domain commit callback, type-aware inline editors, named layout views with JSON backup/restore. Import is atomic at the Showcase caller; merge helper is exported, but merge modes are not exposed in the import UI. Saved views currently save layout only, not filters or sorting. The remote adapter accepts a stable loader with caller-owned endpoint/authentication/response decoding, cancels stale requests, bounds cache by configured TTL/count and retries only errors explicitly classified by the caller. No remote server is included.
+- SchemaForm: money (decimal strings), compatible-unit conversion including affine temperatures, masked values, calendar periods and time ranges, nested structured values, gradients, international phone validation, country choices from numbering metadata, CodeMirror editors. The existing Zod schema remains authoritative; new semantic validation runs before submission. There is no arbitrary expression execution or SQL execution. Country coverage is phone metadata, not a complete administrative geography dataset.
+- ColorInput now uses the same RGB/HSL/HSV/alpha control across consumers, with optional swatches and browser EyeDropper when available. Gradient controls use the same picker. TreeSelect expands/collapses branches, searches descendants with ancestors, and supports selecting enabled leaves. PropertyGrid accepts nested JSON values. All visible form controls use the shared UI.
+- Workbook: multiple named sheets, reversible operations, local persistence, JSON backup/import and XLSX export. Formula evaluation is still sheet-local; only successfully evaluated numeric formulas are written as Excel formulas. The existing Spreadsheet rendering remains unchanged. No XLSX workbook import, cross-sheet formula engine, cell formatting, or two-dimensional virtualization is included in this patch.
+- Showcase: extended specialized-input form, typed table editing, import preview, saved views, nested tags editor and multi-sheet workbook use the actual implementations.
+
+## Verification limits
+
+Independent Node tests and strict TypeScript for pure model modules are run on the final patch. Full React type-check, build, interaction and visual tests require installed dependencies and generated shadcn components. This is not a production-ready completion of sections 3.1–3.3. The graphical form builder, field-array schema editor, advanced media/file queue, richer geographic data, full grid features, full spreadsheet and pivot semantics, and a comprehensive component catalog remain open. No browser appearance or dependency installation success is claimed.
