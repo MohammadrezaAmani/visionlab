@@ -1,4 +1,4 @@
-import { HLS_LOAD_TIMEOUT_MS } from "./hlsPrefetch";
+import { HLS_LOAD_TIMEOUT_MS } from './hlsPrefetch';
 
 /** Tolerant HLS loading policies for slow/high-latency networks.
  * hls.js defaults can cancel media fragments after ~20 seconds even while the
@@ -9,13 +9,13 @@ const SLOW_FRAGMENT_RETRY = {
   maxNumRetry: 3,
   retryDelayMs: 1000,
   maxRetryDelayMs: 16000,
-  backoff: "exponential",
+  backoff: 'exponential',
 } as const;
 const SLOW_PLAYLIST_RETRY = {
   maxNumRetry: 3,
   retryDelayMs: 1000,
   maxRetryDelayMs: 8000,
-  backoff: "exponential",
+  backoff: 'exponential',
 } as const;
 export const SLOW_NETWORK_HLS_POLICY = {
   fragLoadPolicy: {
@@ -85,13 +85,20 @@ export const LOW_LATENCY_HLS_PROFILE = {
   capLevelToPlayerSize: false,
 } as const;
 
-export function getHlsProfile(mode: "stable" | "low") {
-  return mode === "low" ? LOW_LATENCY_HLS_PROFILE : LIVE_HLS_PROFILE;
+export function getHlsProfile(mode: 'stable' | 'low') {
+  return mode === 'low' ? LOW_LATENCY_HLS_PROFILE : LIVE_HLS_PROFILE;
 }
 
 /** Wait for two segments, bounded for short VOD and long segment durations. */
-export function initialPlayableBuffer(targetDuration = 5, totalDuration = Infinity): number {
-  return Math.min(15, Math.max(5, targetDuration * 2), totalDuration > 0 ? totalDuration : Infinity);
+export function initialPlayableBuffer(
+  targetDuration = 5,
+  totalDuration = Infinity,
+): number {
+  return Math.min(
+    15,
+    Math.max(5, targetDuration * 2),
+    totalDuration > 0 ? totalDuration : Infinity,
+  );
 }
 
 /** Suppress player resets while a media segment is actively downloading. */
@@ -109,7 +116,7 @@ export function hasActiveFragmentLoading(
 
 export function secondsBufferedAhead(
   currentTime: number,
-  ranges: Pick<TimeRanges, "length" | "start" | "end">,
+  ranges: Pick<TimeRanges, 'length' | 'start' | 'end'>,
 ): number {
   for (let i = 0; i < ranges.length; i++) {
     if (
@@ -129,7 +136,7 @@ export function secondsBufferedAhead(
  */
 export function recoveryTarget(args: {
   current: number;
-  ranges: Pick<TimeRanges, "length" | "start" | "end">;
+  ranges: Pick<TimeRanges, 'length' | 'start' | 'end'>;
   live: boolean;
   syncPosition: number | null;
   latency: number;

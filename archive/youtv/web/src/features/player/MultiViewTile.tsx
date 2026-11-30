@@ -1,8 +1,8 @@
-import { ChannelImage } from "@/components/common/RoutedAsset";
-import { useEffect, useMemo, useRef, useState } from "react";
-import Hls from "hls.js";
-import { hlsRelayLoader } from "./hlsRelayLoader";
-import { releasePlayback } from "./playbackLifecycle";
+import { ChannelImage } from '@/components/common/RoutedAsset';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Hls from 'hls.js';
+import { hlsRelayLoader } from './hlsRelayLoader';
+import { releasePlayback } from './playbackLifecycle';
 import {
   Maximize2,
   Minimize2,
@@ -12,24 +12,24 @@ import {
   Volume2,
   VolumeX,
   X,
-} from "lucide-react";
-import type { Channel } from "@youtv/shared";
-import { ActionButton } from "@/template/ui/action-button";
+} from 'lucide-react';
+import type { Channel } from '@youtv/shared';
+import { ActionButton } from '@/template/ui/action-button';
 import {
   activeWorker,
   resolveStream,
   effectiveConnectionMode,
-} from "@/lib/proxy";
-import { getHlsProfile } from "./liveBuffer";
-import { isProbablyHls } from "./mediaUtils";
+} from '@/lib/proxy';
+import { getHlsProfile } from './liveBuffer';
+import { isProbablyHls } from './mediaUtils';
 import {
   isAppleMobileBrowser,
   isBlockedMixedMedia,
   needsUserPlayGesture,
   isInterruptedPlay,
   selectPlaybackEngine,
-} from "./playbackSupport";
-import { useYoutv } from "@/stores/useYoutv";
+} from './playbackSupport';
+import { useYoutv } from '@/stores/useYoutv';
 
 type Props = {
   channel: Channel;
@@ -53,29 +53,30 @@ export default function MultiViewTile({
   const settings = useYoutv((state) => state.settings);
   const workers = useYoutv((state) => state.workers);
   const [status, setStatus] = useState<
-    "loading" | "playing" | "paused" | "error"
-  >("loading");
-  const [error, setError] = useState("");
+    'loading' | 'playing' | 'paused' | 'error'
+  >('loading');
+  const [error, setError] = useState('');
   const [retries, setRetries] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [forceProxy, setForceProxy] = useState(false);
   // Device emulation can change navigator values while a video is playing.
   // Keep capabilities fixed for this mounted player; responsive CSS only
   // changes the layout, never the media engine or connection policy.
-  const [appleMobile] = useState(() =>
-    typeof navigator !== "undefined" &&
-    isAppleMobileBrowser(
-      navigator.userAgent,
-      navigator.platform,
-      navigator.maxTouchPoints,
-    ),
+  const [appleMobile] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      isAppleMobileBrowser(
+        navigator.userAgent,
+        navigator.platform,
+        navigator.maxTouchPoints,
+      ),
   );
   const mode = useMemo(() => {
     try {
       const effective = effectiveConnectionMode(channel, settings);
       const useWorker =
         appleMobile &&
-        effective === "auto" &&
+        effective === 'auto' &&
         Boolean(activeWorker(channel, settings, workers)) &&
         Boolean(channel.iptv.userAgent || channel.iptv.referer);
       return {
@@ -85,7 +86,7 @@ export default function MultiViewTile({
           workers,
           forceProxy || useWorker,
         ),
-        error: "",
+        error: '',
       };
     } catch (e) {
       return {
@@ -94,15 +95,15 @@ export default function MultiViewTile({
       };
     }
   }, [channel, settings, workers, forceProxy, appleMobile]);
-  const url = mode.stream?.url ?? "";
+  const url = mode.stream?.url ?? '';
   const hls = isProbablyHls(channel.url, channel.format);
-  const sourceIsHls = hls || url.includes("hls=1");
+  const sourceIsHls = hls || url.includes('hls=1');
   const nativeHls = useMemo(
     () =>
-      typeof document !== "undefined" &&
+      typeof document !== 'undefined' &&
       !!document
-        .createElement("video")
-        .canPlayType("application/vnd.apple.mpegurl"),
+        .createElement('video')
+        .canPlayType('application/vnd.apple.mpegurl'),
     [],
   );
   const hlsJsSupported = useMemo(() => Hls.isSupported(), []);
@@ -115,7 +116,7 @@ export default function MultiViewTile({
   });
   const effectiveMode = effectiveConnectionMode(channel, settings);
   const canFallback =
-    effectiveMode === "auto" &&
+    effectiveMode === 'auto' &&
     !forceProxy &&
     Boolean(activeWorker(channel, settings, workers));
   useEffect(() => {
@@ -131,34 +132,34 @@ export default function MultiViewTile({
     const video = videoRef.current;
     if (!video) return;
     if (!url) {
-      setStatus("error");
-      setError(mode.error || "Source unavailable");
+      setStatus('error');
+      setError(mode.error || 'Source unavailable');
       return;
     }
     let disposed = false;
     let engine: Hls | null = null;
     let networkFailures = 0;
     let mediaFailures = 0;
-    setStatus("loading");
-    setError("");
+    setStatus('loading');
+    setError('');
     video.muted = !audible;
     video.playsInline = true;
-    if (appleMobile) video.setAttribute("webkit-playsinline", "");
+    if (appleMobile) video.setAttribute('webkit-playsinline', '');
     const tryPlay = () => {
       if (!disposed)
         void video.play().catch((error) => {
           if (!disposed && !isInterruptedPlay(error)) {
-            setStatus(needsUserPlayGesture(error) ? "paused" : "error");
+            setStatus(needsUserPlayGesture(error) ? 'paused' : 'error');
             if (!needsUserPlayGesture(error))
               setError(error instanceof Error ? error.message : String(error));
           }
         });
     };
     const onPlaying = () => {
-      if (!disposed) setStatus("playing");
+      if (!disposed) setStatus('playing');
     };
     const onPause = () => {
-      if (!disposed) setStatus("paused");
+      if (!disposed) setStatus('paused');
     };
     const onError = () => {
       if (!disposed && video.error && video.error.code !== 1) {
@@ -167,33 +168,33 @@ export default function MultiViewTile({
           setForceProxy(true);
           return;
         }
-        setStatus("error");
+        setStatus('error');
         setError(
           video.error?.code === 4
-            ? "Unsupported codec or media format"
-            : "Media network or playback error",
+            ? 'Unsupported codec or media format'
+            : 'Media network or playback error',
         );
       }
     };
-    video.addEventListener("playing", onPlaying);
-    video.addEventListener("pause", onPause);
-    video.addEventListener("error", onError);
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('pause', onPause);
+    video.addEventListener('error', onError);
     if (isBlockedMixedMedia(window.location.protocol, url)) {
       if (canFallback) {
         setForceProxy(true);
       } else {
-        setStatus("error");
+        setStatus('error');
         setError(
-          "This HTTP media requires an active HTTPS Worker; keep its original HTTP URL.",
+          'This HTTP media requires an active HTTPS Worker; keep its original HTTP URL.',
         );
       }
-    } else if (playbackEngine === "hlsjs") {
-      video.crossOrigin = "anonymous";
+    } else if (playbackEngine === 'hlsjs') {
+      video.crossOrigin = 'anonymous';
       engine = new Hls({
         ...getHlsProfile(settings.hlsLatencyMode),
         loader: hlsRelayLoader(mode.stream?.worker, url),
-        maxBufferLength: settings.hlsLatencyMode === "low" ? 16 : 24,
-        maxMaxBufferLength: settings.hlsLatencyMode === "low" ? 32 : 42,
+        maxBufferLength: settings.hlsLatencyMode === 'low' ? 16 : 24,
+        maxMaxBufferLength: settings.hlsLatencyMode === 'low' ? 32 : 42,
         // Do not switch network renditions merely because the tile is resized.
         capLevelToPlayerSize: false,
       });
@@ -205,7 +206,8 @@ export default function MultiViewTile({
           return;
         }
         if (
-          data.type === Hls.ErrorTypes.NETWORK_ERROR && (engine?.levels.length ?? 0) > 0 &&
+          data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          (engine?.levels.length ?? 0) > 0 &&
           networkFailures++ < 2
         ) {
           engine?.startLoad();
@@ -215,26 +217,26 @@ export default function MultiViewTile({
           setForceProxy(true);
           return;
         }
-        setStatus("error");
+        setStatus('error');
         setError(data.details);
       });
       engine.loadSource(url);
       engine.attachMedia(video);
-    } else if (playbackEngine === "unsupported") {
-      setStatus("error");
-      setError("HLS not supported");
+    } else if (playbackEngine === 'unsupported') {
+      setStatus('error');
+      setError('HLS not supported');
     } else {
       // Native HLS must not opt in to cross-origin CORS, unlike hls.js.
-      video.removeAttribute("crossorigin");
+      video.removeAttribute('crossorigin');
       video.src = url;
       video.load();
       tryPlay();
     }
     return () => {
       disposed = true;
-      video.removeEventListener("playing", onPlaying);
-      video.removeEventListener("pause", onPause);
-      video.removeEventListener("error", onError);
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('pause', onPause);
+      video.removeEventListener('error', onError);
       releasePlayback(video, engine);
     };
     // Reinitialization depends on channel/source and explicit retry, not on audio selection.
@@ -243,23 +245,30 @@ export default function MultiViewTile({
 
   return (
     <section
-      className={`multiview-tile ${primary ? "is-primary" : ""} ${expanded ? "is-expanded" : ""}`}
+      className={`multiview-tile ${primary ? 'is-primary' : ''} ${expanded ? 'is-expanded' : ''}`}
     >
       <div className="multiview-head">
         <div className="multiview-identity">
-          {channel.logo && <ChannelImage channel={channel} route={{ mode: effectiveMode, worker: mode.stream?.worker }} alt="" loading="lazy" />}
+          {channel.logo && (
+            <ChannelImage
+              channel={channel}
+              route={{ mode: effectiveMode, worker: mode.stream?.worker }}
+              alt=""
+              loading="lazy"
+            />
+          )}
           <strong title={channel.name}>{channel.name}</strong>
         </div>
         <div className="multiview-actions">
           <ActionButton
-            aria-label={audible ? "Mute tile" : "Unmute tile"}
-            title={audible ? "Mute" : "Listen"}
+            aria-label={audible ? 'Mute tile' : 'Unmute tile'}
+            title={audible ? 'Mute' : 'Listen'}
             onClick={() => {
               const video = videoRef.current;
               if (video) {
                 video.muted = audible;
                 if (!audible && video.paused)
-                  void video.play().catch(() => setStatus("paused"));
+                  void video.play().catch(() => setStatus('paused'));
               }
               onAudio();
             }}
@@ -274,8 +283,8 @@ export default function MultiViewTile({
             <Maximize2 size={15} />
           </ActionButton>
           <ActionButton
-            aria-label={expanded ? "Reduce tile" : "Enlarge tile"}
-            title={expanded ? "Reduce" : "Enlarge"}
+            aria-label={expanded ? 'Reduce tile' : 'Enlarge tile'}
+            title={expanded ? 'Reduce' : 'Enlarge'}
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -295,14 +304,14 @@ export default function MultiViewTile({
         <video
           ref={videoRef}
           playsInline
-          preload={appleMobile ? "metadata" : "auto"}
+          preload={appleMobile ? 'metadata' : 'auto'}
           autoPlay
           muted={!audible}
         />
-        {status === "loading" && (
+        {status === 'loading' && (
           <div className="multiview-spinner" aria-label="Loading video" />
         )}
-        {status === "error" && (
+        {status === 'error' && (
           <div className="multiview-error">
             <span>{error || mode.error}</span>
             <ActionButton onClick={() => setRetries((n) => n + 1)}>
@@ -310,7 +319,7 @@ export default function MultiViewTile({
             </ActionButton>
           </div>
         )}
-        {status === "paused" && (
+        {status === 'paused' && (
           <ActionButton
             className="multiview-play"
             aria-label="Play tile"
@@ -330,9 +339,9 @@ export default function MultiViewTile({
           }}
           aria-label="Toggle playback"
         >
-          {status === "playing" ? <Pause size={15} /> : <Play size={15} />}
+          {status === 'playing' ? <Pause size={15} /> : <Play size={15} />}
         </ActionButton>
-        <span>{channel.group || channel.country || "YouTV"}</span>
+        <span>{channel.group || channel.country || 'YouTV'}</span>
       </div>
     </section>
   );

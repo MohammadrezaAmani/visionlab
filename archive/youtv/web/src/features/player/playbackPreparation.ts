@@ -1,5 +1,5 @@
 export type PlaybackPreparation = {
-  phase: "connecting" | "buffering" | "waiting" | "ready";
+  phase: 'connecting' | 'buffering' | 'waiting' | 'ready';
   elapsedSeconds: number;
   bufferedSeconds: number;
   targetSeconds: number;
@@ -23,18 +23,34 @@ export function playbackPreparation(input: {
   nativeReady?: boolean;
 }): PlaybackPreparation {
   const bufferedSeconds = Math.max(0, input.bufferedSeconds);
-  const targetSeconds = Math.max(.1, input.targetSeconds);
-  const ready = input.nativeReady || bufferedSeconds + .35 >= targetSeconds;
+  const targetSeconds = Math.max(0.1, input.targetSeconds);
+  const ready = input.nativeReady || bufferedSeconds + 0.35 >= targetSeconds;
   const waiting = !ready && input.inactivityMs >= 5000;
   const remaining = Math.max(0, targetSeconds - bufferedSeconds);
-  const etaSeconds = ready ? 0 : !waiting && input.bytesPerSecond > 0 && input.mediaBitsPerSecond > 0
-    ? Math.max(1, Math.ceil(remaining * input.mediaBitsPerSecond / 8 / input.bytesPerSecond))
-    : null;
+  const etaSeconds = ready
+    ? 0
+    : !waiting && input.bytesPerSecond > 0 && input.mediaBitsPerSecond > 0
+      ? Math.max(
+          1,
+          Math.ceil(
+            (remaining * input.mediaBitsPerSecond) / 8 / input.bytesPerSecond,
+          ),
+        )
+      : null;
   return {
-    phase: ready ? "ready" : waiting ? "waiting" : input.downloadedBytes > 0 || bufferedSeconds > 0 ? "buffering" : "connecting",
+    phase: ready
+      ? 'ready'
+      : waiting
+        ? 'waiting'
+        : input.downloadedBytes > 0 || bufferedSeconds > 0
+          ? 'buffering'
+          : 'connecting',
     elapsedSeconds: Math.floor(Math.max(0, input.elapsedMs) / 1000),
     inactiveSeconds: Math.floor(Math.max(0, input.inactivityMs) / 1000),
-    bufferedSeconds, targetSeconds, downloadedBytes: input.downloadedBytes,
-    totalBytes: input.totalBytes, etaSeconds,
+    bufferedSeconds,
+    targetSeconds,
+    downloadedBytes: input.downloadedBytes,
+    totalBytes: input.totalBytes,
+    etaSeconds,
   };
 }

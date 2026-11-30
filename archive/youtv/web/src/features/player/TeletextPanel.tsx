@@ -1,12 +1,12 @@
-import { ActionButton } from "@/template/ui/action-button";
-import { Input } from "@/template/ui/Input";
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, RefreshCw, X, Info } from "lucide-react";
-import type { WorkerProfile } from "@youtv/shared";
-import { makeTeletextUrl } from "./mediaUtils";
-import { fetchTextWithFallback } from "@/lib/proxy";
-import { useYoutv } from "@/stores/useYoutv";
-import { useTranslation } from "react-i18next";
+import { ActionButton } from '@/template/ui/action-button';
+import { Input } from '@/template/ui/Input';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, RefreshCw, X, Info } from 'lucide-react';
+import type { WorkerProfile } from '@youtv/shared';
+import { makeTeletextUrl } from './mediaUtils';
+import { fetchTextWithFallback } from '@/lib/proxy';
+import { useYoutv } from '@/stores/useYoutv';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   template: string;
@@ -21,11 +21,11 @@ export function TeletextPanel({
   onClose,
 }: Props) {
   const [page, setPage] = useState(100);
-  const [input, setInput] = useState("100");
+  const [input, setInput] = useState('100');
   const [reload, setReload] = useState(0);
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const settings = useYoutv((s) => s.settings),
     workers = useYoutv((s) => s.workers);
   const language = settings.language;
@@ -34,22 +34,33 @@ export function TeletextPanel({
     const controller = new AbortController();
     const read = async () => {
       setLoading(true);
-      setError("");
-      setBody("");
+      setError('');
+      setBody('');
       try {
         const source = makeTeletextUrl(template, page);
-        const { value: { text, contentType } } = await fetchTextWithFallback(source, settings, workers, worker?.id || "", usingProxy, async response => ({
-          text: await response.text(), contentType: response.headers.get("content-type") || "",
-        }), controller.signal);
+        const {
+          value: { text, contentType },
+        } = await fetchTextWithFallback(
+          source,
+          settings,
+          workers,
+          worker?.id || '',
+          usingProxy,
+          async (response) => ({
+            text: await response.text(),
+            contentType: response.headers.get('content-type') || '',
+          }),
+          controller.signal,
+        );
         let output = text;
         if (/json/i.test(contentType)) {
           const json = JSON.parse(text) as Record<string, unknown>;
-          output = String(json.text ?? json.content ?? json.body ?? "");
+          output = String(json.text ?? json.content ?? json.body ?? '');
         } else if (/html/i.test(contentType)) {
-          const doc = new DOMParser().parseFromString(text, "text/html");
-          for (const unsafe of doc.querySelectorAll("script,style,iframe"))
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          for (const unsafe of doc.querySelectorAll('script,style,iframe'))
             unsafe.remove();
-          output = doc.body.textContent || "";
+          output = doc.body.textContent || '';
         }
         if (!controller.signal.aborted) setBody(output);
       } catch (e) {
@@ -76,7 +87,7 @@ export function TeletextPanel({
         <ActionButton
           className="media-icon"
           onClick={onClose}
-          aria-label={t("close")}
+          aria-label={t('close')}
         >
           <X size={18} />
         </ActionButton>
@@ -94,7 +105,7 @@ export function TeletextPanel({
           <Input
             value={input}
             onChange={(e) =>
-              setInput(e.target.value.replace(/\D/g, "").slice(0, 3))
+              setInput(e.target.value.replace(/\D/g, '').slice(0, 3))
             }
             inputMode="numeric"
             aria-label="Teletext page"
@@ -111,18 +122,18 @@ export function TeletextPanel({
       {template ? (
         <pre className="ttx-content" aria-live="polite">
           {loading
-            ? "Loading…"
+            ? 'Loading…'
             : error
               ? `Error: ${error}`
-              : body || "No content returned for this page."}
+              : body || 'No content returned for this page.'}
         </pre>
       ) : (
         <div className="ttx-unavailable">
           <Info size={22} />
           <p>
-            {language === "fa"
-              ? "این شبکه آدرس صفحه Teletext ندارد. داده خام DVB Teletext داخل MPEG-TS در مرورگر بدون استخراج‌کننده جداگانه قابل خواندن نیست."
-              : "This channel has no Teletext page endpoint. Embedded DVB Teletext in MPEG-TS requires a dedicated decoder or upstream extraction."}
+            {language === 'fa'
+              ? 'این شبکه آدرس صفحه Teletext ندارد. داده خام DVB Teletext داخل MPEG-TS در مرورگر بدون استخراج‌کننده جداگانه قابل خواندن نیست.'
+              : 'This channel has no Teletext page endpoint. Embedded DVB Teletext in MPEG-TS requires a dedicated decoder or upstream extraction.'}
           </p>
         </div>
       )}

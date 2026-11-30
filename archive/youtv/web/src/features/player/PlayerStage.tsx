@@ -1,9 +1,9 @@
-import { ChannelImage } from "@/components/common/RoutedAsset";
-import { channelAssetRoutes } from "@/lib/assetRoutes";
-import { Select, SelectOption } from "@/template/ui/select";
-import { Slider } from "@/template/ui/slider";
-import { FilePicker } from "@/template/ui/file-input";
-import { ActionButton } from "@/template/ui/action-button";
+import { ChannelImage } from '@/components/common/RoutedAsset';
+import { channelAssetRoutes } from '@/lib/assetRoutes';
+import { Select, SelectOption } from '@/template/ui/select';
+import { Slider } from '@/template/ui/slider';
+import { FilePicker } from '@/template/ui/file-input';
+import { ActionButton } from '@/template/ui/action-button';
 import {
   useCallback,
   useEffect,
@@ -14,16 +14,19 @@ import {
   type KeyboardEvent as KeyEvent,
   type ReactNode,
   type CSSProperties,
-} from "react";
-import { useTranslation } from "react-i18next";
-import Hls from "hls.js";
-import { hlsRelayLoader } from "./hlsRelayLoader";
-import { hlsRequestRoute } from "./hlsRelayRoutes";
-import { HlsFragmentPrefetcher, type HlsPrefetchFragment } from "./hlsPrefetch";
-import { playbackPreparation, type PlaybackPreparation } from "./playbackPreparation";
-import { PreparationIndicator } from "./PreparationIndicator";
-import { chooseHlsAutoRoute, type HlsAutoRoute } from "./hlsAutoRoute";
-import { playbackSessionIdentity, releasePlayback } from "./playbackLifecycle";
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import Hls from 'hls.js';
+import { hlsRelayLoader } from './hlsRelayLoader';
+import { hlsRequestRoute } from './hlsRelayRoutes';
+import { HlsFragmentPrefetcher, type HlsPrefetchFragment } from './hlsPrefetch';
+import {
+  playbackPreparation,
+  type PlaybackPreparation,
+} from './playbackPreparation';
+import { PreparationIndicator } from './PreparationIndicator';
+import { chooseHlsAutoRoute, type HlsAutoRoute } from './hlsAutoRoute';
+import { playbackSessionIdentity, releasePlayback } from './playbackLifecycle';
 import {
   Activity,
   AlertTriangle,
@@ -62,28 +65,28 @@ import {
   Wifi,
   WifiOff,
   X,
-} from "lucide-react";
-import type { Channel, SubtitleSource, WorkerProfile } from "@youtv/shared";
-import { useYoutv } from "@/stores/useYoutv";
-import { flushPendingPersistence } from "@/lib/indexedDbStorage";
+} from 'lucide-react';
+import type { Channel, SubtitleSource, WorkerProfile } from '@youtv/shared';
+import { useYoutv } from '@/stores/useYoutv';
+import { flushPendingPersistence } from '@/lib/indexedDbStorage';
 import {
   activeWorker,
   resolveStream,
   effectiveConnectionMode,
   needsHttpsRelay,
   type ConnectionOverride,
-} from "@/lib/proxy";
-import { isProbablyHls, secondsToClock, srtToVtt } from "./mediaUtils";
-import { TeletextPanel } from "./TeletextPanel";
-import { useLocalRecorder } from "@/features/recording/useLocalRecorder";
+} from '@/lib/proxy';
+import { isProbablyHls, secondsToClock, srtToVtt } from './mediaUtils';
+import { TeletextPanel } from './TeletextPanel';
+import { useLocalRecorder } from '@/features/recording/useLocalRecorder';
 import {
   getHlsProfile,
   initialPlayableBuffer,
   recoveryTarget,
   secondsBufferedAhead,
   hasActiveFragmentLoading,
-} from "./liveBuffer";
-import { readableBytes } from "@/features/recording/recorder";
+} from './liveBuffer';
+import { readableBytes } from '@/features/recording/recorder';
 import {
   isAppleMobileBrowser,
   isBlockedMixedMedia,
@@ -91,14 +94,14 @@ import {
   needsUserPlayGesture,
   selectPlaybackEngine,
   type PlaybackEngine,
-} from "./playbackSupport";
+} from './playbackSupport';
 import {
   enterPlayerFullscreen,
   exitViewportFullscreen,
   isElementFullscreen,
   isPlayerFullscreen,
   togglePlayerFullscreen,
-} from "./fullscreen";
+} from './fullscreen';
 
 type AudioOption = { id: string; name: string; language: string };
 type CaptionOption = { id: string; name: string; language: string };
@@ -109,116 +112,121 @@ type QualityOption = {
   bitrate: number;
 };
 type Menu =
-  | "quality"
-  | "audio"
-  | "captions"
-  | "appearance"
-  | "speed"
-  | "sources"
-  | "keyboard"
-  | "record"
-  | "more"
+  | 'quality'
+  | 'audio'
+  | 'captions'
+  | 'appearance'
+  | 'speed'
+  | 'sources'
+  | 'keyboard'
+  | 'record'
+  | 'more'
   | null;
 type NativeAudioTrack = { label: string; language: string; enabled: boolean };
 type NativeAudioList = { length: number; [index: number]: NativeAudioTrack };
 const translatedMedia: Record<
   string,
-  Partial<Record<"ar" | "tr" | "ru", string>>
+  Partial<Record<'ar' | 'tr' | 'ru', string>>
 > = {
-  "Playback failed": {
-    ar: "فشل التشغيل",
-    tr: "Oynatma başarısız",
-    ru: "Ошибка воспроизведения",
+  'Playback failed': {
+    ar: 'فشل التشغيل',
+    tr: 'Oynatma başarısız',
+    ru: 'Ошибка воспроизведения',
   },
-  "Audio language": { ar: "لغة الصوت", tr: "Ses dili", ru: "Язык аудио" },
-  Subtitles: { ar: "الترجمة", tr: "Altyazılar", ru: "Субтитры" },
-  Quality: { ar: "الجودة", tr: "Kalite", ru: "Качество" },
-  "Video quality": {
-    ar: "جودة الفيديو",
-    tr: "Video kalitesi",
-    ru: "Качество видео",
+  'Audio language': { ar: 'لغة الصوت', tr: 'Ses dili', ru: 'Язык аудио' },
+  Subtitles: { ar: 'الترجمة', tr: 'Altyazılar', ru: 'Субтитры' },
+  Quality: { ar: 'الجودة', tr: 'Kalite', ru: 'Качество' },
+  'Video quality': {
+    ar: 'جودة الفيديو',
+    tr: 'Video kalitesi',
+    ru: 'Качество видео',
   },
-  "Caption appearance": {
-    ar: "مظهر الترجمة",
-    tr: "Altyazı görünümü",
-    ru: "Вид субтитров",
+  'Caption appearance': {
+    ar: 'مظهر الترجمة',
+    tr: 'Altyazı görünümü',
+    ru: 'Вид субтитров',
   },
-  "Caption style": {
-    ar: "نمط الترجمة",
-    tr: "Altyazı biçimi",
-    ru: "Стиль субтитров",
+  'Caption style': {
+    ar: 'نمط الترجمة',
+    tr: 'Altyazı biçimi',
+    ru: 'Стиль субтитров',
   },
-  "Stream sources": {
-    ar: "مصادر البث",
-    tr: "Yayın kaynakları",
-    ru: "Источники потоков",
+  'Stream sources': {
+    ar: 'مصادر البث',
+    tr: 'Yayın kaynakları',
+    ru: 'Источники потоков',
   },
-  Sources: { ar: "المصادر", tr: "Kaynaklar", ru: "Источники" },
+  Sources: { ar: 'المصادر', tr: 'Kaynaklar', ru: 'Источники' },
   Shortcuts: {
-    ar: "اختصارات لوحة المفاتيح",
-    tr: "Kısayollar",
-    ru: "Горячие клавиши",
+    ar: 'اختصارات لوحة المفاتيح',
+    tr: 'Kısayollar',
+    ru: 'Горячие клавиши',
   },
-  "Toggle captions": {
-    ar: "تفعيل الترجمة",
-    tr: "Altyazıları aç/kapat",
-    ru: "Вкл./выкл. субтитры",
+  'Toggle captions': {
+    ar: 'تفعيل الترجمة',
+    tr: 'Altyazıları aç/kapat',
+    ru: 'Вкл./выкл. субтитры',
   },
-  "Text size": { ar: "حجم النص", tr: "Yazı boyutu", ru: "Размер текста" },
-  Background: { ar: "الخلفية", tr: "Arka plan", ru: "Фон" },
-  "Playback speed": {
-    ar: "سرعة التشغيل",
-    tr: "Oynatma hızı",
-    ru: "Скорость воспроизведения",
+  'Text size': { ar: 'حجم النص', tr: 'Yazı boyutu', ru: 'Размер текста' },
+  Background: { ar: 'الخلفية', tr: 'Arka plan', ru: 'Фон' },
+  'Playback speed': {
+    ar: 'سرعة التشغيل',
+    tr: 'Oynatma hızı',
+    ru: 'Скорость воспроизведения',
   },
-  Off: { ar: "إيقاف", tr: "Kapalı", ru: "Выкл." },
-  "Load local SRT / VTT": {
-    ar: "تحميل ملف ترجمة SRT/VTT",
-    tr: "Yerel SRT/VTT yükle",
-    ru: "Загрузить SRT/VTT",
+  Off: { ar: 'إيقاف', tr: 'Kapalı', ru: 'Выкл.' },
+  'Load local SRT / VTT': {
+    ar: 'تحميل ملف ترجمة SRT/VTT',
+    tr: 'Yerel SRT/VTT yükle',
+    ru: 'Загрузить SRT/VTT',
   },
-  "Primary source": {
-    ar: "المصدر الرئيسي",
-    tr: "Ana kaynak",
-    ru: "Основной источник",
+  'Primary source': {
+    ar: 'المصدر الرئيسي',
+    tr: 'Ana kaynak',
+    ru: 'Основной источник',
   },
-  "Backup source": {
-    ar: "المصدر البديل",
-    tr: "Yedek kaynak",
-    ru: "Резервный источник",
+  'Backup source': {
+    ar: 'المصدر البديل',
+    tr: 'Yedek kaynak',
+    ru: 'Резервный источник',
   },
-  "Player diagnostics": {
-    ar: "تشخيص المشغّل",
-    tr: "Oynatıcı tanılama",
-    ru: "Диагностика плеера",
+  'Player diagnostics': {
+    ar: 'تشخيص المشغّل',
+    tr: 'Oynatıcı tanılama',
+    ru: 'Диагностика плеера',
   },
-  CONNECTION: { ar: "الاتصال", tr: "BAĞLANTI", ru: "СОЕДИНЕНИЕ" },
-  "Playback route": {
-    ar: "مسار التشغيل",
-    tr: "Oynatma yolu",
-    ru: "Маршрут воспроизведения",
+  CONNECTION: { ar: 'الاتصال', tr: 'BAĞLANTI', ru: 'СОЕДИНЕНИЕ' },
+  'Playback route': {
+    ar: 'مسار التشغيل',
+    tr: 'Oynatma yolu',
+    ru: 'Маршрут воспроизведения',
   },
-  "No alternative audio tracks exposed by the stream.": {
-    ar: "لا تتوفر مسارات صوتية بديلة.",
-    tr: "Alternatif ses parçası yok.",
-    ru: "Дополнительные аудиодорожки отсутствуют.",
+  'No alternative audio tracks exposed by the stream.': {
+    ar: 'لا تتوفر مسارات صوتية بديلة.',
+    tr: 'Alternatif ses parçası yok.',
+    ru: 'Дополнительные аудиодорожки отсутствуют.',
   },
-  "No multiple renditions available or native HLS controls quality.": {
-    ar: "لا تتوفر جودات متعددة لهذا البث.",
-    tr: "Birden fazla kalite seçeneği yok.",
-    ru: "Несколько вариантов качества недоступны.",
+  'No multiple renditions available or native HLS controls quality.': {
+    ar: 'لا تتوفر جودات متعددة لهذا البث.',
+    tr: 'Birden fazla kalite seçeneği yok.',
+    ru: 'Несколько вариантов качества недоступны.',
   },
 };
 const fallbackTranslation = (lang: string, fa: string, en: string) =>
-  lang === "fa"
+  lang === 'fa'
     ? fa
-    : (translatedMedia[en]?.[lang as "ar" | "tr" | "ru"] ?? en);
+    : (translatedMedia[en]?.[lang as 'ar' | 'tr' | 'ru'] ?? en);
 
 type PlayerStageProps = {
   channel: Channel;
   bottomActions?: ReactNode;
   onTerminalError?: (message: string) => void;
-  preparedSource?: { url: string; kind: "video" | "audio" | "hls" | "dash"; worker?: WorkerProfile; poster?: string };
+  preparedSource?: {
+    url: string;
+    kind: 'video' | 'audio' | 'hls' | 'dash';
+    worker?: WorkerProfile;
+    poster?: string;
+  };
 };
 
 // A channel change is a new playback session, not a resize or a retry.
@@ -230,9 +238,16 @@ export default function PlayerStage(props: PlayerStageProps) {
   return <PlaybackSession key={identity} {...props} />;
 }
 
-function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSource }: PlayerStageProps) {
+function PlaybackSession({
+  channel,
+  bottomActions,
+  onTerminalError,
+  preparedSource,
+}: PlayerStageProps) {
   const terminalErrorRef = useRef(onTerminalError);
-  useEffect(() => { terminalErrorRef.current = onTerminalError; }, [onTerminalError]);
+  useEffect(() => {
+    terminalErrorRef.current = onTerminalError;
+  }, [onTerminalError]);
   const { t } = useTranslation();
   const settings = useYoutv((s) => s.settings),
     workers = useYoutv((s) => s.workers);
@@ -244,13 +259,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   // Device emulation can change navigator values while a video is playing.
   // Keep capabilities fixed for this mounted player; responsive CSS only
   // changes the layout, never the media engine or connection policy.
-  const [appleMobile] = useState(() =>
-    typeof navigator !== "undefined" &&
-    isAppleMobileBrowser(
-      navigator.userAgent,
-      navigator.platform,
-      navigator.maxTouchPoints,
-    ),
+  const [appleMobile] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      isAppleMobileBrowser(
+        navigator.userAgent,
+        navigator.platform,
+        navigator.maxTouchPoints,
+      ),
   );
   const playerRef = useRef<HTMLDivElement>(null),
     videoRef = useRef<HTMLVideoElement>(null),
@@ -265,15 +281,25 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   const needsGestureRef = useRef(appleMobile && settings.autoplay);
   const userPausedRef = useRef(false);
   const initialBufferReadyRef = useRef(false);
-  const [preparation, setPreparation] = useState<PlaybackPreparation | null>(null);
-  const preparationClock = useRef({session:"",started:Date.now(),progress:Date.now(),bytes:0,buffer:0});
+  const [preparation, setPreparation] = useState<PlaybackPreparation | null>(
+    null,
+  );
+  const preparationClock = useRef({
+    session: '',
+    started: Date.now(),
+    progress: Date.now(),
+    bytes: 0,
+    buffer: 0,
+  });
   const lastProgressAtRef = useRef(Date.now());
   const healthySinceRef = useRef(Date.now());
   const lastTimeRef = useRef(0);
   const lastRecoveryRef = useRef(0);
   const inFlightFragmentsRef = useRef<Map<string, number>>(new Map());
   const prefetchRef = useRef<HlsFragmentPrefetcher | null>(null);
-  const [downloadStats, setDownloadStats] = useState<ReturnType<HlsFragmentPrefetcher["getStats"]> | null>(null);
+  const [downloadStats, setDownloadStats] = useState<ReturnType<
+    HlsFragmentPrefetcher['getStats']
+  > | null>(null);
   const [bufferAhead, setBufferAhead] = useState(0);
   const [liveLatency, setLiveLatency] = useState<number | null>(null);
   const [bufferedFragments, setBufferedFragments] = useState(0);
@@ -281,7 +307,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   const [stallCount, setStallCount] = useState(0);
   const [recoveryEvents, setRecoveryEvents] = useState(0);
   const [playlistUpdatedAt, setPlaylistUpdatedAt] = useState(0);
-  const [lastHlsError, setLastHlsError] = useState("");
+  const [lastHlsError, setLastHlsError] = useState('');
   const reconnectOptionsRef = useRef({
     enabled: settings.autoReconnect,
     max: settings.reconnectMaxAttempts,
@@ -290,21 +316,21 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     enabled: settings.autoReconnect,
     max: settings.reconnectMaxAttempts,
   };
-  const [retryInfo, setRetryInfo] = useState("");
+  const [retryInfo, setRetryInfo] = useState('');
   const [sourceIndex, setSourceIndex] = useState(0);
-  const [override, setOverride] = useState<ConnectionOverride>("default"),
+  const [override, setOverride] = useState<ConnectionOverride>('default'),
     [fallback, setFallback] = useState(false),
     [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState("idle"),
-    [error, setError] = useState(""),
+  const [status, setStatus] = useState('idle'),
+    [error, setError] = useState(''),
     [menu, setMenu] = useState<Menu>(null);
   const [showChrome, setShowChrome] = useState(true);
   const [rotatedFallback, setRotatedFallback] = useState(false);
   const [quality, setQuality] = useState(-1),
     [qualities, setQualities] = useState<QualityOption[]>([]);
-  const [audio, setAudio] = useState(""),
+  const [audio, setAudio] = useState(''),
     [audioOptions, setAudioOptions] = useState<AudioOption[]>([]);
-  const [caption, setCaption] = useState("off"),
+  const [caption, setCaption] = useState('off'),
     [captions, setCaptions] = useState<CaptionOption[]>([]);
   const [playing, setPlaying] = useState(false),
     [muted, setMuted] = useState(false),
@@ -327,45 +353,112 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   const [remoteTracks, setRemoteTracks] = useState<
     { id: string; label: string; language: string; url: string }[]
   >([]);
-  const canProxy = !preparedSource && Boolean(activeWorker(channel, settings, workers));
+  const canProxy =
+    !preparedSource && Boolean(activeWorker(channel, settings, workers));
   const sources = [channel.url, ...(channel.alternateUrls || [])];
   const saveProgress = useYoutv((s) => s.saveProgress);
   const savedProgress = useYoutv((s) => s.resume[channel.id] || 0);
-  const effectiveMode = preparedSource ? (preparedSource.worker ? "proxy" : "direct") : effectiveConnectionMode(channel, settings, override);
-  const httpNeedsProxy = needsHttpsRelay(preparedSource?.url || sources[sourceIndex] || channel.url);
-  const displayedMode = httpNeedsProxy && canProxy ? "proxy" : effectiveMode;
-  const hls = preparedSource ? preparedSource.kind === "hls" : isProbablyHls(sources[sourceIndex] || channel.url, channel.format);
+  const effectiveMode = preparedSource
+    ? preparedSource.worker
+      ? 'proxy'
+      : 'direct'
+    : effectiveConnectionMode(channel, settings, override);
+  const httpNeedsProxy = needsHttpsRelay(
+    preparedSource?.url || sources[sourceIndex] || channel.url,
+  );
+  const displayedMode = httpNeedsProxy && canProxy ? 'proxy' : effectiveMode;
+  const hls = preparedSource
+    ? preparedSource.kind === 'hls'
+    : isProbablyHls(sources[sourceIndex] || channel.url, channel.format);
   const hlsJsSupported = useMemo(() => Hls.isSupported(), []);
   const routeWorker = activeWorker(channel, settings, workers);
-  const raceRoutes = !preparedSource && hls && hlsJsSupported && effectiveMode === "auto" && !fallback && !httpNeedsProxy && routeWorker &&
-    (window.location.protocol !== "https:" || /^https:\/\//i.test(routeWorker.baseUrl)) &&
+  const raceRoutes =
+    !preparedSource &&
+    hls &&
+    hlsJsSupported &&
+    effectiveMode === 'auto' &&
+    !fallback &&
+    !httpNeedsProxy &&
+    routeWorker &&
+    (window.location.protocol !== 'https:' ||
+      /^https:\/\//i.test(routeWorker.baseUrl)) &&
     !(appleMobile && (channel.iptv.userAgent || channel.iptv.referer));
-  const autoRouteKey = raceRoutes ? JSON.stringify([channel.id, sources[sourceIndex], routeWorker.baseUrl, routeWorker.token, channel.iptv.userAgent, channel.iptv.referer, attempt]) : "";
-  const [autoRoute, setAutoRoute] = useState<{ key: string; result: HlsAutoRoute } | null>(null);
-  const [autoRouteError, setAutoRouteError] = useState({ key: "", error: "" });
+  const autoRouteKey = raceRoutes
+    ? JSON.stringify([
+        channel.id,
+        sources[sourceIndex],
+        routeWorker.baseUrl,
+        routeWorker.token,
+        channel.iptv.userAgent,
+        channel.iptv.referer,
+        attempt,
+      ])
+    : '';
+  const [autoRoute, setAutoRoute] = useState<{
+    key: string;
+    result: HlsAutoRoute;
+  } | null>(null);
+  const [autoRouteError, setAutoRouteError] = useState({ key: '', error: '' });
   useEffect(() => {
     if (!autoRouteKey) return;
     const controller = new AbortController();
     let result: HlsAutoRoute | undefined;
-    const source = { ...channel, url: sources[sourceIndex] || channel.url, proxyMode: "auto" as const };
-    void Promise.resolve().then(() => chooseHlsAutoRoute(resolveStream(source, settings, workers), resolveStream(source, settings, workers, true), controller.signal)).then(value => {
-      result = value;
-      if (controller.signal.aborted) value.dispose();
-      else setAutoRoute({ key: autoRouteKey, result: value });
-    }).catch(cause => {
-      if (!controller.signal.aborted) setAutoRouteError({ key: autoRouteKey, error: cause instanceof Error ? cause.message.replace(/https?:\/\/\S+/g, "[URL]") : "Route selection failed" });
-    });
-    return () => { controller.abort(); result?.dispose(); };
+    const source = {
+      ...channel,
+      url: sources[sourceIndex] || channel.url,
+      proxyMode: 'auto' as const,
+    };
+    void Promise.resolve()
+      .then(() =>
+        chooseHlsAutoRoute(
+          resolveStream(source, settings, workers),
+          resolveStream(source, settings, workers, true),
+          controller.signal,
+        ),
+      )
+      .then((value) => {
+        result = value;
+        if (controller.signal.aborted) value.dispose();
+        else setAutoRoute({ key: autoRouteKey, result: value });
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted)
+          setAutoRouteError({
+            key: autoRouteKey,
+            error:
+              cause instanceof Error
+                ? cause.message.replace(/https?:\/\/\S+/g, '[URL]')
+                : 'Route selection failed',
+          });
+      });
+    return () => {
+      controller.abort();
+      result?.dispose();
+    };
     // Only source, relevant authorization/Worker, mode and explicit retry form
     // the probe identity. Unrelated settings must not interrupt playback.
   }, [autoRouteKey]);
   const resolved = useMemo(() => {
-    if (preparedSource) return { value: { url: preparedSource.url, mode: preparedSource.worker ? "proxy" as const : "direct" as const, worker: preparedSource.worker }, error: "" };
-    if (autoRouteKey) return { value: autoRoute?.key === autoRouteKey ? autoRoute.result.route : null, error: autoRouteError.key === autoRouteKey ? autoRouteError.error : "" };
+    if (preparedSource)
+      return {
+        value: {
+          url: preparedSource.url,
+          mode: preparedSource.worker
+            ? ('proxy' as const)
+            : ('direct' as const),
+          worker: preparedSource.worker,
+        },
+        error: '',
+      };
+    if (autoRouteKey)
+      return {
+        value: autoRoute?.key === autoRouteKey ? autoRoute.result.route : null,
+        error: autoRouteError.key === autoRouteKey ? autoRouteError.error : '',
+      };
     try {
       const preferWorker =
         appleMobile &&
-        effectiveMode === "auto" &&
+        effectiveMode === 'auto' &&
         Boolean(activeWorker(channel, settings, workers)) &&
         Boolean(channel.iptv.userAgent || channel.iptv.referer);
       const value = resolveStream(
@@ -378,7 +471,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         workers,
         fallback || preferWorker,
       );
-      return { value, error: "" };
+      return { value, error: '' };
     } catch (e) {
       return { value: null, error: e instanceof Error ? e.message : String(e) };
     }
@@ -397,8 +490,11 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     autoRoute,
     autoRouteError,
   ]);
-  const streamUrl = resolved.value?.url ?? "";
-  const [failedEngines, setFailedEngines] = useState<{ url: string; engines: PlaybackEngine[] }>({url:"",engines:[]});
+  const streamUrl = resolved.value?.url ?? '';
+  const [failedEngines, setFailedEngines] = useState<{
+    url: string;
+    engines: PlaybackEngine[];
+  }>({ url: '', engines: [] });
   const recording = useLocalRecorder(
     videoRef,
     channel.name,
@@ -406,39 +502,58 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   );
   const rec = recording.snapshot;
   const recordingActive = [
-    "recording",
-    "paused",
-    "starting",
-    "saving",
+    'recording',
+    'paused',
+    'starting',
+    'saving',
   ].includes(rec.phase);
   const nativeHlsSupport = useMemo(
     () =>
-      typeof document !== "undefined" &&
+      typeof document !== 'undefined' &&
       !!document
-        .createElement("video")
-        .canPlayType("application/vnd.apple.mpegurl"),
+        .createElement('video')
+        .canPlayType('application/vnd.apple.mpegurl'),
     [],
   );
-  const playbackEngine = preparedSource?.kind === "dash" ? "dashjs" : selectPlaybackEngine({
-    isHls: hls,
-    nativeHls: nativeHlsSupport,
-    hlsJsSupported,
-    appleMobile,
-    relayed: Boolean(resolved.value?.worker),
-    failedEngines: failedEngines.url === streamUrl ? failedEngines.engines : [],
-  });
+  const playbackEngine =
+    preparedSource?.kind === 'dash'
+      ? 'dashjs'
+      : selectPlaybackEngine({
+          isHls: hls,
+          nativeHls: nativeHlsSupport,
+          hlsJsSupported,
+          appleMobile,
+          relayed: Boolean(resolved.value?.worker),
+          failedEngines:
+            failedEngines.url === streamUrl ? failedEngines.engines : [],
+        });
   const tryAlternateEngine = () => {
-    if (!hls || playbackEngine === "dashjs") return false;
-    const engines = [...(failedEngines.url === streamUrl ? failedEngines.engines : []), playbackEngine];
-    const next = selectPlaybackEngine({isHls:true,nativeHls:nativeHlsSupport,hlsJsSupported,appleMobile,failedEngines:engines});
-    if (next === "unsupported") return false;
-    setFailedEngines({url:streamUrl,engines});
+    if (!hls || playbackEngine === 'dashjs') return false;
+    const engines = [
+      ...(failedEngines.url === streamUrl ? failedEngines.engines : []),
+      playbackEngine,
+    ];
+    const next = selectPlaybackEngine({
+      isHls: true,
+      nativeHls: nativeHlsSupport,
+      hlsJsSupported,
+      appleMobile,
+      failedEngines: engines,
+    });
+    if (next === 'unsupported') return false;
+    setFailedEngines({ url: streamUrl, engines });
     return true;
   };
   const currentWorker =
-    resolved.value?.mode === "proxy" ? resolved.value.worker : undefined;
+    resolved.value?.mode === 'proxy' ? resolved.value.worker : undefined;
   const assetRoute = { mode: effectiveMode, worker: currentWorker };
-  const artworkUrl = channelAssetRoutes(channel.logo, channel, settings, workers, assetRoute)[0];
+  const artworkUrl = channelAssetRoutes(
+    channel.logo,
+    channel,
+    settings,
+    workers,
+    assetRoute,
+  )[0];
   const tr = useCallback(
     (fa: string, en: string) => fallbackTranslation(language, fa, en),
     [language],
@@ -448,7 +563,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       clearTimeout(retryTimerRef.current);
       retryTimerRef.current = null;
     }
-    setRetryInfo("");
+    setRetryInfo('');
   }, []);
   const revealChrome = useCallback(
     (sticky = false) => {
@@ -474,7 +589,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     if (epoch !== playbackEpochRef.current || isInterruptedPlay(reason)) return;
     playbackWantedRef.current = false;
     needsGestureRef.current = needsUserPlayGesture(reason);
-    setStatus(needsGestureRef.current ? "needs-gesture" : "playback-failed");
+    setStatus(needsGestureRef.current ? 'needs-gesture' : 'playback-failed');
     if (!needsGestureRef.current)
       setError(reason instanceof Error ? reason.message : String(reason));
   }, []);
@@ -485,15 +600,26 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       // A click during Auto's route check expresses intent. Calling play() on
       // the still-empty element queues a browser play promise that can bypass
       // the startup buffer gate when MediaSource is attached a moment later.
-      if (playbackEngine === "hlsjs" && !engine && !appleMobile) {
-        setStatus("buffering");
+      if (playbackEngine === 'hlsjs' && !engine && !appleMobile) {
+        setStatus('buffering');
         return;
       }
-      if (engine && !appleMobile && settings.hlsLatencyMode !== "low" && !initialBufferReadyRef.current) {
+      if (
+        engine &&
+        !appleMobile &&
+        settings.hlsLatencyMode !== 'low' &&
+        !initialBufferReadyRef.current
+      ) {
         const details = engine.latestLevelDetails;
-        const target = initialPlayableBuffer(details?.targetduration, details?.totalduration);
-        if (secondsBufferedAhead(video.currentTime, video.buffered) + .35 < target) {
-          setStatus("buffering");
+        const target = initialPlayableBuffer(
+          details?.targetduration,
+          details?.totalduration,
+        );
+        if (
+          secondsBufferedAhead(video.currentTime, video.buffered) + 0.35 <
+          target
+        ) {
+          setStatus('buffering');
           return;
         }
         initialBufferReadyRef.current = true;
@@ -505,33 +631,47 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   const reset = useCallback(
     (mode: ConnectionOverride = override) => {
       clearRetry();
-      preparationClock.current = {...preparationClock.current,started:Date.now(),progress:Date.now(),bytes:0,buffer:0};
+      preparationClock.current = {
+        ...preparationClock.current,
+        started: Date.now(),
+        progress: Date.now(),
+        bytes: 0,
+        buffer: 0,
+      };
       retryCountRef.current = 0;
-      setFailedEngines({url:"",engines:[]});
+      setFailedEngines({ url: '', engines: [] });
       healthySinceRef.current = Date.now();
-      setError("");
-      setStatus("retry");
+      setError('');
+      setStatus('retry');
       setFallback(false);
       setOverride(mode);
       setAttempt((v) => v + 1);
     },
     [override, clearRetry],
   );
-  const selectRoute = useCallback((mode: "auto" | "direct" | "proxy") => {
-    updateChannel(channel.id, { proxyMode: mode });
-    reset("default");
-    // Route choices are user preferences. Commit the existing catalog write
-    // immediately instead of leaving it in the normal 550ms debounce window.
-    void flushPendingPersistence();
-  }, [channel.id, updateChannel, reset]);
+  const selectRoute = useCallback(
+    (mode: 'auto' | 'direct' | 'proxy') => {
+      updateChannel(channel.id, { proxyMode: mode });
+      reset('default');
+      // Route choices are user preferences. Commit the existing catalog write
+      // immediately instead of leaving it in the normal 550ms debounce window.
+      void flushPendingPersistence();
+    },
+    [channel.id, updateChannel, reset],
+  );
   const fail = useCallback(
     (message: string) => {
       if (retryTimerRef.current) return; // multiple HLS callbacks must not schedule duplicate retries
       if (preparedSource) {
-        const safeMessage = message.replace(/https?:\/\/[^\s"'<>]+/gi, "[URL]");
+        const safeMessage = message.replace(/https?:\/\/[^\s"'<>]+/gi, '[URL]');
         const token = preparedSource.worker?.token;
-        const detail = token ? safeMessage.split(token).join("[redacted]") : safeMessage;
-        setError(detail); setStatus("error"); terminalErrorRef.current?.(detail); return;
+        const detail = token
+          ? safeMessage.split(token).join('[redacted]')
+          : safeMessage;
+        setError(detail);
+        setStatus('error');
+        terminalErrorRef.current?.(detail);
+        return;
       }
       const { enabled, max } = reconnectOptionsRef.current;
       const permanent =
@@ -539,14 +679,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           message,
         );
       if (
-        resolved.value?.mode === "direct" &&
-        effectiveMode === "auto" &&
+        resolved.value?.mode === 'direct' &&
+        effectiveMode === 'auto' &&
         !fallback &&
         canProxy
       ) {
         retryCountRef.current = 0;
-        setError("");
-        setStatus("proxy fallback");
+        setError('');
+        setStatus('proxy fallback');
         setFallback(true);
         return;
       }
@@ -556,8 +696,8 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         const delay =
           Math.min(14000, Math.round(1000 * Math.pow(1.75, number - 1))) +
           jitter;
-        setError("");
-        setStatus("reconnecting");
+        setError('');
+        setStatus('reconnecting');
         setRetryInfo(
           `Reconnecting ${number}/${max} · ${Math.ceil(delay / 1000)}s`,
         );
@@ -565,7 +705,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         retryTimerRef.current = setTimeout(() => {
           retryTimerRef.current = null;
           if (retryEpoch !== playbackEpochRef.current) return;
-          setRetryInfo("");
+          setRetryInfo('');
           healthySinceRef.current = Date.now();
           setAttempt((n) => n + 1); // HLS engine and media source recreated without a click
         }, delay);
@@ -573,15 +713,15 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       }
       retryCountRef.current = 0;
       if (sourceIndex < sources.length - 1) {
-        setStatus("switching source");
+        setStatus('switching source');
         setSourceIndex((n) => n + 1);
-        setError("");
+        setError('');
         return;
       }
       // Direct -> Worker was handled above. A Worker selected by Auto must
       // report terminal failure rather than "switch" to the same failed URL.
       setError(message);
-      setStatus("error");
+      setStatus('error');
       terminalErrorRef.current?.(message);
     },
     [
@@ -596,7 +736,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     ],
   );
   useEffect(() => {
-    setOverride("default");
+    setOverride('default');
     setFallback(false);
   }, [settings.proxyMode]);
   // Subtitle URLs may be proxied too; SRT sidecars are fetched and converted to WebVTT in-browser.
@@ -613,24 +753,42 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       }[] = [];
       for (const track of channel.subtitles || []) {
         try {
-          const urls = channelAssetRoutes(track.url, channel, settings, workers, assetRoute);
+          const urls = channelAssetRoutes(
+            track.url,
+            channel,
+            settings,
+            workers,
+            assetRoute,
+          );
           if (!urls.length) continue;
           // Fetch sidecars through the same routes as playback, including VTT.
           // Blob URLs keep native track loading from silently retrying an origin.
           let source: string | undefined;
           for (const candidate of urls) {
             try {
-              const response = await fetch(candidate, { signal: controller.signal, credentials: "omit" });
-              if (!response.ok || /text\/html/i.test(response.headers.get("content-type") || "")) {
+              const response = await fetch(candidate, {
+                signal: controller.signal,
+                credentials: 'omit',
+              });
+              if (
+                !response.ok ||
+                /text\/html/i.test(response.headers.get('content-type') || '')
+              ) {
                 await response.body?.cancel().catch(() => undefined);
                 continue;
               }
               source = await response.text();
               break;
-            } catch { if (controller.signal.aborted) return; }
+            } catch {
+              if (controller.signal.aborted) return;
+            }
           }
           if (source === undefined || controller.signal.aborted) continue;
-          const url = URL.createObjectURL(new Blob([track.format === "srt" ? srtToVtt(source) : source], { type: "text/vtt" }));
+          const url = URL.createObjectURL(
+            new Blob([track.format === 'srt' ? srtToVtt(source) : source], {
+              type: 'text/vtt',
+            }),
+          );
           objectUrls.push(url);
           list.push({
             id: track.id,
@@ -668,14 +826,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     const native = Array.from(video.textTracks).map((track, index) => ({
       id: `native:${index}`,
       name: track.label || track.language || `${track.kind} ${index + 1}`,
-      language: track.language || "",
+      language: track.language || '',
     }));
     const engine = hlsRef.current;
     if (engine) {
       const hlsCaptions = engine.subtitleTracks.map((track, i) => ({
         id: `hls:${i}`,
         name: track.name || track.lang || `Subtitle ${i + 1}`,
-        language: track.lang || "",
+        language: track.lang || '',
       }));
       setCaptions([
         ...hlsCaptions,
@@ -698,7 +856,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         Array.from({ length: nativeAudio.length }, (_, index) => ({
           id: `native:${index}`,
           name: nativeAudio[index]?.label || `Audio ${index + 1}`,
-          language: nativeAudio[index]?.language || "",
+          language: nativeAudio[index]?.language || '',
         })),
       );
     }
@@ -709,15 +867,15 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     if (!video) return;
     const refresh = () => updateVideoTracks();
     refresh();
-    video.textTracks.addEventListener("addtrack", refresh);
-    video.textTracks.addEventListener("removetrack", refresh);
+    video.textTracks.addEventListener('addtrack', refresh);
+    video.textTracks.addEventListener('removetrack', refresh);
     return () => {
-      video.textTracks.removeEventListener("addtrack", refresh);
-      video.textTracks.removeEventListener("removetrack", refresh);
+      video.textTracks.removeEventListener('addtrack', refresh);
+      video.textTracks.removeEventListener('removetrack', refresh);
     };
   }, [updateVideoTracks, remoteTracks, localTrack, streamUrl]);
   useEffect(() => {
-    if (!settings.captionsEnabled || caption !== "off" || captions.length === 0)
+    if (!settings.captionsEnabled || caption !== 'off' || captions.length === 0)
       return;
     const option =
       captions.find(
@@ -730,14 +888,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     if (!option) return;
     const engine = hlsRef.current;
     const video = videoRef.current;
-    if (engine && option.id.startsWith("hls:")) {
+    if (engine && option.id.startsWith('hls:')) {
       engine.subtitleTrack = Number(option.id.slice(4));
       engine.subtitleDisplay = true;
     }
-    if (video && option.id.startsWith("native:"))
+    if (video && option.id.startsWith('native:'))
       Array.from(video.textTracks).forEach(
         (t, i) =>
-          (t.mode = option.id === `native:${i}` ? "showing" : "disabled"),
+          (t.mode = option.id === `native:${i}` ? 'showing' : 'disabled'),
       );
     setCaption(option.id);
   }, [captions, settings.captionsEnabled, settings.preferredSubtitle, caption]);
@@ -746,17 +904,17 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       const video = videoRef.current;
       const engine = hlsRef.current;
       if (engine) {
-        engine.subtitleTrack = value.startsWith("hls:")
+        engine.subtitleTrack = value.startsWith('hls:')
           ? Number(value.slice(4))
           : -1;
-        engine.subtitleDisplay = value !== "off";
+        engine.subtitleDisplay = value !== 'off';
       }
       if (video)
         Array.from(video.textTracks).forEach((track, index) => {
-          track.mode = value === `native:${index}` ? "showing" : "disabled";
+          track.mode = value === `native:${index}` ? 'showing' : 'disabled';
         });
       setCaption(value);
-      updateSettings({ captionsEnabled: value !== "off" });
+      updateSettings({ captionsEnabled: value !== 'off' });
       const matched = captions.find((item) => item.id === value);
       if (matched?.language)
         updateSettings({ preferredSubtitle: matched.language });
@@ -767,9 +925,9 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     (value: string) => {
       const engine = hlsRef.current;
       const video = videoRef.current;
-      if (engine && value.startsWith("hls:"))
+      if (engine && value.startsWith('hls:'))
         engine.audioTrack = Number(value.slice(4));
-      else if (video && value.startsWith("native:")) {
+      else if (video && value.startsWith('native:')) {
         const tracks = (
           video as HTMLVideoElement & { audioTracks?: NativeAudioList }
         ).audioTracks;
@@ -793,9 +951,16 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     recoverCount.current = 0;
     initialBufferReadyRef.current = false;
     const preparationSession = `${streamUrl}|${playbackEngine}`;
-    preparationClock.current = {session:preparationSession,
-      started:preparationClock.current.session === preparationSession ? preparationClock.current.started : Date.now(),
-      progress:Date.now(),bytes:0,buffer:0};
+    preparationClock.current = {
+      session: preparationSession,
+      started:
+        preparationClock.current.session === preparationSession
+          ? preparationClock.current.started
+          : Date.now(),
+      progress: Date.now(),
+      bytes: 0,
+      buffer: 0,
+    };
     setPreparation(null);
     inFlightFragmentsRef.current.clear();
     let disposed = false;
@@ -805,8 +970,8 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     let stopPrefetchUpdates: (() => void) | undefined;
     lastProgressAtRef.current = Date.now();
     healthySinceRef.current = Date.now();
-    setStatus("loading");
-    setError("");
+    setStatus('loading');
+    setError('');
     setQualities([]);
     setQuality(-1);
     setAudioOptions([]);
@@ -825,57 +990,90 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     setStallCount(0);
     setRecoveryEvents(0);
     setPlaylistUpdatedAt(0);
-    setLastHlsError("");
+    setLastHlsError('');
     video.volume = settings.defaultVolume;
     video.playbackRate = settings.defaultPlaybackRate;
-    if (appleMobile) video.setAttribute("webkit-playsinline", "");
+    if (appleMobile) video.setAttribute('webkit-playsinline', '');
     if (isBlockedMixedMedia(window.location.protocol, streamUrl)) {
-      if (effectiveMode === "auto" && !fallback && canProxy) {
+      if (effectiveMode === 'auto' && !fallback && canProxy) {
         setFallback(true);
         return;
       }
-      setStatus("error");
+      setStatus('error');
       setError(
         tr(
-          "این کانال HTTP است. برای پخش روی GitHub Pages یک Worker فعال با آدرس HTTPS لازم است؛ آدرس اصلی کانال را تغییر نده.",
-          "An active HTTPS Worker is required to relay this HTTP stream on GitHub Pages. Keep the original HTTP source URL.",
+          'این کانال HTTP است. برای پخش روی GitHub Pages یک Worker فعال با آدرس HTTPS لازم است؛ آدرس اصلی کانال را تغییر نده.',
+          'An active HTTPS Worker is required to relay this HTTP stream on GitHub Pages. Keep the original HTTP source URL.',
         ),
       );
       return;
     }
-    if (playbackEngine === "dashjs") {
+    if (playbackEngine === 'dashjs') {
       void (async () => {
         try {
-          const module = await import("dashjs");
+          const module = await import('dashjs');
           if (disposed) return;
           const dashjs = (module as any).default || module;
           const engine = dashjs.MediaPlayer().create();
           dashEngine = engine;
           engine.on(dashjs.MediaPlayer.events.ERROR, (event: any) => {
-            if (!disposed) fail(String(event?.error?.message || event?.event?.message || "DASH playback failed"));
+            if (!disposed)
+              fail(
+                String(
+                  event?.error?.message ||
+                    event?.event?.message ||
+                    'DASH playback failed',
+                ),
+              );
           });
           engine.initialize(video, streamUrl, false);
-          engine.updateSettings({ streaming: { lowLatencyEnabled: false, buffer: { fastSwitchEnabled: true } } });
+          engine.updateSettings({
+            streaming: {
+              lowLatencyEnabled: false,
+              buffer: { fastSwitchEnabled: true },
+            },
+          });
         } catch (cause) {
-          if (!disposed) fail(cause instanceof Error ? cause.message : "DASH player unavailable");
+          if (!disposed)
+            fail(
+              cause instanceof Error
+                ? cause.message
+                : 'DASH player unavailable',
+            );
         }
       })();
-    } else if (playbackEngine === "hlsjs") {
-      sessionPrefetcher = settings.hlsLatencyMode !== "low"
-        ? new HlsFragmentPrefetcher((url) => currentWorker ? hlsRequestRoute(url, currentWorker, streamUrl, false) : url)
-        : null;
+    } else if (playbackEngine === 'hlsjs') {
+      sessionPrefetcher =
+        settings.hlsLatencyMode !== 'low'
+          ? new HlsFragmentPrefetcher((url) =>
+              currentWorker
+                ? hlsRequestRoute(url, currentWorker, streamUrl, false)
+                : url,
+            )
+          : null;
       prefetchRef.current = sessionPrefetcher;
       let mainFragments: readonly HlsPrefetchFragment[] = [];
       let audioFragments: readonly HlsPrefetchFragment[] = [];
       let startupAnchor: number | null = null;
-      let mainPrefetchRendition = "main";
-      let audioPrefetchRendition = "audio";
+      let mainPrefetchRendition = 'main';
+      let audioPrefetchRendition = 'audio';
       let mainLive = false;
       let audioLive = false;
-      const schedulePrefetch = (fragments: readonly HlsPrefetchFragment[], scope: string, rendition: string, live: boolean) => {
+      const schedulePrefetch = (
+        fragments: readonly HlsPrefetchFragment[],
+        scope: string,
+        rendition: string,
+        live: boolean,
+      ) => {
         if (!sessionPrefetcher || startupAnchor === null) return;
-        const position = video.currentTime === 0 ? Math.max(0, startupAnchor) : video.currentTime;
-        sessionPrefetcher.updatePlayback(secondsBufferedAhead(position, video.buffered), position);
+        const position =
+          video.currentTime === 0
+            ? Math.max(0, startupAnchor)
+            : video.currentTime;
+        sessionPrefetcher.updatePlayback(
+          secondsBufferedAhead(position, video.buffered),
+          position,
+        );
         sessionPrefetcher.schedule(fragments, position, scope, rendition, live);
       };
       // Keep the horizon moving even when hls.js temporarily stops appending
@@ -887,23 +1085,40 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         const position = video.currentTime;
         if (Math.abs(position - lastPrefetchPosition) < 1) return;
         lastPrefetchPosition = position;
-        schedulePrefetch(mainFragments, "main", mainPrefetchRendition, mainLive);
-        schedulePrefetch(audioFragments, "audio", audioPrefetchRendition, audioLive);
+        schedulePrefetch(
+          mainFragments,
+          'main',
+          mainPrefetchRendition,
+          mainLive,
+        );
+        schedulePrefetch(
+          audioFragments,
+          'audio',
+          audioPrefetchRendition,
+          audioLive,
+        );
       };
-      video.addEventListener("timeupdate", refreshPrefetch);
+      video.addEventListener('timeupdate', refreshPrefetch);
       const onSeek = () => {
         sessionPrefetcher?.seek(video.currentTime);
         lastPrefetchPosition = -Infinity;
         refreshPrefetch();
       };
-      video.addEventListener("seeking", onSeek);
+      video.addEventListener('seeking', onSeek);
       stopPrefetchUpdates = () => {
-        video.removeEventListener("timeupdate", refreshPrefetch);
-        video.removeEventListener("seeking", onSeek);
+        video.removeEventListener('timeupdate', refreshPrefetch);
+        video.removeEventListener('seeking', onSeek);
       };
       const engine = new Hls({
         ...getHlsProfile(settings.hlsLatencyMode),
-        loader: hlsRelayLoader(currentWorker, streamUrl, sessionPrefetcher ?? undefined, autoRoute?.key === autoRouteKey ? autoRoute.result.responses : undefined),
+        loader: hlsRelayLoader(
+          currentWorker,
+          streamUrl,
+          sessionPrefetcher ?? undefined,
+          autoRoute?.key === autoRouteKey
+            ? autoRoute.result.responses
+            : undefined,
+        ),
       });
       sessionHls = engine;
       hlsRef.current = engine;
@@ -915,14 +1130,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           bitrate: level.bitrate || 0,
           name:
             [
-              level.height ? `${level.height}p` : "",
-              level.bitrate ? `${Math.round(level.bitrate / 1000)} kbps` : "",
+              level.height ? `${level.height}p` : '',
+              level.bitrate ? `${Math.round(level.bitrate / 1000)} kbps` : '',
             ]
               .filter(Boolean)
-              .join(" · ") || `Level ${i + 1}`,
+              .join(' · ') || `Level ${i + 1}`,
         }));
         setQualities(levels);
-        if (settings.preferredQuality === "auto") {
+        if (settings.preferredQuality === 'auto') {
           engine.nextLevel = -1;
           setQuality(-1);
         } else if (levels.length > 1) {
@@ -937,12 +1152,12 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             setQuality(selected.id);
           }
         }
-        setStatus("ready");
+        setStatus('ready');
         setAudioOptions(
           engine.audioTracks.map((track, i) => ({
             id: `hls:${i}`,
             name: track.name || track.lang || `Audio ${i + 1}`,
-            language: track.lang || "",
+            language: track.lang || '',
           })),
         );
         if (engine.audioTracks.length && engine.audioTrack >= 0)
@@ -951,7 +1166,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           engine.subtitleTracks.map((track, i) => ({
             id: `hls:${i}`,
             name: track.name || track.lang || `Subtitle ${i + 1}`,
-            language: track.lang || "",
+            language: track.lang || '',
           })),
         );
         if (settings.preferredAudio) {
@@ -990,7 +1205,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             engine.audioTracks.map((track, i) => ({
               id: `hls:${i}`,
               name: track.name || track.lang || `Audio ${i + 1}`,
-              language: track.lang || "",
+              language: track.lang || '',
             })),
           );
       });
@@ -1000,7 +1215,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             engine.subtitleTracks.map((track, i) => ({
               id: `hls:${i}`,
               name: track.name || track.lang || `Subtitle ${i + 1}`,
-              language: track.lang || "",
+              language: track.lang || '',
             })),
           );
       });
@@ -1008,17 +1223,29 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         if (disposed) return;
         setIsLive(data.details.live);
         setPlaylistUpdatedAt(Date.now());
-        mainFragments = data.details.fragments as readonly HlsPrefetchFragment[];
+        mainFragments = data.details
+          .fragments as readonly HlsPrefetchFragment[];
         mainPrefetchRendition = `main:${data.level}`;
         mainLive = data.details.live;
-        schedulePrefetch(mainFragments, "main", mainPrefetchRendition, mainLive);
+        schedulePrefetch(
+          mainFragments,
+          'main',
+          mainPrefetchRendition,
+          mainLive,
+        );
       });
       engine.on(Hls.Events.AUDIO_TRACK_UPDATED, (_, data) => {
         if (disposed) return;
-        audioFragments = data.details.fragments as readonly HlsPrefetchFragment[];
+        audioFragments = data.details
+          .fragments as readonly HlsPrefetchFragment[];
         audioPrefetchRendition = `audio:${data.id}`;
         audioLive = data.details.live;
-        schedulePrefetch(audioFragments, "audio", audioPrefetchRendition, audioLive);
+        schedulePrefetch(
+          audioFragments,
+          'audio',
+          audioPrefetchRendition,
+          audioLive,
+        );
       });
       const fragmentStarted = new Map<string, number>();
       engine.on(Hls.Events.FRAG_LOADING, (_, data) => {
@@ -1029,7 +1256,9 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       });
       engine.on(Hls.Events.FRAG_LOAD_EMERGENCY_ABORTED, (_, data) => {
         if (disposed) return;
-        inFlightFragmentsRef.current.delete(`${data.frag.type}:${data.frag.sn}`);
+        inFlightFragmentsRef.current.delete(
+          `${data.frag.type}:${data.frag.sn}`,
+        );
       });
       engine.on(Hls.Events.FRAG_LOADED, (_, data) => {
         if (disposed) return;
@@ -1047,7 +1276,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         }
         inFlightFragmentsRef.current.delete(key);
         sessionPrefetcher?.markBuffered(data.frag as HlsPrefetchFragment);
-        if (data.frag.type === "main" && typeof data.frag.sn === "number") {
+        if (data.frag.type === 'main' && typeof data.frag.sn === 'number') {
           setBufferedFragments((n) => n + 1);
           if (startupAnchor === null) {
             startupAnchor = data.frag.start;
@@ -1058,23 +1287,45 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             sessionPrefetcher?.start();
           }
         }
-        schedulePrefetch(mainFragments, "main", mainPrefetchRendition, mainLive);
-        schedulePrefetch(audioFragments, "audio", audioPrefetchRendition, audioLive);
+        schedulePrefetch(
+          mainFragments,
+          'main',
+          mainPrefetchRendition,
+          mainLive,
+        );
+        schedulePrefetch(
+          audioFragments,
+          'audio',
+          audioPrefetchRendition,
+          audioLive,
+        );
         if (playbackWantedRef.current && video.paused) requestPlayback(video);
       });
       engine.on(Hls.Events.ERROR, (_, data) => {
         if (disposed) return;
-        const reason = data.reason?.split(/[\r\n]/, 1)[0]?.replace(/https?:\/\/[^\s"'<>]+/gi, "[URL]").slice(0, 160);
-        setLastHlsError(`${data.type}: ${data.details}${data.response?.code ? ` (HTTP ${data.response.code})` : ""}${reason ? ` · ${reason}` : ""}`);
-        if (data.frag && (data.details === Hls.ErrorDetails.FRAG_LOAD_ERROR || data.details === Hls.ErrorDetails.FRAG_LOAD_TIMEOUT)) {
-          inFlightFragmentsRef.current.delete(`${data.frag.type}:${data.frag.sn}`);
+        const reason = data.reason
+          ?.split(/[\r\n]/, 1)[0]
+          ?.replace(/https?:\/\/[^\s"'<>]+/gi, '[URL]')
+          .slice(0, 160);
+        setLastHlsError(
+          `${data.type}: ${data.details}${data.response?.code ? ` (HTTP ${data.response.code})` : ''}${reason ? ` · ${reason}` : ''}`,
+        );
+        if (
+          data.frag &&
+          (data.details === Hls.ErrorDetails.FRAG_LOAD_ERROR ||
+            data.details === Hls.ErrorDetails.FRAG_LOAD_TIMEOUT)
+        ) {
+          inFlightFragmentsRef.current.delete(
+            `${data.frag.type}:${data.frag.sn}`,
+          );
         }
         if (!data.fatal) return;
         if (
-          data.type === Hls.ErrorTypes.NETWORK_ERROR && engine.levels.length > 0 &&
+          data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          engine.levels.length > 0 &&
           recoverCount.current++ < 2
         ) {
-          setRecoveryEvents(n => n + 1);
+          setRecoveryEvents((n) => n + 1);
           engine.startLoad();
           return;
         }
@@ -1082,13 +1333,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           data.type === Hls.ErrorTypes.MEDIA_ERROR &&
           recoverCount.current++ < 2
         ) {
-          setRecoveryEvents(n => n + 1);
+          setRecoveryEvents((n) => n + 1);
           engine.recoverMediaError();
           return;
         }
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && tryAlternateEngine()) return;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && tryAlternateEngine())
+          return;
         fail(
-          `${data.details}${data.response?.code ? ` (HTTP ${data.response.code})` : ""}`,
+          `${data.details}${data.response?.code ? ` (HTTP ${data.response.code})` : ''}`,
         );
       });
       engine.on(Hls.Events.LEVEL_SWITCHED, () => {
@@ -1098,12 +1350,12 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       engine.attachMedia(video);
     } else {
       hlsRef.current = null;
-      if (playbackEngine === "unsupported") {
-        setStatus("error");
+      if (playbackEngine === 'unsupported') {
+        setStatus('error');
         setError(
           tr(
-            "این مرورگر از فرمت HLS این منبع پشتیبانی نمی‌کند.",
-            "This browser cannot play this HLS stream.",
+            'این مرورگر از فرمت HLS این منبع پشتیبانی نمی‌کند.',
+            'This browser cannot play this HLS stream.',
           ),
         );
       } else {
@@ -1146,8 +1398,8 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       )
         video.currentTime = savedProgress;
     };
-    video.addEventListener("loadedmetadata", restore);
-    return () => video.removeEventListener("loadedmetadata", restore);
+    video.addEventListener('loadedmetadata', restore);
+    return () => video.removeEventListener('loadedmetadata', restore);
     // Resume only when the channel changes, not when progress is periodically saved.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel.id, hls, Boolean(preparedSource)]);
@@ -1161,15 +1413,15 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     return () => clearInterval(interval);
   }, [channel.id, hls, saveProgress, Boolean(preparedSource)]);
   useEffect(() => {
-    if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined")
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined')
       return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: channel.name,
-      artist: channel.group || "YouTV",
-      album: "YouTV",
+      artist: channel.group || 'YouTV',
+      album: 'YouTV',
       artwork: artworkUrl ? [{ src: artworkUrl }] : [],
     });
-    navigator.mediaSession.setActionHandler("play", () => {
+    navigator.mediaSession.setActionHandler('play', () => {
       const video = videoRef.current;
       if (video) {
         playbackWantedRef.current = true;
@@ -1177,17 +1429,17 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         requestPlayback(video);
       }
     });
-    navigator.mediaSession.setActionHandler("pause", () =>
+    navigator.mediaSession.setActionHandler('pause', () =>
       videoRef.current?.pause(),
     );
     navigator.mediaSession.setActionHandler(
-      "seekbackward",
+      'seekbackward',
       ({ seekOffset }) => {
         const v = videoRef.current;
         if (v) v.currentTime = Math.max(0, v.currentTime - (seekOffset || 10));
       },
     );
-    navigator.mediaSession.setActionHandler("seekforward", ({ seekOffset }) => {
+    navigator.mediaSession.setActionHandler('seekforward', ({ seekOffset }) => {
       const v = videoRef.current;
       if (v)
         v.currentTime = Math.min(
@@ -1197,10 +1449,10 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     });
     return () => {
       for (const action of [
-        "play",
-        "pause",
-        "seekbackward",
-        "seekforward",
+        'play',
+        'pause',
+        'seekbackward',
+        'seekforward',
       ] as MediaSessionAction[]) {
         try {
           navigator.mediaSession.setActionHandler(action, null);
@@ -1236,41 +1488,84 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   }, []);
   useEffect(() => {
     if (!diagnostics) return;
-    const refresh = () => setDownloadStats(prefetchRef.current?.getStats() ?? null);
+    const refresh = () =>
+      setDownloadStats(prefetchRef.current?.getStats() ?? null);
     refresh();
     const timer = setInterval(refresh, 1000);
     return () => clearInterval(timer);
   }, [diagnostics]);
   useEffect(() => {
-    if (playing || error || resolved.error || userPausedRef.current) { setPreparation(null); return; }
+    if (playing || error || resolved.error || userPausedRef.current) {
+      setPreparation(null);
+      return;
+    }
     const refresh = () => {
       const video = videoRef.current;
       if (!video) return;
       const engine = hlsRef.current;
-      const now = Date.now(), clock = preparationClock.current;
+      const now = Date.now(),
+        clock = preparationClock.current;
       const details = engine?.latestLevelDetails;
-      const target = initialPlayableBuffer(details?.targetduration, details?.totalduration);
+      const target = initialPlayableBuffer(
+        details?.targetduration,
+        details?.totalduration,
+      );
       const ahead = secondsBufferedAhead(video.currentTime, video.buffered);
-      const fragments = engine ? Object.values(engine.inFlightFragments).flatMap(track => track?.frag ? [track.frag] : []) : [];
-      const loading = fragments.filter(frag => !frag.stats.loading.end);
+      const fragments = engine
+        ? Object.values(engine.inFlightFragments).flatMap((track) =>
+            track?.frag ? [track.frag] : [],
+          )
+        : [];
+      const loading = fragments.filter((frag) => !frag.stats.loading.end);
       const bytes = loading.reduce((sum, frag) => sum + frag.stats.loaded, 0);
       const total = loading.reduce((sum, frag) => sum + frag.stats.total, 0);
       const rate = loading.reduce((sum, frag) => {
         const start = frag.stats.loading.first || frag.stats.loading.start;
-        return sum + (frag.stats.loaded > 0 ? frag.stats.loaded * 1000 / Math.max(1, performance.now() - start) : 0);
+        return (
+          sum +
+          (frag.stats.loaded > 0
+            ? (frag.stats.loaded * 1000) /
+              Math.max(1, performance.now() - start)
+            : 0)
+        );
       }, 0);
       const durations = loading.reduce((sum, frag) => sum + frag.duration, 0);
-      const bitrate = total > 0 && durations > 0 ? total * 8 / durations : engine?.levels[engine.loadLevel]?.bitrate || prefetchRef.current?.getStats().mediaBitrate || 0;
-      if (bytes > clock.bytes || ahead > clock.buffer + .05) clock.progress = now;
-      clock.bytes = bytes; clock.buffer = ahead;
-      setPreparation(playbackPreparation({elapsedMs:now-clock.started,inactivityMs:now-clock.progress,
-        bufferedSeconds:ahead,targetSeconds:target,downloadedBytes:bytes,totalBytes:total,
-        bytesPerSecond:rate,mediaBitsPerSecond:bitrate,nativeReady:!engine&&video.readyState>=3}));
+      const bitrate =
+        total > 0 && durations > 0
+          ? (total * 8) / durations
+          : engine?.levels[engine.loadLevel]?.bitrate ||
+            prefetchRef.current?.getStats().mediaBitrate ||
+            0;
+      if (bytes > clock.bytes || ahead > clock.buffer + 0.05)
+        clock.progress = now;
+      clock.bytes = bytes;
+      clock.buffer = ahead;
+      setPreparation(
+        playbackPreparation({
+          elapsedMs: now - clock.started,
+          inactivityMs: now - clock.progress,
+          bufferedSeconds: ahead,
+          targetSeconds: target,
+          downloadedBytes: bytes,
+          totalBytes: total,
+          bytesPerSecond: rate,
+          mediaBitsPerSecond: bitrate,
+          nativeReady: !engine && video.readyState >= 3,
+        }),
+      );
     };
     refresh();
     const timer = setInterval(refresh, 1000);
     return () => clearInterval(timer);
-  }, [playing, error, resolved.error, streamUrl, attempt, playbackEngine, status]);
+  }, [
+    playing,
+    error,
+    resolved.error,
+    streamUrl,
+    attempt,
+    playbackEngine,
+    status,
+  ]);
   const progressMax = useMemo(() => {
     const v = videoRef.current;
     if (isLive && v?.seekable.length)
@@ -1317,7 +1612,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         video.ended ||
         video.seeking ||
         retryTimerRef.current ||
-        status === "error"
+        status === 'error'
       )
         return;
       const now = Date.now();
@@ -1346,7 +1641,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         lastRecoveryRef.current = now;
         lastProgressAtRef.current = now;
         video.currentTime = recovery;
-        setRecoveryEvents(n => n + 1);
+        setRecoveryEvents((n) => n + 1);
         if (video.paused && playbackWantedRef.current) requestPlayback(video);
         return;
       }
@@ -1361,20 +1656,30 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     return () => clearInterval(id);
   }, [fail, status, isLive, requestPlayback]);
   const toggleFullscreen = () => {
-    void togglePlayerFullscreen(playerRef.current, videoRef.current, document, playbackEngine === "native");
+    void togglePlayerFullscreen(
+      playerRef.current,
+      videoRef.current,
+      document,
+      playbackEngine === 'native',
+    );
   };
   const rotateScreen = async () => {
     const player = playerRef.current;
     if (!player) return;
     if (!isPlayerFullscreen(document, videoRef.current))
-      await enterPlayerFullscreen(player, videoRef.current, document, playbackEngine === "native");
+      await enterPlayerFullscreen(
+        player,
+        videoRef.current,
+        document,
+        playbackEngine === 'native',
+      );
     const orientation = screen.orientation as ScreenOrientation & {
-      lock?: (orientation: "landscape") => Promise<void>;
+      lock?: (orientation: 'landscape') => Promise<void>;
     };
     if (!isElementFullscreen(document)) return; // Native iOS video fullscreen handles orientation.
     if (!rotatedFallback && orientation?.lock) {
       try {
-        await orientation.lock("landscape");
+        await orientation.lock('landscape');
         setRotatedFallback(false);
         return;
       } catch {
@@ -1392,52 +1697,52 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   };
   const onVideoKey = (event: KeyEvent<HTMLDivElement>) => {
     const tag = (event.target as HTMLElement).tagName;
-    if (["BUTTON", "INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
+    if (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
     switch (event.key.toLowerCase()) {
-      case " ":
-      case "k":
+      case ' ':
+      case 'k':
         event.preventDefault();
         togglePlay();
         break;
-      case "escape":
-        if (playerRef.current?.dataset.youtvFullscreen === "true") {
+      case 'escape':
+        if (playerRef.current?.dataset.youtvFullscreen === 'true') {
           event.preventDefault();
           exitViewportFullscreen(playerRef.current);
         }
         break;
-      case "f":
+      case 'f':
         event.preventDefault();
         toggleFullscreen();
         break;
-      case "m":
+      case 'm':
         event.preventDefault();
         {
           const v = videoRef.current;
           if (v) v.muted = !v.muted;
         }
         break;
-      case "c":
+      case 'c':
         event.preventDefault();
         chooseCaption(
-          caption === "off" && captions.length ? captions[0]!.id : "off",
+          caption === 'off' && captions.length ? captions[0]!.id : 'off',
         );
         break;
-      case "arrowleft":
+      case 'arrowleft':
         event.preventDefault();
         seek(Math.max(progressMin, current - 10));
         break;
-      case "arrowright":
+      case 'arrowright':
         event.preventDefault();
         seek(Math.min(progressMax, current + 10));
         break;
-      case "arrowup":
+      case 'arrowup':
         event.preventDefault();
         {
           const v = videoRef.current;
           if (v) v.volume = Math.min(1, v.volume + 0.05);
         }
         break;
-      case "arrowdown":
+      case 'arrowdown':
         event.preventDefault();
         {
           const v = videoRef.current;
@@ -1453,13 +1758,13 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     if (!file) return;
     if (localTrack?.url) URL.revokeObjectURL(localTrack.url);
     const source = await file.text();
-    const output = file.name.toLowerCase().endsWith(".srt")
+    const output = file.name.toLowerCase().endsWith('.srt')
       ? srtToVtt(source)
       : source;
-    const url = URL.createObjectURL(new Blob([output], { type: "text/vtt" }));
+    const url = URL.createObjectURL(new Blob([output], { type: 'text/vtt' }));
     setLocalTrack({ id: `local:${Date.now()}`, label: file.name, url });
-    setStatus("Subtitle loaded");
-    event.target.value = "";
+    setStatus('Subtitle loaded');
+    event.target.value = '';
   };
   useEffect(
     () => () => {
@@ -1472,11 +1777,11 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
     if (!video) return;
     const entered = () => setPip(true),
       left = () => setPip(false);
-    video.addEventListener("enterpictureinpicture", entered);
-    video.addEventListener("leavepictureinpicture", left);
+    video.addEventListener('enterpictureinpicture', entered);
+    video.addEventListener('leavepictureinpicture', left);
     return () => {
-      video.removeEventListener("enterpictureinpicture", entered);
-      video.removeEventListener("leavepictureinpicture", left);
+      video.removeEventListener('enterpictureinpicture', entered);
+      video.removeEventListener('leavepictureinpicture', left);
     };
   }, []);
   useEffect(() => {
@@ -1494,18 +1799,18 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
         }
       }
     };
-    document.addEventListener("youtvfullscreenchange", handler);
-    document.addEventListener("fullscreenchange", handler);
-    document.addEventListener("webkitfullscreenchange", handler);
-    video?.addEventListener("webkitbeginfullscreen", handler);
-    video?.addEventListener("webkitendfullscreen", handler);
+    document.addEventListener('youtvfullscreenchange', handler);
+    document.addEventListener('fullscreenchange', handler);
+    document.addEventListener('webkitfullscreenchange', handler);
+    video?.addEventListener('webkitbeginfullscreen', handler);
+    video?.addEventListener('webkitendfullscreen', handler);
     handler();
     return () => {
-      document.removeEventListener("youtvfullscreenchange", handler);
-      document.removeEventListener("fullscreenchange", handler);
-      document.removeEventListener("webkitfullscreenchange", handler);
-      video?.removeEventListener("webkitbeginfullscreen", handler);
-      video?.removeEventListener("webkitendfullscreen", handler);
+      document.removeEventListener('youtvfullscreenchange', handler);
+      document.removeEventListener('fullscreenchange', handler);
+      document.removeEventListener('webkitfullscreenchange', handler);
+      video?.removeEventListener('webkitbeginfullscreen', handler);
+      video?.removeEventListener('webkitendfullscreen', handler);
       exitViewportFullscreen(player);
     };
   }, []);
@@ -1531,14 +1836,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
       key={item.id}
       src={item.url}
       label={item.label}
-      srcLang={item.language || "und"}
+      srcLang={item.language || 'und'}
       kind="subtitles"
     />
   ));
   const allCaptions = captions;
   const trackList = [
     ...remoteTracks,
-    ...(localTrack ? [{ ...localTrack, language: "" }] : []),
+    ...(localTrack ? [{ ...localTrack, language: '' }] : []),
   ];
   // Native TextTrack items include sidecars once the browser has loaded the <track> children.
   const captionChoices = allCaptions.length
@@ -1556,7 +1861,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
   ) => (
     <ActionButton
       key={id}
-      className={`media-menu-option ${selected ? "is-active" : ""}`}
+      className={`media-menu-option ${selected ? 'is-active' : ''}`}
       onClick={() => {
         action();
         setMenu(null);
@@ -1569,11 +1874,11 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
 
   return (
     <div
-      className={`player-wrapper professional-player ${preparedSource ? "embedded-media-player" : ""} ${theater ? "is-theater" : ""}`}
+      className={`player-wrapper professional-player ${preparedSource ? 'embedded-media-player' : ''} ${theater ? 'is-theater' : ''}`}
     >
       <div className="player-shell">
         <div
-          className={`pro-player ${rotatedFallback ? "rotated-fallback " : ""}${showChrome ? "" : "chrome-hidden"}`}
+          className={`pro-player ${rotatedFallback ? 'rotated-fallback ' : ''}${showChrome ? '' : 'chrome-hidden'}`}
           ref={playerRef}
           tabIndex={0}
           onKeyDown={onVideoKey}
@@ -1589,9 +1894,11 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             ref={videoRef}
             playsInline
             poster={preparedSource?.poster}
-            preload={appleMobile ? "metadata" : "auto"}
-            crossOrigin={playbackEngine === "hlsjs" ? "anonymous" : undefined}
-            autoPlay={settings.autoplay && !appleMobile && playbackEngine !== "hlsjs"}
+            preload={appleMobile ? 'metadata' : 'auto'}
+            crossOrigin={playbackEngine === 'hlsjs' ? 'anonymous' : undefined}
+            autoPlay={
+              settings.autoplay && !appleMobile && playbackEngine !== 'hlsjs'
+            }
             className={`pro-media caption-${settings.captionSize} caption-bg-${settings.captionBackground}`}
             onTimeUpdate={refreshTimeline}
             onDurationChange={refreshTimeline}
@@ -1603,32 +1910,32 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
               playbackWantedRef.current = true;
               lastProgressAtRef.current = Date.now();
               healthySinceRef.current = Date.now();
-              setStatus("playing");
-              setRetryInfo("");
+              setStatus('playing');
+              setRetryInfo('');
               revealChrome();
             }}
             onPause={() => {
               setPlaying(false);
               setStatus((previous) =>
                 userPausedRef.current
-                  ? "paused"
-                  : ["error", "reconnecting", "needs-gesture"].includes(
+                  ? 'paused'
+                  : ['error', 'reconnecting', 'needs-gesture'].includes(
                         previous,
                       )
                     ? previous
-                    : "paused",
+                    : 'paused',
               );
               revealChrome(true);
             }}
             onWaiting={() => {
               if (playbackWantedRef.current || playing) {
-                setStatus("buffering");
+                setStatus('buffering');
                 setStallCount((n) => n + 1);
                 revealChrome(true);
               }
             }}
             onCanPlay={() => {
-              setStatus(needsGestureRef.current ? "needs-gesture" : "ready");
+              setStatus(needsGestureRef.current ? 'needs-gesture' : 'ready');
               updateVideoTracks();
               if (playbackWantedRef.current && videoRef.current?.paused)
                 requestPlayback(videoRef.current);
@@ -1643,7 +1950,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             }}
             onRateChange={(e) => setRate(e.currentTarget.playbackRate)}
             onError={(e) => {
-              if (playbackEngine === "native") {
+              if (playbackEngine === 'native') {
                 const code = e.currentTarget.error?.code;
                 // A load/abort during layout or engine cleanup is not a source failure.
                 if (!code || code === 1) return;
@@ -1651,21 +1958,21 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 const message =
                   code === 4
                     ? tr(
-                        "فرمت یا کدک این شبکه در این دستگاه پشتیبانی نمی‌شود.",
-                        "This device cannot decode the source format or codec.",
+                        'فرمت یا کدک این شبکه در این دستگاه پشتیبانی نمی‌شود.',
+                        'This device cannot decode the source format or codec.',
                       )
                     : code === 3
                       ? tr(
-                          "دستگاه قادر به رمزگشایی ویدئو نیست.",
-                          "The device cannot decode this video.",
+                          'دستگاه قادر به رمزگشایی ویدئو نیست.',
+                          'The device cannot decode this video.',
                         )
                       : tr(
-                          "اتصال یا پخش این منبع ناموفق بود.",
-                          "Media network or playback error.",
+                          'اتصال یا پخش این منبع ناموفق بود.',
+                          'Media network or playback error.',
                         );
                 if (preparedSource) fail(message);
                 else if (code === 3 || code === 4) {
-                  setStatus("error");
+                  setStatus('error');
                   setError(message);
                 } else fail(message);
               }
@@ -1681,7 +1988,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
               />
             )}
           </video>
-          {(status === "buffering" || status === "reconnecting") && (
+          {(status === 'buffering' || status === 'reconnecting') && (
             <div className="pro-buffer-indicator">
               <span className="pro-spinner" />
               {retryInfo && <span className="reconnect-info">{retryInfo}</span>}
@@ -1690,17 +1997,17 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           {(error || resolved.error) && (
             <div className="pro-error" role="alert">
               <AlertTriangle size={34} />
-              <strong>{tr("پخش امکان‌پذیر نیست", "Playback failed")}</strong>
+              <strong>{tr('پخش امکان‌پذیر نیست', 'Playback failed')}</strong>
               <p dir="auto">{error || resolved.error}</p>
               <div className="pro-error-actions">
                 <ActionButton onClick={() => reset()}>
                   <RefreshCw size={16} />
-                  {t("retry")}
+                  {t('retry')}
                 </ActionButton>
                 {canProxy && (
-                  <ActionButton onClick={() => selectRoute("proxy")}>
+                  <ActionButton onClick={() => selectRoute('proxy')}>
                     <Cloud size={16} />
-                    {t("tryProxy")}
+                    {t('tryProxy')}
                   </ActionButton>
                 )}
               </div>
@@ -1709,14 +2016,14 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           {!error &&
             !resolved.error &&
             !playing &&
-            (status === "paused" ||
-              status === "needs-gesture" ||
-              (appleMobile && status === "loading") ||
-              (status === "ready" && !playbackWantedRef.current)) && (
+            (status === 'paused' ||
+              status === 'needs-gesture' ||
+              (appleMobile && status === 'loading') ||
+              (status === 'ready' && !playbackWantedRef.current)) && (
               <ActionButton
                 className="pro-center-play"
                 onClick={togglePlay}
-                aria-label={t("play")}
+                aria-label={t('play')}
               >
                 <Play size={37} fill="currentColor" />
               </ActionButton>
@@ -1725,7 +2032,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             <div className="pro-timeline">
               <Slider
                 dir="ltr"
-                aria-label={tr("خط زمان", "Seek")}
+                aria-label={tr('خط زمان', 'Seek')}
                 min={progressMin || 0}
                 max={progressMax > progressMin ? progressMax : 1}
                 step="0.1"
@@ -1736,7 +2043,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 onChange={(e) => seek(Number(e.target.value))}
                 style={
                   {
-                    "--seek-percent": `${progressMax > progressMin ? ((current - progressMin) / (progressMax - progressMin)) * 100 : 0}%`,
+                    '--seek-percent': `${progressMax > progressMin ? ((current - progressMin) / (progressMax - progressMin)) * 100 : 0}%`,
                   } as CSSProperties
                 }
               />
@@ -1752,7 +2059,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 <ActionButton
                   className="media-icon"
                   onClick={togglePlay}
-                  title={playing ? "Pause" : "Play"}
+                  title={playing ? 'Pause' : 'Play'}
                 >
                   {playing ? (
                     <Pause size={22} fill="currentColor" />
@@ -1780,7 +2087,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     const v = videoRef.current;
                     if (v) v.muted = !v.muted;
                   }}
-                  title={muted ? "Unmute" : "Mute"}
+                  title={muted ? 'Unmute' : 'Mute'}
                 >
                   {muted || volume === 0 ? (
                     <VolumeX size={19} />
@@ -1809,47 +2116,94 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                   {secondsToClock(current)}
                   {!isLive && duration > 0
                     ? ` / ${secondsToClock(duration)}`
-                    : ""}
+                    : ''}
                 </span>
                 {isLive && (
                   <ActionButton
                     className="pro-latency-bottom"
                     onClick={jumpLive}
-                    title={tr("بازگشت به لبه زنده پخش", "Jump to live edge")}
-                    aria-label={tr("بازگشت به پخش زنده", "Jump to live")}
+                    title={tr('بازگشت به لبه زنده پخش', 'Jump to live edge')}
+                    aria-label={tr('بازگشت به پخش زنده', 'Jump to live')}
                   >
-                    {tr("تأخیر", "Delay")}{" "}
+                    {tr('تأخیر', 'Delay')}{' '}
                     {liveLatency !== null && Number.isFinite(liveLatency)
                       ? `~${Math.round(liveLatency)}s`
-                      : "—"}
+                      : '—'}
                   </ActionButton>
                 )}
               </div>
               <div className="pro-control-group">
-                {preparation && !playing && !error && !resolved.error && <PreparationIndicator
-                  progress={preparation.phase === "ready" ? 1 : preparation.bufferedSeconds / preparation.targetSeconds}
-                  label={tr("وضعیت آماده‌سازی پخش", "Playback preparation")}>
-                  <strong role="status">{preparation.phase === "ready"
-                    ? tr("آمادهٔ پخش؛ دکمهٔ پخش را بزنید", "Ready — press Play")
-                    : preparation.phase === "waiting"
-                      ? tr("هنوز دادهٔ کافی از سرور نرسیده است", "Waiting for data from the server")
-                      : tr("در حال آماده‌سازی پخش", "Preparing playback")}</strong>
-                  <span>{tr("زمان سپری‌شده", "Elapsed")}: {secondsToClock(preparation.elapsedSeconds)} · {tr("ویدئوی آماده", "Playable video")}: {preparation.bufferedSeconds.toFixed(1)} / {preparation.targetSeconds.toFixed(0)} {tr("ثانیه", "seconds")}</span>
-                  {preparation.phase !== "ready" && <span>{preparation.etaSeconds !== null
-                    ? `${tr("زمان تقریبی تا شروع", "Estimated start")}: ~${preparation.etaSeconds} ${tr("ثانیه", "seconds")}`
-                    : tr("زمان شروع هنوز قابل تخمین نیست؛ به دریافت داده از این مسیر بستگی دارد.", "Start time is not yet known; waiting for data on this route.")}</span>}
-                  {preparation.downloadedBytes > 0 && <span>{tr("دریافت‌شده", "Downloaded")}: {readableBytes(preparation.downloadedBytes)}{preparation.totalBytes > 0 ? ` / ${readableBytes(preparation.totalBytes)}` : ""}</span>}
-                  {preparation.phase === "waiting" && <span>{playbackEngine === "hlsjs"
-                    ? tr("اگر ۳۰ ثانیه دادهٔ تازه‌ای نرسد، درخواست دوباره امتحان می‌شود. می‌توانید مسیر اتصال را از دکمه‌های پایین تغییر دهید.", "Requests retry after 30 seconds without data. You can also change the connection route below.")
-                    : tr("سرور هنوز دادهٔ کافی نفرستاده است. می‌توانید مسیر اتصال را از دکمه‌های پایین تغییر دهید.", "The server has not provided enough data. You can change the connection route below.")}</span>}
-
-                </PreparationIndicator>}
+                {preparation && !playing && !error && !resolved.error && (
+                  <PreparationIndicator
+                    progress={
+                      preparation.phase === 'ready'
+                        ? 1
+                        : preparation.bufferedSeconds /
+                          preparation.targetSeconds
+                    }
+                    label={tr('وضعیت آماده‌سازی پخش', 'Playback preparation')}
+                  >
+                    <strong role="status">
+                      {preparation.phase === 'ready'
+                        ? tr(
+                            'آمادهٔ پخش؛ دکمهٔ پخش را بزنید',
+                            'Ready — press Play',
+                          )
+                        : preparation.phase === 'waiting'
+                          ? tr(
+                              'هنوز دادهٔ کافی از سرور نرسیده است',
+                              'Waiting for data from the server',
+                            )
+                          : tr('در حال آماده‌سازی پخش', 'Preparing playback')}
+                    </strong>
+                    <span>
+                      {tr('زمان سپری‌شده', 'Elapsed')}:{' '}
+                      {secondsToClock(preparation.elapsedSeconds)} ·{' '}
+                      {tr('ویدئوی آماده', 'Playable video')}:{' '}
+                      {preparation.bufferedSeconds.toFixed(1)} /{' '}
+                      {preparation.targetSeconds.toFixed(0)}{' '}
+                      {tr('ثانیه', 'seconds')}
+                    </span>
+                    {preparation.phase !== 'ready' && (
+                      <span>
+                        {preparation.etaSeconds !== null
+                          ? `${tr('زمان تقریبی تا شروع', 'Estimated start')}: ~${preparation.etaSeconds} ${tr('ثانیه', 'seconds')}`
+                          : tr(
+                              'زمان شروع هنوز قابل تخمین نیست؛ به دریافت داده از این مسیر بستگی دارد.',
+                              'Start time is not yet known; waiting for data on this route.',
+                            )}
+                      </span>
+                    )}
+                    {preparation.downloadedBytes > 0 && (
+                      <span>
+                        {tr('دریافت‌شده', 'Downloaded')}:{' '}
+                        {readableBytes(preparation.downloadedBytes)}
+                        {preparation.totalBytes > 0
+                          ? ` / ${readableBytes(preparation.totalBytes)}`
+                          : ''}
+                      </span>
+                    )}
+                    {preparation.phase === 'waiting' && (
+                      <span>
+                        {playbackEngine === 'hlsjs'
+                          ? tr(
+                              'اگر ۳۰ ثانیه دادهٔ تازه‌ای نرسد، درخواست دوباره امتحان می‌شود. می‌توانید مسیر اتصال را از دکمه‌های پایین تغییر دهید.',
+                              'Requests retry after 30 seconds without data. You can also change the connection route below.',
+                            )
+                          : tr(
+                              'سرور هنوز دادهٔ کافی نفرستاده است. می‌توانید مسیر اتصال را از دکمه‌های پایین تغییر دهید.',
+                              'The server has not provided enough data. You can change the connection route below.',
+                            )}
+                      </span>
+                    )}
+                  </PreparationIndicator>
+                )}
 
                 <ActionButton
-                  className={`media-icon pro-record-button ${recordingActive ? "is-on" : ""}`}
-                  aria-label={tr("تنظیمات ضبط", "Recording controls")}
-                  title={tr("ضبط کانال", "Recording")}
-                  onClick={() => setMenu(menu === "record" ? null : "record")}
+                  className={`media-icon pro-record-button ${recordingActive ? 'is-on' : ''}`}
+                  aria-label={tr('تنظیمات ضبط', 'Recording controls')}
+                  title={tr('ضبط کانال', 'Recording')}
+                  onClick={() => setMenu(menu === 'record' ? null : 'record')}
                 >
                   {recordingActive ? (
                     <Square size={17} fill="currentColor" />
@@ -1858,61 +2212,63 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                   )}
                 </ActionButton>
                 <ActionButton
-                  className={`media-icon pro-caption-toggle ${caption !== "off" ? "is-on" : ""}`}
+                  className={`media-icon pro-caption-toggle ${caption !== 'off' ? 'is-on' : ''}`}
                   onClick={() =>
                     chooseCaption(
-                      caption === "off" && captionChoices.length
+                      caption === 'off' && captionChoices.length
                         ? captionChoices[0]!.id
-                        : "off",
+                        : 'off',
                     )
                   }
-                  title={tr("روشن/خاموش کردن زیرنویس", "Toggle captions")}
+                  title={tr('روشن/خاموش کردن زیرنویس', 'Toggle captions')}
                 >
                   <Captions size={21} />
                 </ActionButton>
                 {playerSettings(
-                  "audio",
-                  tr("زبان صدا", "Audio language"),
+                  'audio',
+                  tr('زبان صدا', 'Audio language'),
                   <Languages size={19} />,
                 )}
                 {playerSettings(
-                  "captions",
-                  tr("زیرنویس", "Subtitles"),
+                  'captions',
+                  tr('زیرنویس', 'Subtitles'),
                   <Subtitles size={19} />,
                 )}
                 {playerSettings(
-                  "quality",
-                  tr("کیفیت", "Quality"),
+                  'quality',
+                  tr('کیفیت', 'Quality'),
                   <SlidersHorizontal size={19} />,
                 )}
                 {sources.length > 1 &&
                   playerSettings(
-                    "sources",
-                    tr("منابع پخش", "Sources"),
+                    'sources',
+                    tr('منابع پخش', 'Sources'),
                     <AudioLines size={19} />,
                   )}
                 {playerSettings(
-                  "appearance",
-                  tr("تنظیمات زیرنویس", "Caption appearance"),
+                  'appearance',
+                  tr('تنظیمات زیرنویس', 'Caption appearance'),
                   <Settings2 size={19} />,
                 )}
                 <ActionButton
                   className="media-icon pro-more-button"
-                  onClick={() => setMenu(menu === "more" ? null : "more")}
-                  title={tr("گزینه‌های بیشتر", "More controls")}
+                  onClick={() => setMenu(menu === 'more' ? null : 'more')}
+                  title={tr('گزینه‌های بیشتر', 'More controls')}
                 >
                   <MoreHorizontal size={20} />
                 </ActionButton>
-                {!preparedSource && <ActionButton
-                  className="media-icon pro-extras"
-                  title="Teletext"
-                  onClick={() => {
-                    setTeletext((v) => !v);
-                    setMenu(null);
-                  }}
-                >
-                  <BookOpen size={19} />
-                </ActionButton>}
+                {!preparedSource && (
+                  <ActionButton
+                    className="media-icon pro-extras"
+                    title="Teletext"
+                    onClick={() => {
+                      setTeletext((v) => !v);
+                      setMenu(null);
+                    }}
+                  >
+                    <BookOpen size={19} />
+                  </ActionButton>
+                )}
                 <ActionButton
                   className="media-icon pro-extras"
                   title="Picture in picture"
@@ -1931,8 +2287,8 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 <ActionButton
                   className="media-icon pro-rotate"
                   onClick={() => void rotateScreen()}
-                  title={tr("چرخش صفحه", "Rotate screen")}
-                  aria-label={tr("چرخش صفحه", "Rotate screen")}
+                  title={tr('چرخش صفحه', 'Rotate screen')}
+                  aria-label={tr('چرخش صفحه', 'Rotate screen')}
                 >
                   <RotateCw size={19} />
                 </ActionButton>
@@ -1940,12 +2296,12 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                   className="media-icon media-fullscreen"
                   onClick={toggleFullscreen}
                   title={tr(
-                    fullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه",
-                    fullscreen ? "Exit fullscreen" : "Fullscreen",
+                    fullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه',
+                    fullscreen ? 'Exit fullscreen' : 'Fullscreen',
                   )}
                   aria-label={tr(
-                    fullscreen ? "خروج از تمام‌صفحه" : "تمام‌صفحه",
-                    fullscreen ? "Exit fullscreen" : "Fullscreen",
+                    fullscreen ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه',
+                    fullscreen ? 'Exit fullscreen' : 'Fullscreen',
                   )}
                 >
                   {fullscreen ? <Minimize size={19} /> : <Maximize size={19} />}
@@ -1963,15 +2319,15 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 <b>
                   {
                     {
-                      quality: tr("کیفیت ویدئو", "Video quality"),
-                      audio: tr("زبان صدا", "Audio language"),
-                      captions: tr("زیرنویس", "Subtitles"),
-                      appearance: tr("شکل زیرنویس", "Caption style"),
-                      speed: tr("سرعت", "Speed"),
-                      sources: tr("منابع پخش", "Stream sources"),
-                      keyboard: tr("میانبرها", "Shortcuts"),
-                      record: tr("ضبط کانال", "Recording"),
-                      more: tr("گزینه‌های بیشتر", "More controls"),
+                      quality: tr('کیفیت ویدئو', 'Video quality'),
+                      audio: tr('زبان صدا', 'Audio language'),
+                      captions: tr('زیرنویس', 'Subtitles'),
+                      appearance: tr('شکل زیرنویس', 'Caption style'),
+                      speed: tr('سرعت', 'Speed'),
+                      sources: tr('منابع پخش', 'Stream sources'),
+                      keyboard: tr('میانبرها', 'Shortcuts'),
+                      record: tr('ضبط کانال', 'Recording'),
+                      more: tr('گزینه‌های بیشتر', 'More controls'),
                     }[menu]
                   }
                 </b>
@@ -1983,63 +2339,65 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                 </ActionButton>
               </div>
               <div className="pro-menu-options">
-                {menu === "more" && (
+                {menu === 'more' && (
                   <div className="pro-more-list">
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("quality")}
+                      onClick={() => setMenu('quality')}
                     >
-                      {tr("کیفیت ویدئو", "Video quality")}{" "}
+                      {tr('کیفیت ویدئو', 'Video quality')}{' '}
                       <SlidersHorizontal size={17} />
                     </ActionButton>
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("record")}
+                      onClick={() => setMenu('record')}
                     >
-                      {tr("ضبط کانال", "Recording controls")}{" "}
+                      {tr('ضبط کانال', 'Recording controls')}{' '}
                       <Circle size={17} />
                     </ActionButton>
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("audio")}
+                      onClick={() => setMenu('audio')}
                     >
-                      {tr("زبان صدا", "Audio language")} <Languages size={17} />
+                      {tr('زبان صدا', 'Audio language')} <Languages size={17} />
                     </ActionButton>
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("captions")}
+                      onClick={() => setMenu('captions')}
                     >
-                      {tr("زیرنویس", "Subtitles")} <Captions size={17} />
+                      {tr('زیرنویس', 'Subtitles')} <Captions size={17} />
                     </ActionButton>
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("appearance")}
+                      onClick={() => setMenu('appearance')}
                     >
-                      {tr("تنظیمات زیرنویس", "Caption settings")}{" "}
+                      {tr('تنظیمات زیرنویس', 'Caption settings')}{' '}
                       <Settings2 size={17} />
                     </ActionButton>
                     {sources.length > 1 && (
                       <ActionButton
                         className="media-menu-option"
-                        onClick={() => setMenu("sources")}
+                        onClick={() => setMenu('sources')}
                       >
-                        {tr("منابع پخش", "Sources")} <AudioLines size={17} />
+                        {tr('منابع پخش', 'Sources')} <AudioLines size={17} />
                       </ActionButton>
                     )}
-                    {!preparedSource && <ActionButton
-                      className="media-menu-option"
-                      onClick={() => {
-                        setTeletext(true);
-                        setMenu(null);
-                      }}
-                    >
-                      Teletext <BookOpen size={17} />
-                    </ActionButton>}
+                    {!preparedSource && (
+                      <ActionButton
+                        className="media-menu-option"
+                        onClick={() => {
+                          setTeletext(true);
+                          setMenu(null);
+                        }}
+                      >
+                        Teletext <BookOpen size={17} />
+                      </ActionButton>
+                    )}
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("speed")}
+                      onClick={() => setMenu('speed')}
                     >
-                      {tr("سرعت", "Speed")} <ChevronDown size={17} />
+                      {tr('سرعت', 'Speed')} <ChevronDown size={17} />
                     </ActionButton>
                     <ActionButton
                       className="media-menu-option"
@@ -2048,7 +2406,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                         setMenu(null);
                       }}
                     >
-                      {tr("حالت سینما", "Theater mode")}{" "}
+                      {tr('حالت سینما', 'Theater mode')}{' '}
                       <MonitorPlay size={17} />
                     </ActionButton>
                     <ActionButton
@@ -2059,7 +2417,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                       }}
                       disabled={!document.pictureInPictureEnabled}
                     >
-                      {tr("تصویر در تصویر", "Picture in picture")}{" "}
+                      {tr('تصویر در تصویر', 'Picture in picture')}{' '}
                       <PictureInPicture size={17} />
                     </ActionButton>
                     <ActionButton
@@ -2069,24 +2427,24 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                         setMenu(null);
                       }}
                     >
-                      {tr("چرخش صفحه", "Rotate screen")} <RotateCw size={17} />
+                      {tr('چرخش صفحه', 'Rotate screen')} <RotateCw size={17} />
                     </ActionButton>
                   </div>
                 )}
-                {menu === "record" && (
+                {menu === 'record' && (
                   <div className="pro-record-options">
                     <div className="pro-record-line">
                       <span
-                        className={`youtv-record-indicator ${rec.phase === "recording" ? "active" : ""}`}
+                        className={`youtv-record-indicator ${rec.phase === 'recording' ? 'active' : ''}`}
                       />
                       <span>
-                        {rec.phase === "idle"
-                          ? tr("آماده", "Ready")
+                        {rec.phase === 'idle'
+                          ? tr('آماده', 'Ready')
                           : `${rec.phase} · ${Math.floor(rec.elapsedMs / 1000)}s · ${readableBytes(rec.bytes)}`}
                       </span>
                     </div>
                     <label className="pro-setting-label">
-                      {tr("بیت‌ریت ضبط", "Recording bitrate")}
+                      {tr('بیت‌ریت ضبط', 'Recording bitrate')}
                       <Select
                         value={settings.recordingBitrate}
                         disabled={recordingActive}
@@ -2115,43 +2473,43 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                           }
                         >
                           <Circle size={14} fill="currentColor" />
-                          {tr("شروع ضبط", "Record")}
+                          {tr('شروع ضبط', 'Record')}
                         </ActionButton>
                       )}
-                      {rec.phase === "recording" && (
+                      {rec.phase === 'recording' && (
                         <ActionButton onClick={recording.pause}>
                           <Pause size={14} />
-                          {tr("مکث", "Pause")}
+                          {tr('مکث', 'Pause')}
                         </ActionButton>
                       )}
-                      {rec.phase === "paused" && (
+                      {rec.phase === 'paused' && (
                         <ActionButton onClick={recording.resume}>
                           <Play size={14} />
-                          {tr("ادامه", "Resume")}
+                          {tr('ادامه', 'Resume')}
                         </ActionButton>
                       )}
                       {recordingActive && (
                         <ActionButton
                           disabled={
-                            rec.phase === "starting" || rec.phase === "saving"
+                            rec.phase === 'starting' || rec.phase === 'saving'
                           }
                           onClick={recording.stop}
                         >
                           <Square size={14} />
-                          {tr("پایان و ذخیره", "Stop & save")}
+                          {tr('پایان و ذخیره', 'Stop & save')}
                         </ActionButton>
                       )}
                       {rec.downloadUrl && (
                         <ActionButton
                           onClick={() => {
-                            const link = document.createElement("a");
+                            const link = document.createElement('a');
                             link.href = rec.downloadUrl!;
                             link.download = rec.filename;
                             link.click();
                           }}
                         >
                           <Download size={14} />
-                          {tr("دریافت فایل", "Download")}
+                          {tr('دریافت فایل', 'Download')}
                         </ActionButton>
                       )}
                     </div>
@@ -2162,12 +2520,12 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     )}
                   </div>
                 )}
-                {menu === "quality" && (
+                {menu === 'quality' && (
                   <>
-                    {menuButton("auto", "Auto (ABR)", quality === -1, () => {
+                    {menuButton('auto', 'Auto (ABR)', quality === -1, () => {
                       if (hlsRef.current) hlsRef.current.nextLevel = -1;
                       setQuality(-1);
-                      updateSettings({ preferredQuality: "auto" });
+                      updateSettings({ preferredQuality: 'auto' });
                     })}
                     {qualities.map((q) =>
                       menuButton(String(q.id), q.name, quality === q.id, () => {
@@ -2180,35 +2538,35 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     {!qualities.length && (
                       <p className="pro-menu-note">
                         {tr(
-                          "این استریم چندکیفیتی نیست یا مرورگر از HLS بومی استفاده می‌کند.",
-                          "No multiple renditions available or native HLS controls quality.",
+                          'این استریم چندکیفیتی نیست یا مرورگر از HLS بومی استفاده می‌کند.',
+                          'No multiple renditions available or native HLS controls quality.',
                         )}
                       </p>
                     )}
                   </>
                 )}
-                {menu === "sources" &&
+                {menu === 'sources' &&
                   sources.map((source, index) =>
                     menuButton(
                       `source-${index}`,
                       index === 0
-                        ? tr("منبع اصلی", "Primary source")
-                        : `${tr("منبع جایگزین", "Backup source")} ${index}`,
+                        ? tr('منبع اصلی', 'Primary source')
+                        : `${tr('منبع جایگزین', 'Backup source')} ${index}`,
                       sourceIndex === index,
                       () => {
                         setSourceIndex(index);
                         setFallback(false);
-                        setError("");
-                        setStatus("switching source");
+                        setError('');
+                        setStatus('switching source');
                       },
                     ),
                   )}
-                {menu === "audio" && (
+                {menu === 'audio' && (
                   <>
                     {audioOptions.map((q) =>
                       menuButton(
                         q.id,
-                        `${q.name}${q.language ? ` (${q.language})` : ""}`,
+                        `${q.name}${q.language ? ` (${q.language})` : ''}`,
                         audio === q.id,
                         () => chooseAudio(q.id),
                       ),
@@ -2216,48 +2574,52 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     {!audioOptions.length && (
                       <p className="pro-menu-note">
                         {tr(
-                          "ترک صوتی جداگانه‌ای در این منبع ارائه نشده است.",
-                          "No alternative audio tracks exposed by the stream.",
+                          'ترک صوتی جداگانه‌ای در این منبع ارائه نشده است.',
+                          'No alternative audio tracks exposed by the stream.',
                         )}
                       </p>
                     )}
                   </>
                 )}
-                {menu === "captions" && (
+                {menu === 'captions' && (
                   <>
                     {menuButton(
-                      "off",
-                      tr("خاموش", "Off"),
-                      caption === "off",
-                      () => chooseCaption("off"),
+                      'off',
+                      tr('خاموش', 'Off'),
+                      caption === 'off',
+                      () => chooseCaption('off'),
                     )}
                     {captionChoices.map((q) =>
                       menuButton(
                         q.id,
-                        `${q.name}${q.language ? ` · ${q.language}` : ""}`,
+                        `${q.name}${q.language ? ` · ${q.language}` : ''}`,
                         caption === q.id,
                         () => chooseCaption(q.id),
                       ),
                     )}
-                    <FilePicker className="pro-file-option" accept=".srt,.vtt,text/vtt" onChange={(e)=>void onSubtitleFile(e)}>
+                    <FilePicker
+                      className="pro-file-option"
+                      accept=".srt,.vtt,text/vtt"
+                      onChange={(e) => void onSubtitleFile(e)}
+                    >
                       <Subtitles size={15} />
                       {tr(
-                        "افزودن فایل SRT / VTT از دستگاه",
-                        "Load local SRT / VTT",
+                        'افزودن فایل SRT / VTT از دستگاه',
+                        'Load local SRT / VTT',
                       )}
                     </FilePicker>
                   </>
                 )}
-                {menu === "appearance" && (
+                {menu === 'appearance' && (
                   <>
                     <label className="pro-setting-label">
-                      {tr("اندازه نوشته", "Text size")}
+                      {tr('اندازه نوشته', 'Text size')}
                       <Select
                         value={settings.captionSize}
                         onChange={(e) =>
                           updateSettings({
                             captionSize: e.target.value as
-                              "small" | "medium" | "large",
+                              'small' | 'medium' | 'large',
                           })
                         }
                       >
@@ -2267,13 +2629,13 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                       </Select>
                     </label>
                     <label className="pro-setting-label">
-                      {tr("پس زمینه", "Background")}
+                      {tr('پس زمینه', 'Background')}
                       <Select
                         value={settings.captionBackground}
                         onChange={(e) =>
                           updateSettings({
                             captionBackground: e.target.value as
-                              "none" | "shadow" | "box",
+                              'none' | 'shadow' | 'box',
                           })
                         }
                       >
@@ -2284,9 +2646,9 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     </label>
                     <ActionButton
                       className="media-menu-option"
-                      onClick={() => setMenu("speed")}
+                      onClick={() => setMenu('speed')}
                     >
-                      {tr("سرعت پخش", "Playback speed")}{" "}
+                      {tr('سرعت پخش', 'Playback speed')}{' '}
                       <ChevronDown size={16} />
                     </ActionButton>
                     <ActionButton
@@ -2318,7 +2680,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                     </ActionButton>
                   </>
                 )}
-                {menu === "speed" &&
+                {menu === 'speed' &&
                   [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((x) =>
                     menuButton(String(x), `${x}×`, rate === x, () => {
                       const v = videoRef.current;
@@ -2326,7 +2688,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
                       updateSettings({ defaultPlaybackRate: x });
                     }),
                   )}
-                {menu === "keyboard" && (
+                {menu === 'keyboard' && (
                   <div className="pro-shortcuts">
                     Space / K — Play · F — Fullscreen · M — Mute · C — Captions
                     · ← → — 10s · ↑ ↓ — Volume
@@ -2345,144 +2707,148 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           )}
         </div>
       </div>
-      {!preparedSource && <>
-      <div className="player-channel-info">
-        <div className="player-channel-icon">
-          {channel.logo ? (
-            <ChannelImage channel={channel} route={assetRoute} alt="" />
-          ) : (
-            <Radio size={25} />
+      {!preparedSource && (
+        <>
+          <div className="player-channel-info">
+            <div className="player-channel-icon">
+              {channel.logo ? (
+                <ChannelImage channel={channel} route={assetRoute} alt="" />
+              ) : (
+                <Radio size={25} />
+              )}
+            </div>
+            <div className="player-text">
+              <h2>{channel.name}</h2>
+              <span className="muted">
+                {channel.group || t('channels')}
+                {channel.country ? ` · ${channel.country}` : ''}
+                {channel.language ? ` · ${channel.language}` : ''}
+              </span>
+            </div>
+            <div className="player-tools">
+              <ActionButton
+                className={`player-quick-action ${channel.favorite ? 'action-on' : ''}`}
+                aria-label="Favorite"
+                aria-pressed={channel.favorite}
+                onClick={() => toggleFavorite(channel.id)}
+              >
+                <Heart
+                  size={19}
+                  fill={channel.favorite ? 'currentColor' : 'none'}
+                />
+              </ActionButton>
+              <ActionButton
+                className={`player-quick-action ${channel.pinned ? 'action-on' : ''}`}
+                aria-label="Pin"
+                aria-pressed={channel.pinned}
+                onClick={() => togglePinned(channel.id)}
+              >
+                <Pin size={18} />
+              </ActionButton>
+              <ActionButton
+                className="player-quick-action"
+                title="Copy URL"
+                onClick={() => void navigator.clipboard?.writeText(channel.url)}
+              >
+                <Copy size={18} />
+              </ActionButton>
+              {bottomActions}
+              <ActionButton
+                className="player-quick-action"
+                title="Shortcuts"
+                onClick={() => setMenu('keyboard')}
+              >
+                <Keyboard size={18} />
+              </ActionButton>
+              <ActionButton
+                className={`player-quick-action ${diagnostics ? 'action-on' : ''}`}
+                title="Diagnostics"
+                onClick={() => setDiagnostics((v) => !v)}
+              >
+                <Activity size={18} />
+              </ActionButton>
+            </div>
+          </div>
+          {channel.description && (
+            <p className="channel-about">{channel.description}</p>
           )}
-        </div>
-        <div className="player-text">
-          <h2>{channel.name}</h2>
-          <span className="muted">
-            {channel.group || t("channels")}
-            {channel.country ? ` · ${channel.country}` : ""}
-            {channel.language ? ` · ${channel.language}` : ""}
-          </span>
-        </div>
-        <div className="player-tools">
-          <ActionButton
-            className={`player-quick-action ${channel.favorite ? "action-on" : ""}`}
-            aria-label="Favorite"
-            aria-pressed={channel.favorite}
-            onClick={() => toggleFavorite(channel.id)}
-          >
-            <Heart
-              size={19}
-              fill={channel.favorite ? "currentColor" : "none"}
-            />
-          </ActionButton>
-          <ActionButton
-            className={`player-quick-action ${channel.pinned ? "action-on" : ""}`}
-            aria-label="Pin"
-            aria-pressed={channel.pinned}
-            onClick={() => togglePinned(channel.id)}
-          >
-            <Pin size={18} />
-          </ActionButton>
-          <ActionButton
-            className="player-quick-action"
-            title="Copy URL"
-            onClick={() => void navigator.clipboard?.writeText(channel.url)}
-          >
-            <Copy size={18} />
-          </ActionButton>
-          {bottomActions}
-          <ActionButton
-            className="player-quick-action"
-            title="Shortcuts"
-            onClick={() => setMenu("keyboard")}
-          >
-            <Keyboard size={18} />
-          </ActionButton>
-          <ActionButton
-            className={`player-quick-action ${diagnostics ? "action-on" : ""}`}
-            title="Diagnostics"
-            onClick={() => setDiagnostics((v) => !v)}
-          >
-            <Activity size={18} />
-          </ActionButton>
-        </div>
-      </div>
-      {channel.description && (
-        <p className="channel-about">{channel.description}</p>
-      )}
-      {channel.tags.length > 0 && (
-        <div className="watch-tag-row">
-          {channel.tags.map((tag) => (
-            <span key={tag}>#{tag}</span>
-          ))}
-        </div>
-      )}
-      <div className="player-connection-toolbar">
-        <div>
-          <span className="eyebrow">{tr("اتصال", "CONNECTION")}</span>
-          <strong>{tr("مسیر پخش", "Playback route")}</strong>
-          {httpNeedsProxy && (
-            <small className="muted" role="status">
-              {tr("HTTP با Worker", "HTTP via Worker")}
-            </small>
+          {channel.tags.length > 0 && (
+            <div className="watch-tag-row">
+              {channel.tags.map((tag) => (
+                <span key={tag}>#{tag}</span>
+              ))}
+            </div>
           )}
-        </div>
-        <div
-          className="connection-toggle"
-          role="group"
-          aria-label="Proxy route"
-        >
-          <ActionButton
-            className={displayedMode === "auto" ? "selected" : ""}
-            aria-pressed={displayedMode === "auto"}
-            onClick={() => selectRoute("auto")}
-          >
-            {t("automatic")}
-          </ActionButton>
-          <ActionButton
-            className={displayedMode === "direct" ? "selected" : ""}
-            aria-pressed={displayedMode === "direct"}
-            disabled={httpNeedsProxy}
-            onClick={() => selectRoute("direct")}
-          >
-            {t("direct")}
-          </ActionButton>
-          <ActionButton
-            className={displayedMode === "proxy" ? "selected" : ""}
-            aria-pressed={displayedMode === "proxy"}
-            disabled={!canProxy}
-            onClick={() => selectRoute("proxy")}
-          >
-            {t("viaProxy")}
-          </ActionButton>
-        </div>
-        <div className="row-wrap">
-          <ActionButton
-            className="player-quick-action"
-            onClick={() => reset()}
-            title="Reload"
-          >
-            <RefreshCw size={17} />
-          </ActionButton>
-          <a
-            className="player-quick-action"
-            href={channel.url}
-            target="_blank"
-            rel="noreferrer"
-            title="Open source"
-          >
-            <ExternalLink size={17} />
-          </a>
-        </div>
-      </div>
-      </>}
+          <div className="player-connection-toolbar">
+            <div>
+              <span className="eyebrow">{tr('اتصال', 'CONNECTION')}</span>
+              <strong>{tr('مسیر پخش', 'Playback route')}</strong>
+              {httpNeedsProxy && (
+                <small className="muted" role="status">
+                  {tr('HTTP با Worker', 'HTTP via Worker')}
+                </small>
+              )}
+            </div>
+            <div
+              className="connection-toggle"
+              role="group"
+              aria-label="Proxy route"
+            >
+              <ActionButton
+                className={displayedMode === 'auto' ? 'selected' : ''}
+                aria-pressed={displayedMode === 'auto'}
+                onClick={() => selectRoute('auto')}
+              >
+                {t('automatic')}
+              </ActionButton>
+              <ActionButton
+                className={displayedMode === 'direct' ? 'selected' : ''}
+                aria-pressed={displayedMode === 'direct'}
+                disabled={httpNeedsProxy}
+                onClick={() => selectRoute('direct')}
+              >
+                {t('direct')}
+              </ActionButton>
+              <ActionButton
+                className={displayedMode === 'proxy' ? 'selected' : ''}
+                aria-pressed={displayedMode === 'proxy'}
+                disabled={!canProxy}
+                onClick={() => selectRoute('proxy')}
+              >
+                {t('viaProxy')}
+              </ActionButton>
+            </div>
+            <div className="row-wrap">
+              <ActionButton
+                className="player-quick-action"
+                onClick={() => reset()}
+                title="Reload"
+              >
+                <RefreshCw size={17} />
+              </ActionButton>
+              <a
+                className="player-quick-action"
+                href={channel.url}
+                target="_blank"
+                rel="noreferrer"
+                title="Open source"
+              >
+                <ExternalLink size={17} />
+              </a>
+            </div>
+          </div>
+        </>
+      )}
       {diagnostics && (
         <div className="player-diagnostics">
           <strong>
-            <Activity size={16} /> {tr("گزارش پلیر", "Player diagnostics")}
+            <Activity size={16} /> {tr('گزارش پلیر', 'Player diagnostics')}
           </strong>
           <div>
             <span>Protocol</span>
-            <b>{playbackEngine === "dashjs" ? "DASH" : hls ? "HLS" : "Native"}</b>
+            <b>
+              {playbackEngine === 'dashjs' ? 'DASH' : hls ? 'HLS' : 'Native'}
+            </b>
           </div>
           <div>
             <span>Status</span>
@@ -2492,8 +2858,8 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
             <span>Quality</span>
             <b>
               {quality < 0
-                ? "Auto"
-                : qualities.find((q) => q.id === quality)?.name || "Manual"}
+                ? 'Auto'
+                : qualities.find((q) => q.id === quality)?.name || 'Manual'}
             </b>
           </div>
           <div>
@@ -2512,20 +2878,85 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           </div>
           <div>
             <span>Proxy</span>
-            <b>{resolved.value?.mode || "unavailable"}</b>
+            <b>{resolved.value?.mode || 'unavailable'}</b>
           </div>
-          <div><span>Engine / Worker</span><b>{playbackEngine} / {currentWorker?.name || "—"}</b></div>
-          {downloadStats && <>
-            <div><span>Active / target / pending</span><b>{downloadStats.active} / {downloadStats.concurrency} / {downloadStats.queued}</b></div>
-            <div><span>Segment cache</span><b>{downloadStats.cached} · {readableBytes(downloadStats.cachedBytes)}</b></div>
-            <div><span>Cache hits / misses / joined</span><b>{downloadStats.hits} / {downloadStats.misses} / {downloadStats.deduplicated}</b></div>
-            <div><span>Throughput / aggregate</span><b>{Math.round(downloadStats.throughput / 1000)} / {Math.round(downloadStats.aggregateThroughput / 1000)} kbps</b></div>
-            <div><span>TTFB / retries / errors</span><b>{Math.round(downloadStats.ttfb)}ms / {downloadStats.retries} / {downloadStats.errors}</b></div>
-          </>}
-          <div><span>Playlist refresh</span><b>{playlistUpdatedAt ? `${Math.floor((Date.now() - playlistUpdatedAt) / 1000)}s ago` : "—"}</b></div>
-          <div><span>Recoveries</span><b>{recoveryEvents}</b></div>
-          <div><span>Last HLS error</span><b>{lastHlsError || "—"}</b></div>
-          <div><span>Total buffered</span><b>{videoRef.current ? Array.from({length:videoRef.current.buffered.length}, (_,i) => videoRef.current!.buffered.end(i) - videoRef.current!.buffered.start(i)).reduce((sum, value) => sum + value, 0).toFixed(1) : "0"}s</b></div>
+          <div>
+            <span>Engine / Worker</span>
+            <b>
+              {playbackEngine} / {currentWorker?.name || '—'}
+            </b>
+          </div>
+          {downloadStats && (
+            <>
+              <div>
+                <span>Active / target / pending</span>
+                <b>
+                  {downloadStats.active} / {downloadStats.concurrency} /{' '}
+                  {downloadStats.queued}
+                </b>
+              </div>
+              <div>
+                <span>Segment cache</span>
+                <b>
+                  {downloadStats.cached} ·{' '}
+                  {readableBytes(downloadStats.cachedBytes)}
+                </b>
+              </div>
+              <div>
+                <span>Cache hits / misses / joined</span>
+                <b>
+                  {downloadStats.hits} / {downloadStats.misses} /{' '}
+                  {downloadStats.deduplicated}
+                </b>
+              </div>
+              <div>
+                <span>Throughput / aggregate</span>
+                <b>
+                  {Math.round(downloadStats.throughput / 1000)} /{' '}
+                  {Math.round(downloadStats.aggregateThroughput / 1000)} kbps
+                </b>
+              </div>
+              <div>
+                <span>TTFB / retries / errors</span>
+                <b>
+                  {Math.round(downloadStats.ttfb)}ms / {downloadStats.retries} /{' '}
+                  {downloadStats.errors}
+                </b>
+              </div>
+            </>
+          )}
+          <div>
+            <span>Playlist refresh</span>
+            <b>
+              {playlistUpdatedAt
+                ? `${Math.floor((Date.now() - playlistUpdatedAt) / 1000)}s ago`
+                : '—'}
+            </b>
+          </div>
+          <div>
+            <span>Recoveries</span>
+            <b>{recoveryEvents}</b>
+          </div>
+          <div>
+            <span>Last HLS error</span>
+            <b>{lastHlsError || '—'}</b>
+          </div>
+          <div>
+            <span>Total buffered</span>
+            <b>
+              {videoRef.current
+                ? Array.from(
+                    { length: videoRef.current.buffered.length },
+                    (_, i) =>
+                      videoRef.current!.buffered.end(i) -
+                      videoRef.current!.buffered.start(i),
+                  )
+                    .reduce((sum, value) => sum + value, 0)
+                    .toFixed(1)
+                : '0'}
+              s
+            </b>
+          </div>
           <div>
             <span>Time / Buffer</span>
             <b>
@@ -2538,7 +2969,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           </div>
           <div>
             <span>Live latency</span>
-            <b>{liveLatency === null ? "—" : `${liveLatency.toFixed(1)}s`}</b>
+            <b>{liveLatency === null ? '—' : `${liveLatency.toFixed(1)}s`}</b>
           </div>
           <div>
             <span>Segments buffered</span>
@@ -2546,7 +2977,7 @@ function PlaybackSession({ channel, bottomActions, onTerminalError, preparedSour
           </div>
           <div>
             <span>Last segment load</span>
-            <b>{lastFragmentMs === null ? "—" : `${lastFragmentMs}ms`}</b>
+            <b>{lastFragmentMs === null ? '—' : `${lastFragmentMs}ms`}</b>
           </div>
           <div>
             <span>Buffering events</span>

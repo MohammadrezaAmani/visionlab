@@ -19,21 +19,24 @@ type WebkitFullscreenVideo = HTMLVideoElement & {
 
 const viewportOverflow = new WeakMap<HTMLElement, string>();
 
-export function exitViewportFullscreen(player: HTMLElement | null, doc: Document = document): boolean {
-  if (!player || player.dataset?.youtvFullscreen !== "true") return false;
+export function exitViewportFullscreen(
+  player: HTMLElement | null,
+  doc: Document = document,
+): boolean {
+  if (!player || player.dataset?.youtvFullscreen !== 'true') return false;
   delete player.dataset.youtvFullscreen;
-  if (doc.body) doc.body.style.overflow = viewportOverflow.get(player) ?? "";
+  if (doc.body) doc.body.style.overflow = viewportOverflow.get(player) ?? '';
   viewportOverflow.delete(player);
-  doc.dispatchEvent(new Event("youtvfullscreenchange"));
+  doc.dispatchEvent(new Event('youtvfullscreenchange'));
   return true;
 }
 
 function enterViewportFullscreen(player: HTMLElement, doc: Document): boolean {
   if (!player.dataset || !doc.body) return false;
   viewportOverflow.set(player, doc.body.style.overflow);
-  doc.body.style.overflow = "hidden";
-  player.dataset.youtvFullscreen = "true";
-  doc.dispatchEvent(new Event("youtvfullscreenchange"));
+  doc.body.style.overflow = 'hidden';
+  player.dataset.youtvFullscreen = 'true';
+  doc.dispatchEvent(new Event('youtvfullscreenchange'));
   return true;
 }
 
@@ -65,7 +68,8 @@ export async function enterPlayerFullscreen(
   const legacyPlayer = player as WebkitFullscreenElement;
   const legacyVideo = video as WebkitFullscreenVideo;
   const nativeVideoSupported =
-    allowNativeVideo && typeof legacyVideo.webkitEnterFullscreen === "function" &&
+    allowNativeVideo &&
+    typeof legacyVideo.webkitEnterFullscreen === 'function' &&
     legacyVideo.webkitSupportsFullscreen !== false;
 
   // On iPhone, a method may be present but fullscreenEnabled is false.
@@ -81,7 +85,7 @@ export async function enterPlayerFullscreen(
 
   if (
     doc.fullscreenEnabled !== false &&
-    typeof player.requestFullscreen === "function"
+    typeof player.requestFullscreen === 'function'
   ) {
     try {
       await player.requestFullscreen();
@@ -90,7 +94,7 @@ export async function enterPlayerFullscreen(
       /* Safari may reject element fullscreen */
     }
   }
-  if (typeof legacyPlayer.webkitRequestFullscreen === "function") {
+  if (typeof legacyPlayer.webkitRequestFullscreen === 'function') {
     try {
       await legacyPlayer.webkitRequestFullscreen();
       return true;
@@ -120,7 +124,7 @@ export async function togglePlayerFullscreen(
   const legacyDoc = doc as WebkitFullscreenDocument;
   const legacyVideo = video as WebkitFullscreenVideo;
   if (doc.fullscreenElement || legacyDoc.webkitFullscreenElement) {
-    if (typeof doc.exitFullscreen === "function") {
+    if (typeof doc.exitFullscreen === 'function') {
       try {
         await doc.exitFullscreen();
         return true;
@@ -128,7 +132,7 @@ export async function togglePlayerFullscreen(
         /* try WebKit prefix */
       }
     }
-    if (typeof legacyDoc.webkitExitFullscreen === "function") {
+    if (typeof legacyDoc.webkitExitFullscreen === 'function') {
       try {
         await legacyDoc.webkitExitFullscreen();
         return true;
@@ -139,7 +143,7 @@ export async function togglePlayerFullscreen(
     return false;
   }
   if (legacyVideo.webkitDisplayingFullscreen) {
-    if (typeof legacyVideo.webkitExitFullscreen !== "function") return false;
+    if (typeof legacyVideo.webkitExitFullscreen !== 'function') return false;
     try {
       legacyVideo.webkitExitFullscreen();
       return true;

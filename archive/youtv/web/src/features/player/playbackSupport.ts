@@ -1,10 +1,10 @@
 /** Select from tested capabilities. A User-Agent is not proof that native
  * HLS can decode this source or sustain its relay/network requirements. */
-export type PlaybackEngine = "native" | "hlsjs" | "unsupported";
+export type PlaybackEngine = 'native' | 'hlsjs' | 'unsupported';
 
 export function isAppleMobileBrowser(
   userAgent: string,
-  platform = "",
+  platform = '',
   touchPoints = 0,
 ): boolean {
   return (
@@ -22,11 +22,11 @@ export function selectPlaybackEngine(options: {
   relayed?: boolean;
   failedEngines?: readonly PlaybackEngine[];
 }): PlaybackEngine {
-  if (!options.isHls) return "native";
+  if (!options.isHls) return 'native';
   const failed = options.failedEngines ?? [];
-  if (options.hlsJsSupported && !failed.includes("hlsjs")) return "hlsjs";
-  if (options.nativeHls && !failed.includes("native")) return "native";
-  return "unsupported";
+  if (options.hlsJsSupported && !failed.includes('hlsjs')) return 'hlsjs';
+  if (options.nativeHls && !failed.includes('native')) return 'native';
+  return 'unsupported';
 }
 
 /** A secured (HTTPS) application cannot play ordinary HTTP streams directly. */
@@ -34,7 +34,7 @@ export function isBlockedMixedMedia(
   appProtocol: string,
   mediaUrl: string,
 ): boolean {
-  return appProtocol === "https:" && /^http:\/\//i.test(mediaUrl);
+  return appProtocol === 'https:' && /^http:\/\//i.test(mediaUrl);
 }
 
 /** Loading another video or pausing before play() settles rejects the pending
@@ -43,7 +43,7 @@ export function isInterruptedPlay(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const message = error.message.toLowerCase();
   return (
-    error.name === "AbortError" &&
+    error.name === 'AbortError' &&
     (/interrupted|aborted|abort|new load request|call to pause/.test(message) ||
       message.length === 0)
   );
