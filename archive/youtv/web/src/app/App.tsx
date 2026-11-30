@@ -1,10 +1,10 @@
-import {ThemeProvider} from "@/template/ui/ThemeProvider";
-import {DensityProvider} from "@/template/ui/Density";
-import { ConfirmProvider, useConfirm } from "@/template/ui/ConfirmProvider";
-import { DirectionProvider } from "@/template/shadcn/direction";
-import { TooltipProvider } from "@/template/shadcn/tooltip";
-import { ChannelImage } from "@/components/common/RoutedAsset";
-import { ActionButton } from "@/template/ui/action-button";
+import { ThemeProvider } from '@/template/ui/ThemeProvider';
+import { DensityProvider } from '@/template/ui/Density';
+import { ConfirmProvider, useConfirm } from '@/template/ui/ConfirmProvider';
+import { DirectionProvider } from '@/template/shadcn/direction';
+import { TooltipProvider } from '@/template/shadcn/tooltip';
+import { ChannelImage } from '@/components/common/RoutedAsset';
+import { ActionButton } from '@/template/ui/action-button';
 import {
   lazy,
   Suspense,
@@ -13,9 +13,9 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from "react";
-import { HashRouter, useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+} from 'react';
+import { HashRouter, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   House,
   Radio,
@@ -42,68 +42,68 @@ import {
   Moon,
   Sun,
   Grid2x2,
-} from "lucide-react";
-import type { Channel } from "@youtv/shared";
-import { Button } from "@/template/ui/Button";
-import { SearchBox } from "@/template/ui/search-box";
-import ChannelDialog from "@/features/channels/ChannelDialog";
-import ChannelLibrary from "@/features/library/ChannelLibrary";
-import PlaylistDialog from "@/features/playlists/PlaylistDialog";
-import FolderSources from "@/features/playlists/FolderSources";
-import PlayerStage from "@/features/player/PlayerStage";
-import MultiViewTile from "@/features/player/MultiViewTile";
-import ProxyPage from "@/features/proxy/ProxyPage";
-import SettingsPage from "@/features/settings/SettingsPage";
-import { useYoutv } from "@/stores/useYoutv";
+} from 'lucide-react';
+import type { Channel } from '@youtv/shared';
+import { Button } from '@/template/ui/Button';
+import { SearchBox } from '@/template/ui/search-box';
+import ChannelDialog from '@/features/channels/ChannelDialog';
+import ChannelLibrary from '@/features/library/ChannelLibrary';
+import PlaylistDialog from '@/features/playlists/PlaylistDialog';
+import FolderSources from '@/features/playlists/FolderSources';
+import PlayerStage from '@/features/player/PlayerStage';
+import MultiViewTile from '@/features/player/MultiViewTile';
+import ProxyPage from '@/features/proxy/ProxyPage';
+import SettingsPage from '@/features/settings/SettingsPage';
+import { useYoutv } from '@/stores/useYoutv';
 import {
   getPersistenceError,
   subscribePersistenceError,
-} from "@/lib/indexedDbStorage";
-import { downloadBackup } from "@/lib/backup";
-import { fetchPlaylist } from "@/lib/playlistFetch";
+} from '@/lib/indexedDbStorage';
+import { downloadBackup } from '@/lib/backup';
+import { fetchPlaylist } from '@/lib/playlistFetch';
 import {
   addMultiChannel,
   relatedToChannel,
   MAX_MULTI_VIEWS,
-} from "@/lib/multiview";
+} from '@/lib/multiview';
 import {
   FOLDER_SOURCE_PREFIX,
   isVisibleChannel,
   DEFAULT_COUNTRY_ID,
   isFolderSourceEnabled,
   readFolderPlaylist,
-} from "@/lib/builtin";
-import { BUILTIN_PLAYLIST_ID, DEFAULT_COUNTRY_SOURCE } from "@youtv/shared";
-import ConnectivityPage from "@/features/connectivity/ConnectivityPage";
-import CategoriesPage from "@/features/categories/CategoriesPage";
-import { startScan } from "@/lib/scanManager";
-import { formatWhen, normalizeError } from "@/lib/utils";
-import { ui } from "@/lib/labels";
-import i18n from "@/locales";
+} from '@/lib/builtin';
+import { BUILTIN_PLAYLIST_ID, DEFAULT_COUNTRY_SOURCE } from '@youtv/shared';
+import ConnectivityPage from '@/features/connectivity/ConnectivityPage';
+import CategoriesPage from '@/features/categories/CategoriesPage';
+import { startScan } from '@/lib/scanManager';
+import { formatWhen, normalizeError } from '@/lib/utils';
+import { ui } from '@/lib/labels';
+import i18n from '@/locales';
 
-const MediaCenterPage = lazy(() => import("@/features/media/MediaCenterPage"));
-const TemplateShowcase = lazy(() => import("@/template/Showcase"));
+const MediaCenterPage = lazy(() => import('@/features/media/MediaCenterPage'));
+const TemplateShowcase = lazy(() => import('@/template/Showcase'));
 
 const primaryNav = [
-  { path: "/", key: "home", icon: House },
-  { path: "/channels", key: "channels", icon: Library },
-  { path: "/groups", key: "groups", icon: FolderOpen },
-  { path: "/favorites", key: "favorites", icon: Heart },
-  { path: "/recent", key: "recent", icon: History },
+  { path: '/', key: 'home', icon: House },
+  { path: '/channels', key: 'channels', icon: Library },
+  { path: '/groups', key: 'groups', icon: FolderOpen },
+  { path: '/favorites', key: 'favorites', icon: Heart },
+  { path: '/recent', key: 'recent', icon: History },
 ] as const;
 const toolNav = [
-  { path: "/playlists", key: "playlists", icon: ListVideo },
-  { path: "/media", key: "mediaCenter", icon: Clapperboard },
-  { path: "/connectivity", key: "healthCheck", icon: Activity },
-  { path: "/template", key: "templateLab", icon: Grid2x2 },
+  { path: '/playlists', key: 'playlists', icon: ListVideo },
+  { path: '/media', key: 'mediaCenter', icon: Clapperboard },
+  { path: '/connectivity', key: 'healthCheck', icon: Activity },
+  { path: '/template', key: 'templateLab', icon: Grid2x2 },
 ] as const;
 const systemNav = [
-  { path: "/proxy", key: "proxy", icon: Cloud },
-  { path: "/settings", key: "settings", icon: Settings },
+  { path: '/proxy', key: 'proxy', icon: Cloud },
+  { path: '/settings', key: 'settings', icon: Settings },
 ] as const;
 
 function Shell() {
-  const confirm=useConfirm();
+  const confirm = useConfirm();
   const { t } = useTranslation();
   const navigate = useNavigate(),
     location = useLocation();
@@ -111,24 +111,47 @@ function Shell() {
     playlists = useYoutv((s) => s.playlists),
     workers = useYoutv((s) => s.workers),
     settings = useYoutv((s) => s.settings);
-  const channels = useMemo(() => allChannels.filter((c) => isVisibleChannel(c, settings)),
-    [allChannels, settings.folderSourceEnabled]);
-  const [builtinError, setBuiltinError] = useState("");
+  const channels = useMemo(
+    () => allChannels.filter((c) => isVisibleChannel(c, settings)),
+    [allChannels, settings.folderSourceEnabled],
+  );
+  const [builtinError, setBuiltinError] = useState('');
   const iranEnabled = isFolderSourceEnabled(DEFAULT_COUNTRY_SOURCE, settings);
   useEffect(() => {
-    if (!iranEnabled || useYoutv.getState().playlists.some(p => p.id === DEFAULT_COUNTRY_ID)) return;
+    if (
+      !iranEnabled ||
+      useYoutv.getState().playlists.some((p) => p.id === DEFAULT_COUNTRY_ID)
+    )
+      return;
     const controller = new AbortController();
-    setBuiltinError("");
-    void readFolderPlaylist(DEFAULT_COUNTRY_SOURCE, "playlist", controller.signal)
-      .then(result => {
+    setBuiltinError('');
+    void readFolderPlaylist(
+      DEFAULT_COUNTRY_SOURCE,
+      'playlist',
+      controller.signal,
+    )
+      .then((result) => {
         const store = useYoutv.getState();
-        if (controller.signal.aborted || !isFolderSourceEnabled(DEFAULT_COUNTRY_SOURCE, store.settings) ||
-            store.playlists.some(p => p.id === DEFAULT_COUNTRY_ID)) return;
+        if (
+          controller.signal.aborted ||
+          !isFolderSourceEnabled(DEFAULT_COUNTRY_SOURCE, store.settings) ||
+          store.playlists.some((p) => p.id === DEFAULT_COUNTRY_ID)
+        )
+          return;
         store.upsertChannels(result.channels, DEFAULT_COUNTRY_ID, true);
-        store.savePlaylist({ id: DEFAULT_COUNTRY_ID, name: DEFAULT_COUNTRY_SOURCE, url: "",
-          importedAt: Date.now(), refreshedAt: Date.now(), count: result.channels.length, refreshWorkerId: "" });
+        store.savePlaylist({
+          id: DEFAULT_COUNTRY_ID,
+          name: DEFAULT_COUNTRY_SOURCE,
+          url: '',
+          importedAt: Date.now(),
+          refreshedAt: Date.now(),
+          count: result.channels.length,
+          refreshWorkerId: '',
+        });
       })
-      .catch(error => { if (!controller.signal.aborted) setBuiltinError(normalizeError(error)); });
+      .catch((error) => {
+        if (!controller.signal.aborted) setBuiltinError(normalizeError(error));
+      });
     return () => controller.abort();
   }, [iranEnabled]);
   const initialScanStarted = useRef(false);
@@ -165,34 +188,34 @@ function Shell() {
     upsert = useYoutv((s) => s.upsertChannels),
     removePlaylist = useYoutv((s) => s.removePlaylist),
     play = useYoutv((s) => s.playChannel);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [multiViewIds, setMultiViewIds] = useState<string[]>([]);
   const [multiEnabled, setMultiEnabled] = useState(false);
-  const [audioTileId, setAudioTileId] = useState("");
+  const [audioTileId, setAudioTileId] = useState('');
   const [relatedExpanded, setRelatedExpanded] = useState(false);
   const [multiPickerOpen, setMultiPickerOpen] = useState(false);
-  const [multiQuery, setMultiQuery] = useState("");
+  const [multiQuery, setMultiQuery] = useState('');
   const [sidebar, setSidebar] = useState(() => {
     try {
-      return localStorage.getItem("youtv:sidebar-collapsed") !== "1";
+      return localStorage.getItem('youtv:sidebar-collapsed') !== '1';
     } catch {
       return true;
     }
   });
   const [mobileDrawer, setMobileDrawer] = useState(false),
-    [navQuery, setNavQuery] = useState("");
+    [navQuery, setNavQuery] = useState('');
   const [edit, setEdit] = useState<Channel | null>(null),
     [channelDialog, setChannelDialog] = useState(false),
     [playlistDialog, setPlaylistDialog] = useState(false),
-    [toast, setToast] = useState("");
+    [toast, setToast] = useState('');
   const [refreshing, setRefreshing] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const text = (key: Parameters<typeof ui>[0]) => ui(key, settings.language);
   const updateSettings = useYoutv((s) => s.updateSettings);
-  const fa = ["fa", "ar"].includes(settings.language);
+  const fa = ['fa', 'ar'].includes(settings.language);
   useEffect(() => {
     try {
-      localStorage.setItem("youtv:sidebar-collapsed", sidebar ? "0" : "1");
+      localStorage.setItem('youtv:sidebar-collapsed', sidebar ? '0' : '1');
     } catch {
       /* Storage may be disabled */
     }
@@ -206,17 +229,17 @@ function Shell() {
   useEffect(() => {
     if (!mobileDrawer) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileDrawer(false);
+      if (e.key === 'Escape') setMobileDrawer(false);
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
   }, [mobileDrawer]);
 
   useEffect(() => {
     document.documentElement.lang = settings.language;
-    document.documentElement.dir = ["fa", "ar"].includes(settings.language)
-      ? "rtl"
-      : "ltr";
+    document.documentElement.dir = ['fa', 'ar'].includes(settings.language)
+      ? 'rtl'
+      : 'ltr';
     void i18n.changeLanguage(settings.language);
   }, [settings.language]);
 
@@ -227,50 +250,53 @@ function Shell() {
         'input,textarea,select,[contenteditable="true"]',
       );
       if (
-        (e.key === "/" && !isTyping) ||
-        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")
+        (e.key === '/' && !isTyping) ||
+        ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')
       ) {
         e.preventDefault();
-        navigate("/channels");
+        navigate('/channels');
         searchRef.current?.focus();
         searchRef.current?.select();
       }
-      if (e.key === "Escape" && document.activeElement === searchRef.current) {
-        setSearch("");
+      if (e.key === 'Escape' && document.activeElement === searchRef.current) {
+        setSearch('');
         searchRef.current?.blur();
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
   }, [navigate]);
 
   const path = location.pathname,
-    activeId = path.startsWith("/watch/")
+    activeId = path.startsWith('/watch/')
       ? decodeURIComponent(path.slice(7))
-      : "";
-  const channelIndex = useMemo(() => new Map(channels.map((c) => [c.id, c])), [channels]);
+      : '';
+  const channelIndex = useMemo(
+    () => new Map(channels.map((c) => [c.id, c])),
+    [channels],
+  );
   const activeChannel = channelIndex.get(activeId);
-  const view = path.startsWith("/watch/")
-    ? "watch"
-    : path === "/template"
-      ? "template"
-      : path === "/media"
-      ? "media"
-      : path === "/proxy"
-        ? "proxy"
-        : path === "/settings"
-          ? "settings"
-          : path === "/connectivity"
-            ? "connectivity"
-            : path === "/groups"
-              ? "groups"
-              : path === "/playlists"
-                ? "playlists"
-                : path === "/favorites"
-                  ? "favorites"
-                  : path === "/recent"
-                    ? "recent"
-                    : "all";
+  const view = path.startsWith('/watch/')
+    ? 'watch'
+    : path === '/template'
+      ? 'template'
+      : path === '/media'
+        ? 'media'
+        : path === '/proxy'
+          ? 'proxy'
+          : path === '/settings'
+            ? 'settings'
+            : path === '/connectivity'
+              ? 'connectivity'
+              : path === '/groups'
+                ? 'groups'
+                : path === '/playlists'
+                  ? 'playlists'
+                  : path === '/favorites'
+                    ? 'favorites'
+                    : path === '/recent'
+                      ? 'recent'
+                      : 'all';
   const watchIds = multiEnabled
     ? Array.from(new Set([activeId, ...multiViewIds]))
         .filter(Boolean)
@@ -279,13 +305,14 @@ function Shell() {
   const multiChannels = watchIds
     .map((id) => channelIndex.get(id))
     .filter(Boolean) as Channel[];
-  const relatedChannels = useMemo(() => activeChannel
-    ? relatedToChannel(channels, activeChannel)
-    : [], [channels, activeChannel]);
+  const relatedChannels = useMemo(
+    () => (activeChannel ? relatedToChannel(channels, activeChannel) : []),
+    [channels, activeChannel],
+  );
   const openWatch = (id: string) => {
     play(id);
     navigate(`/watch/${encodeURIComponent(id)}`);
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
   const focusMulti = (id: string) => {
     if (id !== activeId) {
@@ -296,7 +323,7 @@ function Shell() {
           activeId,
         ),
       );
-      setAudioTileId("");
+      setAudioTileId('');
     }
     openWatch(id);
   };
@@ -309,7 +336,7 @@ function Shell() {
     }
     const second = relatedChannels.find((c) => c.id !== activeId);
     setMultiViewIds(second ? [second.id] : []);
-    setAudioTileId(""); // Start muted so browser autoplay policies do not block the tiles.
+    setAudioTileId(''); // Start muted so browser autoplay policies do not block the tiles.
     setMultiEnabled(true);
     setMultiPickerOpen(!second);
   };
@@ -328,7 +355,7 @@ function Shell() {
   const clearMulti = () => {
     setMultiEnabled(false);
     setMultiViewIds([]);
-    setAudioTileId("");
+    setAudioTileId('');
     setMultiPickerOpen(false);
   };
   const multiCandidates = multiPickerOpen
@@ -359,17 +386,23 @@ function Shell() {
     if (!p?.url) return;
     setRefreshing(p.id);
     try {
-      const { value: result } = await fetchPlaylist(p.url, settings, workers, p.refreshWorkerId, Boolean(p.refreshWorkerId));
+      const { value: result } = await fetchPlaylist(
+        p.url,
+        settings,
+        workers,
+        p.refreshWorkerId,
+        Boolean(p.refreshWorkerId),
+      );
       upsert(result.channels, p.id, true);
       updatePlaylist({
         ...p,
         count: result.channels.length,
         refreshedAt: Date.now(),
       });
-      setToast(`${result.channels.length} ${t("importSuccess")}`);
+      setToast(`${result.channels.length} ${t('importSuccess')}`);
     } catch (e) {
       setToast(
-        `${t("error")}: ${normalizeError(e)}. ${t("sourceRequiresCors")}`,
+        `${t('error')}: ${normalizeError(e)}. ${t('sourceRequiresCors')}`,
       );
     } finally {
       setRefreshing(null);
@@ -378,25 +411,25 @@ function Shell() {
 
   const navButton = (
     item: { path: string; key: string; icon: typeof House },
-    variant: "side" | "mobile" = "side",
+    variant: 'side' | 'mobile' = 'side',
   ) => {
     const Icon = item.icon;
     const active =
-      path === item.path || (item.path === "/channels" && view === "watch");
+      path === item.path || (item.path === '/channels' && view === 'watch');
     return (
       <ActionButton
         key={item.path}
-        className={`${variant === "mobile" ? "yt-mobile-nav-link" : "yt-nav-link"} ${active ? "is-active" : ""}`}
+        className={`${variant === 'mobile' ? 'yt-mobile-nav-link' : 'yt-nav-link'} ${active ? 'is-active' : ''}`}
         onClick={() => {
           navigate(item.path);
           setMobileDrawer(false);
         }}
-        aria-current={active ? "page" : undefined}
+        aria-current={active ? 'page' : undefined}
         aria-label={t(item.key)}
         title={t(item.key)}
       >
         <Icon
-          size={variant === "mobile" ? 20 : 19}
+          size={variant === 'mobile' ? 20 : 19}
           strokeWidth={active ? 2.25 : 1.8}
         />
         <span className="yt-nav-text">{t(item.key)}</span>
@@ -414,9 +447,10 @@ function Shell() {
           .includes(navQuery.trim().toLocaleLowerCase()),
     );
 
-  const groupCount = useMemo(() => new Set(
-    channels.map((c) => c.group.trim()).filter(Boolean),
-  ).size, [channels]);
+  const groupCount = useMemo(
+    () => new Set(channels.map((c) => c.group.trim()).filter(Boolean)).size,
+    [channels],
+  );
 
   return (
     <div className="app-root app-v2 yt-app-shell">
@@ -429,32 +463,32 @@ function Shell() {
             onClick={() => setPlaylistDialog(true)}
           >
             <Upload size={17} />
-            <span>{t("importPlaylist")}</span>
+            <span>{t('importPlaylist')}</span>
           </Button>
           <Button className="yt-add-button" size="sm" onClick={showAdd}>
             <Plus size={18} />
-            <span>{t("addChannel")}</span>
+            <span>{t('addChannel')}</span>
           </Button>
           <ActionButton
             className="yt-header-control yt-theme-toggle"
             onClick={() =>
               updateSettings({
                 theme:
-                  settings.theme === "light"
-                    ? "dark"
-                    : settings.theme === "mint"
-                      ? "emerald"
-                      : settings.theme === "emerald"
-                        ? "mint"
-                        : "light",
+                  settings.theme === 'light'
+                    ? 'dark'
+                    : settings.theme === 'mint'
+                      ? 'emerald'
+                      : settings.theme === 'emerald'
+                        ? 'mint'
+                        : 'light',
               })
             }
             aria-label={
-              settings.language === "fa" ? "تغییر تم" : "Toggle theme"
+              settings.language === 'fa' ? 'تغییر تم' : 'Toggle theme'
             }
-            title={settings.language === "fa" ? "تغییر تم" : "Toggle theme"}
+            title={settings.language === 'fa' ? 'تغییر تم' : 'Toggle theme'}
           >
-            {settings.theme === "light" || settings.theme === "mint" ? (
+            {settings.theme === 'light' || settings.theme === 'mint' ? (
               <Moon size={18} />
             ) : (
               <Sun size={18} />
@@ -467,11 +501,11 @@ function Shell() {
             value={search}
             onChange={(value) => {
               setSearch(value);
-              if (!["/", "/channels", "/favorites", "/recent"].includes(path))
-                navigate("/channels");
+              if (!['/', '/channels', '/favorites', '/recent'].includes(path))
+                navigate('/channels');
             }}
-            placeholder={text("librarySearch")}
-            ariaLabel={t("search")}
+            placeholder={text('librarySearch')}
+            ariaLabel={t('search')}
             className="yt-global-search"
           />
         </div>
@@ -481,13 +515,13 @@ function Shell() {
             onClick={() => setMobileDrawer((v) => !v)}
             aria-controls="yt-desktop-sidebar"
             aria-expanded={mobileDrawer}
-            aria-label={fa ? "منوی بخش‌ها" : "Navigation menu"}
+            aria-label={fa ? 'منوی بخش‌ها' : 'Navigation menu'}
           >
             <Menu size={21} />
           </ActionButton>
           <ActionButton
             className="yt-brand"
-            onClick={() => navigate("/")}
+            onClick={() => navigate('/')}
             aria-label="YouTV home"
           >
             <span className="yt-brand-icon">
@@ -501,27 +535,27 @@ function Shell() {
             className="yt-header-control yt-desktop-collapse"
             onClick={() => {
               setSidebar((value) => !value);
-              setNavQuery("");
+              setNavQuery('');
             }}
             aria-controls="yt-desktop-sidebar"
             aria-expanded={sidebar}
             aria-label={
               sidebar
                 ? fa
-                  ? "بستن سایدبار"
-                  : "Collapse sidebar"
+                  ? 'بستن سایدبار'
+                  : 'Collapse sidebar'
                 : fa
-                  ? "بازکردن سایدبار"
-                  : "Expand sidebar"
+                  ? 'بازکردن سایدبار'
+                  : 'Expand sidebar'
             }
             title={
               sidebar
                 ? fa
-                  ? "بستن سایدبار"
-                  : "Collapse sidebar"
+                  ? 'بستن سایدبار'
+                  : 'Collapse sidebar'
                 : fa
-                  ? "بازکردن سایدبار"
-                  : "Expand sidebar"
+                  ? 'بازکردن سایدبار'
+                  : 'Expand sidebar'
             }
           >
             {sidebar ? (
@@ -539,11 +573,17 @@ function Shell() {
         data-mobile-open={mobileDrawer}
       >
         <main className="yt-main" id="main-content">
-          {view === "template" ? (
-            <Suspense fallback={<div className="page-loading" role="status">{fa ? "در حال بارگذاری…" : "Loading…"}</div>}>
+          {view === 'template' ? (
+            <Suspense
+              fallback={
+                <div className="page-loading" role="status">
+                  {fa ? 'در حال بارگذاری…' : 'Loading…'}
+                </div>
+              }
+            >
               <TemplateShowcase locale={settings.language} />
             </Suspense>
-          ) : view === "media" ? (
+          ) : view === 'media' ? (
             <Suspense
               fallback={
                 <div className="page-loading">Loading Media Center…</div>
@@ -551,49 +591,60 @@ function Shell() {
             >
               <MediaCenterPage />
             </Suspense>
-          ) : view === "proxy" ? (
+          ) : view === 'proxy' ? (
             <ProxyPage />
-          ) : view === "settings" ? (
+          ) : view === 'settings' ? (
             <SettingsPage />
-          ) : view === "connectivity" ? (
+          ) : view === 'connectivity' ? (
             <ConnectivityPage onWatch={openWatch} onGroup={openGroup} />
-          ) : view === "groups" ? (
+          ) : view === 'groups' ? (
             <CategoriesPage onOpen={openGroup} />
-          ) : view === "playlists" ? (
+          ) : view === 'playlists' ? (
             <section className="page-content">
               <div className="page-heading">
                 <div>
                   <div className="eyebrow">PLAYLIST STUDIO</div>
                   <h1>
                     <ListVideo size={28} />
-                    {t("playlists")}
+                    {t('playlists')}
                   </h1>
-                  <p>{t("playlistImportNote")}</p>
+                  <p>{t('playlistImportNote')}</p>
                 </div>
                 <Button onClick={() => setPlaylistDialog(true)}>
                   <Upload size={17} />
-                  {t("importPlaylist")}
+                  {t('importPlaylist')}
                 </Button>
               </div>
               <FolderSources />
               <div className="folder-sources-heading imported-source-heading">
                 <h2>
-                  {settings.language === "fa"
-                    ? "منابع ثبت‌شده"
-                    : "Imported playlists"}
+                  {settings.language === 'fa'
+                    ? 'منابع ثبت‌شده'
+                    : 'Imported playlists'}
                 </h2>
                 <span className="muted">
                   {playlists
-                    .filter((p) => p.id !== BUILTIN_PLAYLIST_ID && !p.id.startsWith(FOLDER_SOURCE_PREFIX))
-                    .length.toLocaleString()}{" "}
-                  {settings.language === "fa" ? "منبع" : "sources"}
+                    .filter(
+                      (p) =>
+                        p.id !== BUILTIN_PLAYLIST_ID &&
+                        !p.id.startsWith(FOLDER_SOURCE_PREFIX),
+                    )
+                    .length.toLocaleString()}{' '}
+                  {settings.language === 'fa' ? 'منبع' : 'sources'}
                 </span>
               </div>
-              {playlists.filter((p) => p.id !== BUILTIN_PLAYLIST_ID && !p.id.startsWith(FOLDER_SOURCE_PREFIX))
-                .length > 0 && (
+              {playlists.filter(
+                (p) =>
+                  p.id !== BUILTIN_PLAYLIST_ID &&
+                  !p.id.startsWith(FOLDER_SOURCE_PREFIX),
+              ).length > 0 && (
                 <div className="playlist-grid">
                   {playlists
-                    .filter((p) => p.id !== BUILTIN_PLAYLIST_ID && !p.id.startsWith(FOLDER_SOURCE_PREFIX))
+                    .filter(
+                      (p) =>
+                        p.id !== BUILTIN_PLAYLIST_ID &&
+                        !p.id.startsWith(FOLDER_SOURCE_PREFIX),
+                    )
                     .map((p) => (
                       <div key={p.id} className="panel-card playlist-card">
                         <div className="playlist-identity">
@@ -603,11 +654,15 @@ function Shell() {
                           <div>
                             <h3>{p.name}</h3>
                             <span className="muted">
-                              {p.count} {t("channelsCount")}
+                              {p.count} {t('channelsCount')}
                             </span>
                           </div>
                         </div>
-                        {p.url && <div className="url-line" title={p.url}>{p.url}</div>}
+                        {p.url && (
+                          <div className="url-line" title={p.url}>
+                            {p.url}
+                          </div>
+                        )}
                         <small className="muted">
                           {formatWhen(p.importedAt, settings.language)}
                         </small>
@@ -615,9 +670,9 @@ function Shell() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            onClick={() => navigate("/channels")}
+                            onClick={() => navigate('/channels')}
                           >
-                            {t("viewChannels")}
+                            {t('viewChannels')}
                           </Button>
                           {p.url && (
                             <Button
@@ -627,8 +682,8 @@ function Shell() {
                               onClick={() => void refresh(p.id)}
                             >
                               {refreshing === p.id
-                                ? t("importing")
-                                : t("refresh")}
+                                ? t('importing')
+                                : t('refresh')}
                             </Button>
                           )}
                           {p.id !== BUILTIN_PLAYLIST_ID && (
@@ -636,12 +691,23 @@ function Shell() {
                               size="sm"
                               variant="ghost"
                               onClick={async () => {
-                                if (!await confirm({title:t("delete"),description:`${t("removeSource")}?`,destructive:true})) return;
-                                const removeChannels = await confirm({title:t("removeChannels"),description:p.name,destructive:true});
-                                removePlaylist(p.id,removeChannels);
+                                if (
+                                  !(await confirm({
+                                    title: t('delete'),
+                                    description: `${t('removeSource')}?`,
+                                    destructive: true,
+                                  }))
+                                )
+                                  return;
+                                const removeChannels = await confirm({
+                                  title: t('removeChannels'),
+                                  description: p.name,
+                                  destructive: true,
+                                });
+                                removePlaylist(p.id, removeChannels);
                               }}
                             >
-                              {t("delete")}
+                              {t('delete')}
                             </Button>
                           )}
                         </div>
@@ -650,21 +716,21 @@ function Shell() {
                 </div>
               )}
             </section>
-          ) : view === "watch" ? (
+          ) : view === 'watch' ? (
             activeChannel ? (
               <section className="watch-layout">
                 <div className="watch-main">
                   <div className="watch-toolbar">
                     <ActionButton
                       className="back-link"
-                      onClick={() => navigate("/channels")}
+                      onClick={() => navigate('/channels')}
                     >
-                      {settings.language === "en" ? (
+                      {settings.language === 'en' ? (
                         <ArrowLeft size={17} />
                       ) : (
                         <ArrowRight size={17} />
-                      )}{" "}
-                      {t("back")}
+                      )}{' '}
+                      {t('back')}
                     </ActionButton>
                   </div>
                   {multiEnabled ? (
@@ -677,7 +743,7 @@ function Shell() {
                           audible={audioTileId === channel.id}
                           onAudio={() =>
                             setAudioTileId((current) =>
-                              current === channel.id ? "" : channel.id,
+                              current === channel.id ? '' : channel.id,
                             )
                           }
                           onFocus={() => focusMulti(channel.id)}
@@ -686,9 +752,9 @@ function Shell() {
                       ))}
                       {multiChannels.length < 2 && (
                         <div className="multiview-placeholder">
-                          {settings.language === "fa"
-                            ? "برای افزودن شبکه از + در فهرست کناری استفاده کن."
-                            : "Add another channel using + in the related list."}
+                          {settings.language === 'fa'
+                            ? 'برای افزودن شبکه از + در فهرست کناری استفاده کن.'
+                            : 'Add another channel using + in the related list.'}
                         </div>
                       )}
                     </div>
@@ -699,14 +765,14 @@ function Shell() {
                         <ActionButton
                           className="player-quick-action watch-multi-trigger"
                           aria-label={
-                            settings.language === "fa"
-                              ? "فعال‌کردن چندپخش"
-                              : "Start multi-view"
+                            settings.language === 'fa'
+                              ? 'فعال‌کردن چندپخش'
+                              : 'Start multi-view'
                           }
                           title={
-                            settings.language === "fa"
-                              ? "پخش همزمان"
-                              : "Multi-view"
+                            settings.language === 'fa'
+                              ? 'پخش همزمان'
+                              : 'Multi-view'
                           }
                           onClick={startMulti}
                         >
@@ -721,13 +787,13 @@ function Shell() {
                         className="watch-chip is-on"
                         onClick={clearMulti}
                         aria-label={
-                          settings.language === "fa"
-                            ? "خروج از پخش همزمان"
-                            : "Exit multi-view"
+                          settings.language === 'fa'
+                            ? 'خروج از پخش همزمان'
+                            : 'Exit multi-view'
                         }
                       >
                         <Grid2x2 size={16} />
-                        {settings.language === "fa"
+                        {settings.language === 'fa'
                           ? `پخش همزمان (${multiChannels.length})`
                           : `Multi-view (${multiChannels.length})`}
                       </ActionButton>
@@ -737,13 +803,13 @@ function Shell() {
                         disabled={multiChannels.length >= MAX_MULTI_VIEWS}
                       >
                         <Plus size={15} />
-                        {settings.language === "fa"
-                          ? "افزودن شبکه"
-                          : "Add channel"}
+                        {settings.language === 'fa'
+                          ? 'افزودن شبکه'
+                          : 'Add channel'}
                       </ActionButton>
                       <ActionButton className="watch-chip" onClick={clearMulti}>
                         <X size={15} />
-                        {settings.language === "fa" ? "خروج" : "Exit"}
+                        {settings.language === 'fa' ? 'خروج' : 'Exit'}
                       </ActionButton>
                     </div>
                   )}
@@ -754,11 +820,11 @@ function Shell() {
                         value={multiQuery}
                         onChange={setMultiQuery}
                         placeholder={
-                          settings.language === "fa"
-                            ? "نام شبکه را جستجو کن"
-                            : "Search channel"
+                          settings.language === 'fa'
+                            ? 'نام شبکه را جستجو کن'
+                            : 'Search channel'
                         }
-                        ariaLabel={t("search")}
+                        ariaLabel={t('search')}
                       />
                       <div className="multi-picker-results">
                         {multiCandidates.map((c) => (
@@ -767,7 +833,7 @@ function Shell() {
                             onClick={() => {
                               addToMulti(c.id);
                               setMultiPickerOpen(false);
-                              setMultiQuery("");
+                              setMultiQuery('');
                             }}
                           >
                             <span>{c.name}</span>
@@ -780,16 +846,16 @@ function Shell() {
                   )}
                 </div>
                 <aside
-                  className={`watch-rail ${relatedExpanded ? "is-expanded" : ""}`}
+                  className={`watch-rail ${relatedExpanded ? 'is-expanded' : ''}`}
                 >
                   <div className="watch-rail-heading">
                     <h3>
-                      {settings.language === "fa"
-                        ? "شبکه‌های مرتبط"
-                        : "Related channels"}
+                      {settings.language === 'fa'
+                        ? 'شبکه‌های مرتبط'
+                        : 'Related channels'}
                     </h3>
-                    <ActionButton onClick={() => navigate("/channels")}>
-                      {text("viewAll")} <ChevronRight size={15} />
+                    <ActionButton onClick={() => navigate('/channels')}>
+                      {text('viewAll')} <ChevronRight size={15} />
                     </ActionButton>
                   </div>
                   {relatedChannels
@@ -811,18 +877,18 @@ function Shell() {
                             <b>{c.name}</b>
                             <small>
                               {c.sourceId === activeChannel.sourceId
-                                ? c.group || t("channels")
-                                : `${c.group || t("channels")}`}
+                                ? c.group || t('channels')
+                                : `${c.group || t('channels')}`}
                             </small>
                           </span>
                           <ChevronRight size={17} />
                         </ActionButton>
                         <ActionButton
-                          className={`next-channel-add ${watchIds.includes(c.id) ? "is-on" : ""}`}
+                          className={`next-channel-add ${watchIds.includes(c.id) ? 'is-on' : ''}`}
                           aria-label={
                             watchIds.includes(c.id)
-                              ? "Remove from multiview"
-                              : "Add to multiview"
+                              ? 'Remove from multiview'
+                              : 'Add to multiview'
                           }
                           onClick={() =>
                             watchIds.includes(c.id)
@@ -847,12 +913,12 @@ function Shell() {
                       className="watch-related-more"
                       onClick={() => setRelatedExpanded((value) => !value)}
                     >
-                      {settings.language === "fa"
+                      {settings.language === 'fa'
                         ? relatedExpanded
-                          ? "نمایش کمتر"
+                          ? 'نمایش کمتر'
                           : `نمایش بیشتر (${relatedChannels.length})`
                         : relatedExpanded
-                          ? "Show fewer"
+                          ? 'Show fewer'
                           : `Show more (${relatedChannels.length})`}
                     </ActionButton>
                   )}
@@ -861,9 +927,9 @@ function Shell() {
             ) : (
               <section className="page-content">
                 <div className="refined-empty">
-                  <h2>{t("chooseChannel")}</h2>
-                  <Button onClick={() => navigate("/channels")}>
-                    {t("channels")}
+                  <h2>{t('chooseChannel')}</h2>
+                  <Button onClick={() => navigate('/channels')}>
+                    {t('channels')}
                   </Button>
                 </div>
               </section>
@@ -872,9 +938,9 @@ function Shell() {
             <ChannelLibrary
               key={path + location.search}
               initialGroup={
-                new URLSearchParams(location.search).get("group") || ""
+                new URLSearchParams(location.search).get('group') || ''
               }
-              home={path === "/"}
+              home={path === '/'}
               kind={view}
               search={search}
               onSearch={setSearch}
@@ -889,7 +955,7 @@ function Shell() {
         <aside
           id="yt-desktop-sidebar"
           className="yt-sidebar"
-          aria-label={fa ? "منوی اصلی" : "Main navigation"}
+          aria-label={fa ? 'منوی اصلی' : 'Main navigation'}
         >
           <div className="yt-sidebar-inner">
             <div className="yt-side-heading">
@@ -897,15 +963,15 @@ function Shell() {
                 <Library size={20} />
               </div>
               <div className="yt-side-heading-copy">
-                <strong>{fa ? "کتابخانه" : "Library"}</strong>
+                <strong>{fa ? 'کتابخانه' : 'Library'}</strong>
                 <small>
-                  {channels.length.toLocaleString()} {t("channelsCount")} ·{" "}
-                  {groupCount.toLocaleString()} {t("groups")}
+                  {channels.length.toLocaleString()} {t('channelsCount')} ·{' '}
+                  {groupCount.toLocaleString()} {t('groups')}
                 </small>
               </div>
               <ActionButton
                 className="yt-drawer-close"
-                aria-label={fa ? "بستن منو" : "Close menu"}
+                aria-label={fa ? 'بستن منو' : 'Close menu'}
                 onClick={() => setMobileDrawer(false)}
               >
                 <X size={18} />
@@ -917,16 +983,16 @@ function Shell() {
                   size="compact"
                   value={navQuery}
                   onChange={setNavQuery}
-                  placeholder={fa ? "جستجو در بخش‌ها…" : "Find a section…"}
-                  ariaLabel={fa ? "جستجوی منو" : "Search navigation"}
+                  placeholder={fa ? 'جستجو در بخش‌ها…' : 'Find a section…'}
+                  ariaLabel={fa ? 'جستجوی منو' : 'Search navigation'}
                 />
               ) : (
                 <ActionButton
                   className="yt-side-search-compact"
                   onClick={() => setSidebar(true)}
-                  title={fa ? "جستجوی بخش‌ها" : "Search sections"}
+                  title={fa ? 'جستجوی بخش‌ها' : 'Search sections'}
                   aria-label={
-                    fa ? "گسترش و جستجوی منو" : "Expand and search navigation"
+                    fa ? 'گسترش و جستجوی منو' : 'Expand and search navigation'
                   }
                 >
                   <Search size={19} />
@@ -936,9 +1002,9 @@ function Shell() {
             {filteredNav(primaryNav).length > 0 && (
               <section className="yt-nav-section">
                 <h2 className="yt-section-caption">
-                  {fa ? "بخش‌های اصلی" : "Browse"}
+                  {fa ? 'بخش‌های اصلی' : 'Browse'}
                 </h2>
-                <nav aria-label={fa ? "کتابخانه" : "Library"}>
+                <nav aria-label={fa ? 'کتابخانه' : 'Library'}>
                   {filteredNav(primaryNav).map((item) => navButton(item))}
                 </nav>
               </section>
@@ -946,9 +1012,9 @@ function Shell() {
             {filteredNav(toolNav).length > 0 && (
               <section className="yt-nav-section">
                 <h2 className="yt-section-caption">
-                  {fa ? "ابزارها" : "Tools"}
+                  {fa ? 'ابزارها' : 'Tools'}
                 </h2>
-                <nav aria-label={fa ? "ابزارها" : "Tools"}>
+                <nav aria-label={fa ? 'ابزارها' : 'Tools'}>
                   {filteredNav(toolNav).map((item) => navButton(item))}
                 </nav>
               </section>
@@ -956,9 +1022,9 @@ function Shell() {
             {filteredNav(systemNav).length > 0 && (
               <section className="yt-nav-section yt-nav-system">
                 <h2 className="yt-section-caption">
-                  {fa ? "تنظیمات" : "Settings"}
+                  {fa ? 'تنظیمات' : 'Settings'}
                 </h2>
-                <nav aria-label={fa ? "تنظیمات" : "Settings"}>
+                <nav aria-label={fa ? 'تنظیمات' : 'Settings'}>
                   {filteredNav(systemNav).map((item) => navButton(item))}
                 </nav>
               </section>
@@ -974,12 +1040,12 @@ function Shell() {
         <ActionButton
           className="yt-drawer-scrim"
           onClick={() => setMobileDrawer(false)}
-          aria-label={fa ? "بستن منو" : "Close navigation"}
+          aria-label={fa ? 'بستن منو' : 'Close navigation'}
         />
       )}
       <nav
         className="yt-mobile-nav"
-        aria-label={fa ? "پیمایش موبایل" : "Mobile navigation"}
+        aria-label={fa ? 'پیمایش موبایل' : 'Mobile navigation'}
       >
         {[
           primaryNav[0],
@@ -987,7 +1053,7 @@ function Shell() {
           primaryNav[2],
           primaryNav[3],
           systemNav[1],
-        ].map((item) => navButton(item, "mobile"))}
+        ].map((item) => navButton(item, 'mobile'))}
       </nav>
       <ChannelDialog
         open={channelDialog}
@@ -998,14 +1064,14 @@ function Shell() {
         open={playlistDialog}
         onOpenChange={setPlaylistDialog}
         onImported={() => {
-          setToast(t("importSuccess"));
-          navigate("/playlists");
+          setToast(t('importSuccess'));
+          navigate('/playlists');
         }}
       />
       {builtinError && (
         <div className="toast-notice" role="alert">
           Iran / ایران: {builtinError}
-          <ActionButton onClick={() => setBuiltinError("")}>
+          <ActionButton onClick={() => setBuiltinError('')}>
             <X size={16} />
           </ActionButton>
         </div>
@@ -1013,7 +1079,7 @@ function Shell() {
       {toast && (
         <div className="toast-notice" role="status">
           {toast}
-          <ActionButton onClick={() => setToast("")} aria-label={t("close")}>
+          <ActionButton onClick={() => setToast('')} aria-label={t('close')}>
             <X size={16} />
           </ActionButton>
         </div>
@@ -1042,26 +1108,41 @@ export default function App() {
   }, []);
   const language = useYoutv((s) => s.settings.language);
   const theme = useYoutv((s) => s.settings.theme);
-  const fa = language === "fa";
+  const fa = language === 'fa';
   return (
-    <ThemeProvider base={theme}><DensityProvider><DirectionProvider dir={/^(fa|ar|he|ur)(-|$)/i.test(language) ? "rtl" : "ltr"}><TooltipProvider><ConfirmProvider locale={language} dir={/^(fa|ar|he|ur)(-|$)/i.test(language) ? "rtl" : "ltr"}>
-      {hydrated ? (
-        <HashRouter>
-          <Shell />
-        </HashRouter>
-      ) : (
-        <div className="youtv-storage-loading" role="status">
-          YouTV…
-        </div>
-      )}
-      {storageError && (
-        <div className="youtv-storage-error" role="alert">
-          <span>{storageError}</span>
-          <ActionButton onClick={() => downloadBackup(useYoutv.getState())}>
-            {fa ? "دریافت پشتیبان" : "Export backup"}
-          </ActionButton>
-        </div>
-      )}
-    </ConfirmProvider></TooltipProvider></DirectionProvider></DensityProvider></ThemeProvider>
+    <ThemeProvider base={theme}>
+      <DensityProvider>
+        <DirectionProvider
+          dir={/^(fa|ar|he|ur)(-|$)/i.test(language) ? 'rtl' : 'ltr'}
+        >
+          <TooltipProvider>
+            <ConfirmProvider
+              locale={language}
+              dir={/^(fa|ar|he|ur)(-|$)/i.test(language) ? 'rtl' : 'ltr'}
+            >
+              {hydrated ? (
+                <HashRouter>
+                  <Shell />
+                </HashRouter>
+              ) : (
+                <div className="youtv-storage-loading" role="status">
+                  YouTV…
+                </div>
+              )}
+              {storageError && (
+                <div className="youtv-storage-error" role="alert">
+                  <span>{storageError}</span>
+                  <ActionButton
+                    onClick={() => downloadBackup(useYoutv.getState())}
+                  >
+                    {fa ? 'دریافت پشتیبان' : 'Export backup'}
+                  </ActionButton>
+                </div>
+              )}
+            </ConfirmProvider>
+          </TooltipProvider>
+        </DirectionProvider>
+      </DensityProvider>
+    </ThemeProvider>
   );
 }

@@ -1,6 +1,6 @@
-import { useConfirm } from "@/template/ui/ConfirmProvider";
-import { ChannelImage } from "@/components/common/RoutedAsset";
-import { ActionButton } from "@/template/ui/action-button";
+import { useConfirm } from '@/template/ui/ConfirmProvider';
+import { ChannelImage } from '@/components/common/RoutedAsset';
+import { ActionButton } from '@/template/ui/action-button';
 import {
   Heart,
   Play,
@@ -13,16 +13,16 @@ import {
   Check,
   Tags,
   ExternalLink,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import type { Channel } from "@youtv/shared";
-import { useYoutv } from "@/stores/useYoutv";
-import { ui } from "@/lib/labels";
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { Channel } from '@youtv/shared';
+import { useYoutv } from '@/stores/useYoutv';
+import { ui } from '@/lib/labels';
 
 type Props = {
   channel: Channel;
-  healthStatus?: "online" | "offline" | "unknown" | "untested";
+  healthStatus?: 'online' | 'offline' | 'unknown' | 'untested';
   onOpen: () => void;
   onEdit: () => void;
   selectable?: boolean;
@@ -32,7 +32,7 @@ type Props = {
 };
 export default function ChannelCard({
   channel,
-  healthStatus = "untested",
+  healthStatus = 'untested',
   onOpen,
   onEdit,
   selectable = false,
@@ -55,32 +55,34 @@ export default function ChannelCard({
       if (!ref.current?.contains(e.target as Node)) setMenu(false);
     };
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(false);
+      if (e.key === 'Escape') setMenu(false);
     };
-    document.addEventListener("pointerdown", click);
-    document.addEventListener("keydown", escape);
+    document.addEventListener('pointerdown', click);
+    document.addEventListener('keydown', escape);
     return () => {
-      document.removeEventListener("pointerdown", click);
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener('pointerdown', click);
+      document.removeEventListener('keydown', escape);
     };
   }, [menu]);
   return (
     <article
-      className={`channel-card modern-card ${selected ? "card-selected" : ""}`}
+      className={`channel-card modern-card ${selected ? 'card-selected' : ''}`}
     >
       <ActionButton
         className="channel-poster"
         onClick={onOpen}
-        aria-label={`${selectable ? text("select") : t("watch")} ${channel.name}`}
+        aria-label={`${selectable ? text('select') : t('watch')} ${channel.name}`}
       >
         <ChannelImage
           channel={channel}
           loading="lazy"
           alt=""
-          fallback={<div className="poster-placeholder">
-            <span className="poster-pattern" />
-            <Radio size={39} strokeWidth={1.2} />
-          </div>}
+          fallback={
+            <div className="poster-placeholder">
+              <span className="poster-pattern" />
+              <Radio size={39} strokeWidth={1.2} />
+            </div>
+          }
         />
         <span className="poster-vignette" />
         <span
@@ -88,21 +90,21 @@ export default function ChannelCard({
           title={healthStatus}
         >
           <i />
-          {healthStatus === "online"
-            ? settings.language === "fa"
-              ? "متصل"
-              : "Online"
-            : healthStatus === "offline"
-              ? settings.language === "fa"
-                ? "قطع"
-                : "Offline"
-              : healthStatus === "unknown"
-                ? settings.language === "fa"
-                  ? "نامشخص"
-                  : "Unknown"
-                : settings.language === "fa"
-                  ? "تست‌نشده"
-                  : "Untested"}
+          {healthStatus === 'online'
+            ? settings.language === 'fa'
+              ? 'متصل'
+              : 'Online'
+            : healthStatus === 'offline'
+              ? settings.language === 'fa'
+                ? 'قطع'
+                : 'Offline'
+              : healthStatus === 'unknown'
+                ? settings.language === 'fa'
+                  ? 'نامشخص'
+                  : 'Unknown'
+                : settings.language === 'fa'
+                  ? 'تست‌نشده'
+                  : 'Untested'}
         </span>
         {channel.pinned && (
           <span className="card-pin">
@@ -131,7 +133,7 @@ export default function ChannelCard({
             {channel.name}
           </ActionButton>
           <div className="channel-meta">
-            <span>{channel.group || t("channels")}</span>
+            <span>{channel.group || t('channels')}</span>
             {channel.country && <span>· {channel.country}</span>}
             {channel.language && <span>· {channel.language}</span>}
           </div>
@@ -147,7 +149,7 @@ export default function ChannelCard({
                   key={tag}
                   className="card-tag"
                   onClick={() => onTagClick?.(tag)}
-                  title={`${text("tag")}: ${tag}`}
+                  title={`${text('tag')}: ${tag}`}
                 >
                   #{tag}
                 </ActionButton>
@@ -161,31 +163,31 @@ export default function ChannelCard({
         <div className="card-actions">
           {selectable ? (
             <ActionButton
-              className={`icon-action ${selected ? "is-favorite" : ""}`}
+              className={`icon-action ${selected ? 'is-favorite' : ''}`}
               onClick={onToggleSelect}
-              aria-label={text("select")}
-              title={text("select")}
+              aria-label={text('select')}
+              title={text('select')}
             >
               <Check size={18} />
             </ActionButton>
           ) : (
             <ActionButton
-              className={`icon-action ${channel.favorite ? "is-favorite" : ""}`}
+              className={`icon-action ${channel.favorite ? 'is-favorite' : ''}`}
               onClick={() => toggle(channel.id)}
               aria-pressed={channel.favorite}
-              aria-label={t("favorite")}
-              title={t("favorite")}
+              aria-label={t('favorite')}
+              title={t('favorite')}
             >
               <Heart
                 size={18}
-                fill={channel.favorite ? "currentColor" : "none"}
+                fill={channel.favorite ? 'currentColor' : 'none'}
               />
             </ActionButton>
           )}
           <div className="menu-anchor" ref={ref}>
             <ActionButton
               className="icon-action"
-              aria-label={text("more")}
+              aria-label={text('more')}
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
@@ -201,7 +203,7 @@ export default function ChannelCard({
                   }}
                 >
                   <Play size={15} />
-                  {text("quickPlay")}
+                  {text('quickPlay')}
                 </ActionButton>
                 <ActionButton
                   role="menuitem"
@@ -211,7 +213,7 @@ export default function ChannelCard({
                   }}
                 >
                   <Pencil size={15} />
-                  {t("edit")}
+                  {t('edit')}
                 </ActionButton>
                 <ActionButton
                   role="menuitem"
@@ -221,7 +223,7 @@ export default function ChannelCard({
                   }}
                 >
                   <Pin size={15} />
-                  {channel.pinned ? text("unpin") : text("pin")}
+                  {channel.pinned ? text('unpin') : text('pin')}
                 </ActionButton>
                 <ActionButton
                   role="menuitem"
@@ -231,7 +233,7 @@ export default function ChannelCard({
                   }}
                 >
                   <Copy size={15} />
-                  {text("copy")}
+                  {text('copy')}
                 </ActionButton>
                 <a
                   role="menuitem"
@@ -241,18 +243,26 @@ export default function ChannelCard({
                   onClick={() => setMenu(false)}
                 >
                   <ExternalLink size={15} />
-                  {t("url")}
+                  {t('url')}
                 </a>
                 <ActionButton
                   role="menuitem"
                   className="menu-danger"
                   onClick={async () => {
                     setMenu(false);
-                    if (await confirm({title:t("delete"),description:`${t("deleteConfirm")} (${channel.name})`,confirmLabel:t("delete"),destructive:true})) remove(channel.id);
+                    if (
+                      await confirm({
+                        title: t('delete'),
+                        description: `${t('deleteConfirm')} (${channel.name})`,
+                        confirmLabel: t('delete'),
+                        destructive: true,
+                      })
+                    )
+                      remove(channel.id);
                   }}
                 >
                   <Trash2 size={15} />
-                  {t("delete")}
+                  {t('delete')}
                 </ActionButton>
               </div>
             )}

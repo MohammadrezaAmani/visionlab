@@ -1,9 +1,9 @@
-import { Select, SelectOption } from "@/template/ui/select";
-import { Checkbox } from "@/template/ui/checkbox";
-import { Textarea } from "@/template/ui/Textarea";
-import { ActionButton } from "@/template/ui/action-button";
-import { useEffect, useState, type FormEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { Select, SelectOption } from '@/template/ui/select';
+import { Checkbox } from '@/template/ui/checkbox';
+import { Textarea } from '@/template/ui/Textarea';
+import { ActionButton } from '@/template/ui/action-button';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   channelSchema,
   iptvMetadataSchema,
@@ -11,21 +11,21 @@ import {
   type Channel,
   type SubtitleSource,
   type IptvMetadata,
-} from "@youtv/shared";
+} from '@youtv/shared';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from "@/template/ui/dialog";
-import { Button } from "@/template/ui/Button";
-import { Input } from "@/template/ui/Input";
-import { useYoutv } from "@/stores/useYoutv";
-import { normalizeError } from "@/lib/utils";
-import { parseTags } from "@/lib/library";
-import { ui } from "@/lib/labels";
-import { Plus, Trash2, Subtitles, BookOpen, ChevronDown } from "lucide-react";
-import { makeTeletextUrl } from "@/features/player/mediaUtils";
+} from '@/template/ui/dialog';
+import { Button } from '@/template/ui/Button';
+import { Input } from '@/template/ui/Input';
+import { useYoutv } from '@/stores/useYoutv';
+import { normalizeError } from '@/lib/utils';
+import { parseTags } from '@/lib/library';
+import { ui } from '@/lib/labels';
+import { Plus, Trash2, Subtitles, BookOpen, ChevronDown } from 'lucide-react';
+import { makeTeletextUrl } from '@/features/player/mediaUtils';
 
 type Props = {
   open: boolean;
@@ -33,20 +33,20 @@ type Props = {
   editing?: Channel | null;
 };
 const initial = {
-  name: "",
-  url: "",
-  logo: "",
-  format: "auto" as Channel["format"],
-  group: "",
-  language: "",
-  country: "",
-  tvgId: "",
-  proxyMode: "inherit" as Channel["proxyMode"],
-  workerId: "",
-  description: "",
-  tags: "",
-  teletextUrl: "",
-  alternateUrls: "",
+  name: '',
+  url: '',
+  logo: '',
+  format: 'auto' as Channel['format'],
+  group: '',
+  language: '',
+  country: '',
+  tvgId: '',
+  proxyMode: 'inherit' as Channel['proxyMode'],
+  workerId: '',
+  description: '',
+  tags: '',
+  teletextUrl: '',
+  alternateUrls: '',
   subtitles: [] as SubtitleSource[],
   iptv: iptvMetadataSchema.parse({}),
 };
@@ -55,7 +55,7 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
   const language = useYoutv((s) => s.settings.language);
   const text = (key: Parameters<typeof ui>[0]) => ui(key, language);
   const [form, setForm] = useState(initial);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [advanced, setAdvanced] = useState(false);
   const add = useYoutv((s) => s.addChannel),
     update = useYoutv((s) => s.updateChannel),
@@ -77,38 +77,38 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
               proxyMode: editing.proxyMode,
               workerId: editing.workerId,
               description: editing.description,
-              tags: editing.tags.join(", "),
-              teletextUrl: editing.teletextUrl || "",
-              alternateUrls: (editing.alternateUrls || []).join("\n"),
+              tags: editing.tags.join(', '),
+              teletextUrl: editing.teletextUrl || '',
+              alternateUrls: (editing.alternateUrls || []).join('\n'),
               subtitles: editing.subtitles || [],
               iptv: editing.iptv,
             }
           : initial,
       );
-      setError("");
+      setError('');
       setAdvanced(false);
     }
   }, [open, editing]);
   const field = (
-    key: Exclude<keyof typeof initial, "subtitles" | "iptv">,
+    key: Exclude<keyof typeof initial, 'subtitles' | 'iptv'>,
     value: string,
   ) => setForm((v) => ({ ...v, [key]: value }));
   const iptvField = (
     key: Exclude<
       keyof IptvMetadata,
-      | "duration"
-      | "radio"
-      | "epgUrls"
-      | "vlcOptions"
-      | "kodiProps"
-      | "webProps"
-      | "attributes"
+      | 'duration'
+      | 'radio'
+      | 'epgUrls'
+      | 'vlcOptions'
+      | 'kodiProps'
+      | 'webProps'
+      | 'attributes'
     >,
     value: string,
   ) => setForm((v) => ({ ...v, iptv: { ...v.iptv, [key]: value } }));
   const save = (event: FormEvent) => {
     event.preventDefault();
-    setError("");
+    setError('');
     try {
       const payload = {
         ...form,
@@ -133,9 +133,9 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
         channels.some((ch) => ch.url === payload.url && ch.id !== editing?.id)
       )
         throw new Error(
-          language === "fa"
-            ? "این آدرس قبلاً در کتابخانه وجود دارد."
-            : "A channel with this URL already exists.",
+          language === 'fa'
+            ? 'این آدرس قبلاً در کتابخانه وجود دارد.'
+            : 'A channel with this URL already exists.',
         );
       const checked = channelSchema
         .pick({
@@ -168,76 +168,76 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogTitle className="modal-title">
-          {t(editing ? "editChannel" : "addChannel")}
+          {t(editing ? 'editChannel' : 'addChannel')}
         </DialogTitle>
         <DialogDescription className="modal-subtitle">
-          {t("playerNote")}
+          {t('playerNote')}
         </DialogDescription>
         <form onSubmit={save} className="form-stack">
           <label>
-            {t("name")} *
+            {t('name')} *
             <Input
               autoFocus
               required
               maxLength={160}
               value={form.name}
-              onChange={(e) => field("name", e.target.value)}
+              onChange={(e) => field('name', e.target.value)}
               placeholder="Channel name"
             />
           </label>
           <label>
-            {t("url")} *
+            {t('url')} *
             <Input
               required
               dir="ltr"
               type="url"
               value={form.url}
-              onChange={(e) => field("url", e.target.value)}
+              onChange={(e) => field('url', e.target.value)}
               placeholder="https://example.com/live.m3u8"
             />
           </label>
           <label>
-            {text("description")}
+            {text('description')}
             <Textarea
               className="ui-input channel-description-input"
               rows={3}
               maxLength={1000}
               value={form.description}
-              onChange={(e) => field("description", e.target.value)}
-              placeholder={text("addDescription")}
+              onChange={(e) => field('description', e.target.value)}
+              placeholder={text('addDescription')}
             />
           </label>
           <label>
-            {text("tags")}
+            {text('tags')}
             <Input
               value={form.tags}
-              onChange={(e) => field("tags", e.target.value)}
-              placeholder={text("tagHint")}
+              onChange={(e) => field('tags', e.target.value)}
+              placeholder={text('tagHint')}
             />
           </label>
           <div className="form-two">
             <label>
-              {t("group")}
+              {t('group')}
               <Input
                 value={form.group}
-                onChange={(e) => field("group", e.target.value)}
+                onChange={(e) => field('group', e.target.value)}
               />
             </label>
             <label>
-              {t("tvgId")}
+              {t('tvgId')}
               <Input
                 value={form.tvgId}
-                onChange={(e) => field("tvgId", e.target.value)}
+                onChange={(e) => field('tvgId', e.target.value)}
               />
             </label>
           </div>
           <div className="form-two">
             <label>
-              {text("streamFormat")}
+              {text('streamFormat')}
               <Select
                 className="ui-input"
                 value={form.format}
-                onChange={(e) => field("format", e.target.value)}
+                onChange={(e) => field('format', e.target.value)}
               >
                 <SelectOption value="auto">Auto</SelectOption>
                 <SelectOption value="hls">HLS (m3u8)</SelectOption>
@@ -246,27 +246,27 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
             </label>
           </div>
           <label>
-            {t("logo")}
+            {t('logo')}
             <Input
               dir="ltr"
               type="url"
               value={form.logo}
-              onChange={(e) => field("logo", e.target.value)}
+              onChange={(e) => field('logo', e.target.value)}
             />
           </label>
           <div className="form-two">
             <label>
-              {t("country")}
+              {t('country')}
               <Input
                 value={form.country}
-                onChange={(e) => field("country", e.target.value)}
+                onChange={(e) => field('country', e.target.value)}
               />
             </label>
             <label>
-              {t("language")}
+              {t('language')}
               <Input
                 value={form.language}
-                onChange={(e) => field("language", e.target.value)}
+                onChange={(e) => field('language', e.target.value)}
               />
             </label>
           </div>
@@ -276,9 +276,9 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
             onClick={() => setAdvanced((value) => !value)}
             aria-expanded={advanced}
           >
-            {language === "fa"
-              ? "مشخصات پیشرفته IPTV"
-              : "Advanced IPTV metadata"}{" "}
+            {language === 'fa'
+              ? 'مشخصات پیشرفته IPTV'
+              : 'Advanced IPTV metadata'}{' '}
             <ChevronDown size={17} />
           </ActionButton>
           {advanced && (
@@ -286,17 +286,17 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
               <legend>IPTV / VLC / Kodi</legend>
               <div className="form-two">
                 <label>
-                  {language === "fa" ? "نام EPG" : "EPG name"}
+                  {language === 'fa' ? 'نام EPG' : 'EPG name'}
                   <Input
                     value={form.iptv.tvgName}
-                    onChange={(e) => iptvField("tvgName", e.target.value)}
+                    onChange={(e) => iptvField('tvgName', e.target.value)}
                   />
                 </label>
                 <label>
-                  {language === "fa" ? "شماره کانال" : "Channel number"}
+                  {language === 'fa' ? 'شماره کانال' : 'Channel number'}
                   <Input
                     value={form.iptv.channelNumber}
-                    onChange={(e) => iptvField("channelNumber", e.target.value)}
+                    onChange={(e) => iptvField('channelNumber', e.target.value)}
                   />
                 </label>
               </div>
@@ -310,28 +310,28 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                     }))
                   }
                 />
-                {language === "fa" ? "شبکه رادیویی" : "Radio station"}
+                {language === 'fa' ? 'شبکه رادیویی' : 'Radio station'}
               </label>
               <div className="form-two">
                 <label>
                   tvg-shift
                   <Input
                     value={form.iptv.tvgShift}
-                    onChange={(e) => iptvField("tvgShift", e.target.value)}
+                    onChange={(e) => iptvField('tvgShift', e.target.value)}
                   />
                 </label>
                 <label>
                   catchup
                   <Input
                     value={form.iptv.catchup}
-                    onChange={(e) => iptvField("catchup", e.target.value)}
+                    onChange={(e) => iptvField('catchup', e.target.value)}
                   />
                 </label>
                 <label>
                   catchup-days
                   <Input
                     value={form.iptv.catchupDays}
-                    onChange={(e) => iptvField("catchupDays", e.target.value)}
+                    onChange={(e) => iptvField('catchupDays', e.target.value)}
                   />
                 </label>
               </div>
@@ -340,18 +340,18 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                 <Input
                   dir="ltr"
                   value={form.iptv.catchupSource}
-                  onChange={(e) => iptvField("catchupSource", e.target.value)}
+                  onChange={(e) => iptvField('catchupSource', e.target.value)}
                 />
               </label>
               <label>
-                {language === "fa"
-                  ? "آدرس‌های XMLTV / EPG (هر خط یک آدرس)"
-                  : "XMLTV / EPG URLs (one per line)"}
+                {language === 'fa'
+                  ? 'آدرس‌های XMLTV / EPG (هر خط یک آدرس)'
+                  : 'XMLTV / EPG URLs (one per line)'}
                 <Textarea
                   rows={2}
                   dir="ltr"
                   className="ui-input"
-                  value={form.iptv.epgUrls.join("\n")}
+                  value={form.iptv.epgUrls.join('\n')}
                   onChange={(e) =>
                     setForm((v) => ({
                       ...v,
@@ -371,7 +371,7 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                 <Input
                   dir="ltr"
                   value={form.iptv.userAgent}
-                  onChange={(e) => iptvField("userAgent", e.target.value)}
+                  onChange={(e) => iptvField('userAgent', e.target.value)}
                 />
               </label>
               <label>
@@ -379,40 +379,40 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                 <Input
                   dir="ltr"
                   value={form.iptv.referer}
-                  onChange={(e) => iptvField("referer", e.target.value)}
+                  onChange={(e) => iptvField('referer', e.target.value)}
                 />
               </label>
               <p className="muted">
-                {language === "fa"
-                  ? "User-Agent و Referer اختصاصی از مسیر Worker شخصی قابل ارسال‌اند. سایر گزینه‌های VLC و Kodi برای Export ذخیره می‌شوند."
-                  : "Custom User-Agent and Referer are forwarded through your Worker. Other VLC/Kodi options are preserved for export."}
+                {language === 'fa'
+                  ? 'User-Agent و Referer اختصاصی از مسیر Worker شخصی قابل ارسال‌اند. سایر گزینه‌های VLC و Kodi برای Export ذخیره می‌شوند.'
+                  : 'Custom User-Agent and Referer are forwarded through your Worker. Other VLC/Kodi options are preserved for export.'}
               </p>
             </fieldset>
           )}
           <div className="form-two">
             <label>
-              {t("proxyMode")}
+              {t('proxyMode')}
               <Select
                 className="ui-input"
                 value={form.proxyMode}
-                onChange={(e) => field("proxyMode", e.target.value)}
+                onChange={(e) => field('proxyMode', e.target.value)}
               >
                 <SelectOption value="inherit">
-                  {text("defaultChoice")}
+                  {text('defaultChoice')}
                 </SelectOption>
-                <SelectOption value="direct">{t("direct")}</SelectOption>
-                <SelectOption value="proxy">{t("viaProxy")}</SelectOption>
-                <SelectOption value="auto">{t("automatic")}</SelectOption>
+                <SelectOption value="direct">{t('direct')}</SelectOption>
+                <SelectOption value="proxy">{t('viaProxy')}</SelectOption>
+                <SelectOption value="auto">{t('automatic')}</SelectOption>
               </Select>
             </label>
             <label>
-              {t("selectProfile")}
+              {t('selectProfile')}
               <Select
                 className="ui-input"
                 value={form.workerId}
-                onChange={(e) => field("workerId", e.target.value)}
+                onChange={(e) => field('workerId', e.target.value)}
               >
-                <SelectOption value="">{text("defaultChoice")}</SelectOption>
+                <SelectOption value="">{text('defaultChoice')}</SelectOption>
                 {workers.map((w) => (
                   <SelectOption key={w.id} value={w.id}>
                     {w.name}
@@ -424,18 +424,18 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
           <fieldset className="media-source-editor">
             <legend>
               <Subtitles size={17} />
-              {language === "fa" ? "زیرنویس‌های جانبی" : "External subtitles"}
+              {language === 'fa' ? 'زیرنویس‌های جانبی' : 'External subtitles'}
             </legend>
             <p className="muted">
-              {language === "fa"
-                ? "برای هر زبان یک لینک VTT یا SRT اضافه کنید. زیرنویس‌های داخل HLS به‌صورت خودکار شناسایی می‌شوند."
-                : "Add optional WebVTT or SRT URLs per language. HLS-native tracks are discovered automatically."}
+              {language === 'fa'
+                ? 'برای هر زبان یک لینک VTT یا SRT اضافه کنید. زیرنویس‌های داخل HLS به‌صورت خودکار شناسایی می‌شوند.'
+                : 'Add optional WebVTT or SRT URLs per language. HLS-native tracks are discovered automatically.'}
             </p>
             {form.subtitles.map((track, i) => (
               <div key={track.id} className="media-track-editor">
                 <div className="form-two">
                   <label>
-                    {t("name")}
+                    {t('name')}
                     <Input
                       value={track.label}
                       onChange={(e) =>
@@ -450,7 +450,7 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                     />
                   </label>
                   <label>
-                    {t("language")}
+                    {t('language')}
                     <Input
                       value={track.language}
                       onChange={(e) =>
@@ -493,7 +493,7 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                           j === i
                             ? {
                                 ...item,
-                                format: e.target.value as "vtt" | "srt",
+                                format: e.target.value as 'vtt' | 'srt',
                               }
                             : item,
                         ),
@@ -530,17 +530,17 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
                     ...v.subtitles,
                     {
                       id: crypto.randomUUID(),
-                      label: "",
-                      language: "",
-                      url: "",
-                      format: "vtt",
+                      label: '',
+                      language: '',
+                      url: '',
+                      format: 'vtt',
                     },
                   ],
                 }))
               }
             >
               <Plus size={15} />
-              {language === "fa" ? "افزودن زبان زیرنویس" : "Add subtitle track"}
+              {language === 'fa' ? 'افزودن زبان زیرنویس' : 'Add subtitle track'}
             </Button>
           </fieldset>
           <fieldset className="media-source-editor">
@@ -548,27 +548,27 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
               <BookOpen size={17} /> Teletext
             </legend>
             <p className="muted">
-              {language === "fa"
-                ? "آدرس صفحه Teletext ارائه‌دهنده با جای‌نگهدار {page}، مثل https://host/teletext/{page}.txt؛ این قابلیت Teletext خام جاسازی‌شده در MPEG-TS را رمزگشایی نمی‌کند."
-                : "Optional provider page URL with {page} placeholder, e.g. https://host/teletext/{page}.txt. Embedded DVB Teletext is not decoded."}
+              {language === 'fa'
+                ? 'آدرس صفحه Teletext ارائه‌دهنده با جای‌نگهدار {page}، مثل https://host/teletext/{page}.txt؛ این قابلیت Teletext خام جاسازی‌شده در MPEG-TS را رمزگشایی نمی‌کند.'
+                : 'Optional provider page URL with {page} placeholder, e.g. https://host/teletext/{page}.txt. Embedded DVB Teletext is not decoded.'}
             </p>
             <Input
               dir="ltr"
               value={form.teletextUrl}
-              onChange={(e) => field("teletextUrl", e.target.value)}
+              onChange={(e) => field('teletextUrl', e.target.value)}
               placeholder="https://provider.example/teletext/{page}.txt"
             />
           </fieldset>
           <label>
-            {language === "fa"
-              ? "منابع جایگزین (هر خط یک URL)"
-              : "Fallback URLs (one per line)"}
+            {language === 'fa'
+              ? 'منابع جایگزین (هر خط یک URL)'
+              : 'Fallback URLs (one per line)'}
             <Textarea
               className="ui-input"
               dir="ltr"
               rows={2}
               value={form.alternateUrls}
-              onChange={(e) => field("alternateUrls", e.target.value)}
+              onChange={(e) => field('alternateUrls', e.target.value)}
             />
           </label>
           {error && (
@@ -582,9 +582,9 @@ export default function ChannelDialog({ open, onOpenChange, editing }: Props) {
               variant="ghost"
               onClick={() => onOpenChange(false)}
             >
-              {t("cancel")}
+              {t('cancel')}
             </Button>
-            <Button type="submit">{t("save")}</Button>
+            <Button type="submit">{t('save')}</Button>
           </div>
         </form>
       </DialogContent>

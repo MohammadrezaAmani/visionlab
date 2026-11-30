@@ -4,9 +4,9 @@ import {
   useState,
   type ReactNode,
   type CSSProperties,
-} from "react";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+} from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   AlertTriangle,
   ChevronDown,
@@ -15,24 +15,31 @@ import {
   Folder,
   FolderOpen,
   RefreshCw,
-} from "lucide-react";
-import { DEFAULT_COUNTRY_SOURCE } from "@youtv/shared";
-import { ActionButton } from "@/template/ui/action-button";
-import { Button } from "@/template/ui/Button";
-import { Checkbox } from "@/template/ui/checkbox";
-import { SearchBox } from "@/template/ui/search-box";
-import { FOLDER_SOURCE_PREFIX, folderSourceUrl as sourceUrl, isFolderSourceEnabled, isLegacySource, isIndexSource, readFolderPlaylist } from "@/lib/builtin";
-import { sourceDisplayName } from "@/lib/sourceNames";
-import { normalizeError } from "@/lib/utils";
-import { readCatalogAsset } from "@/lib/catalogCache";
-import { useYoutv } from "@/stores/useYoutv";
+} from 'lucide-react';
+import { DEFAULT_COUNTRY_SOURCE } from '@youtv/shared';
+import { ActionButton } from '@/template/ui/action-button';
+import { Button } from '@/template/ui/Button';
+import { Checkbox } from '@/template/ui/checkbox';
+import { SearchBox } from '@/template/ui/search-box';
+import {
+  FOLDER_SOURCE_PREFIX,
+  folderSourceUrl as sourceUrl,
+  isFolderSourceEnabled,
+  isLegacySource,
+  isIndexSource,
+  readFolderPlaylist,
+} from '@/lib/builtin';
+import { sourceDisplayName } from '@/lib/sourceNames';
+import { normalizeError } from '@/lib/utils';
+import { readCatalogAsset } from '@/lib/catalogCache';
+import { useYoutv } from '@/stores/useYoutv';
 
 type Source = {
   path: string;
   name: string;
   channelCount: number;
   bytes: number;
-  kind: "playlist" | "hls" | "invalid";
+  kind: 'playlist' | 'hls' | 'invalid';
 };
 type SourceFolder = {
   path: string;
@@ -47,15 +54,15 @@ type FolderIndex = {
   folders: SourceFolder[];
 };
 const parentOf = (path: string) =>
-  path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+  path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
 const pathIsSafe = (path: string) =>
   path.length > 0 &&
-  !path.startsWith("/") &&
+  !path.startsWith('/') &&
   !path
-    .split("/")
+    .split('/')
     .some(
       (part) =>
-        part === "" || part === "." || part === ".." || part.includes("\\"),
+        part === '' || part === '.' || part === '..' || part.includes('\\'),
     );
 /** Relative markdown images and links resolve within the matching source folder. */
 function readmeUrlTransform(value: string, readmePath: string): string {
@@ -63,7 +70,7 @@ function readmeUrlTransform(value: string, readmePath: string): string {
     const raw = value.trim();
     if (/^mailto:/i.test(raw)) return raw;
     if (/^https?:\/\//i.test(raw)) return raw;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//")) return "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith('//')) return '';
     const root = new URL(
       `${import.meta.env.BASE_URL}sources/`,
       window.location.origin,
@@ -74,21 +81,21 @@ function readmeUrlTransform(value: string, readmePath: string): string {
       resolved.origin !== root.origin ||
       !resolved.pathname.startsWith(root.pathname)
     )
-      return "";
+      return '';
     return resolved.href;
   } catch {
-    return "";
+    return '';
   }
 }
 
 function ReadmePanel({ path, fa }: { path: string; fa: boolean }) {
-  const [content, setContent] = useState("");
-  const [error, setError] = useState("");
+  const [content, setContent] = useState('');
+  const [error, setError] = useState('');
   useEffect(() => {
     const abort = new AbortController();
-    setContent("");
-    setError("");
-    void fetch(sourceUrl(path), { signal: abort.signal, credentials: "omit" })
+    setContent('');
+    setError('');
+    void fetch(sourceUrl(path), { signal: abort.signal, credentials: 'omit' })
       .then(async (response) => {
         if (!response.ok) throw new Error(`README HTTP ${response.status}`);
         setContent(await response.text());
@@ -108,7 +115,7 @@ function ReadmePanel({ path, fa }: { path: string; fa: boolean }) {
       )}
       {!error && !content && (
         <span className="muted">
-          {fa ? "در حال خواندن README…" : "Loading README…"}
+          {fa ? 'در حال خواندن README…' : 'Loading README…'}
         </span>
       )}
       {content && (
@@ -125,29 +132,29 @@ function ReadmePanel({ path, fa }: { path: string; fa: boolean }) {
 }
 
 function isSource(value: unknown): value is Source {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== 'object') return false;
   const item = value as Partial<Source>;
   return (
-    typeof item.path === "string" &&
+    typeof item.path === 'string' &&
     pathIsSafe(item.path) &&
-    typeof item.name === "string" &&
-    typeof item.channelCount === "number" &&
+    typeof item.name === 'string' &&
+    typeof item.channelCount === 'number' &&
     Number.isFinite(item.channelCount) &&
-    typeof item.bytes === "number" &&
-    ["playlist", "hls", "invalid"].includes(String(item.kind))
+    typeof item.bytes === 'number' &&
+    ['playlist', 'hls', 'invalid'].includes(String(item.kind))
   );
 }
 function isFolder(value: unknown): value is SourceFolder {
-  if (!value || typeof value !== "object") return false;
+  if (!value || typeof value !== 'object') return false;
   const item = value as Partial<SourceFolder>;
   return (
-    typeof item.path === "string" &&
-    (item.path === "" || pathIsSafe(item.path)) &&
-    typeof item.name === "string" &&
+    typeof item.path === 'string' &&
+    (item.path === '' || pathIsSafe(item.path)) &&
+    typeof item.name === 'string' &&
     (item.readme === null ||
-      (typeof item.readme === "string" && pathIsSafe(item.readme))) &&
-    typeof item.fileCount === "number" &&
-    typeof item.channelCount === "number"
+      (typeof item.readme === 'string' && pathIsSafe(item.readme))) &&
+    typeof item.fileCount === 'number' &&
+    typeof item.channelCount === 'number'
   );
 }
 
@@ -157,44 +164,52 @@ export default function FolderSources() {
     update = useYoutv((s) => s.updateSettings);
   const upsert = useYoutv((s) => s.upsertChannels),
     savePlaylist = useYoutv((s) => s.savePlaylist);
-  const fa = settings.language === "fa";
+  const fa = settings.language === 'fa';
   const [catalog, setCatalog] = useState<FolderIndex>({
     version: 2,
     sources: [],
     folders: [],
   });
   const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(""),
-    [query, setQuery] = useState("");
-  const [error, setError] = useState(""),
+    [busy, setBusy] = useState(''),
+    [query, setQuery] = useState('');
+  const [error, setError] = useState(''),
     [messages, setMessages] = useState<Record<string, string>>({});
-  const [opened, setOpened] = useState<Record<string, boolean>>({ "": true, "world-iptv": true, "world-iptv/countries": true });
+  const [opened, setOpened] = useState<Record<string, boolean>>({
+    '': true,
+    'world-iptv': true,
+    'world-iptv/countries': true,
+  });
   const [readmeOpen, setReadmeOpen] = useState<Record<string, boolean>>({});
   const applyCatalog = (raw: string) => {
     const data: unknown = JSON.parse(raw);
     if (
       !data ||
-      typeof data !== "object" ||
-      !("sources" in data) ||
+      typeof data !== 'object' ||
+      !('sources' in data) ||
       !Array.isArray(data.sources)
     )
-      throw new Error("Invalid source catalog");
+      throw new Error('Invalid source catalog');
     const entry = data as {
       version?: number;
       sources: unknown[];
       folders?: unknown[];
     };
-    const sources = entry.sources.filter(isSource).filter(source => !isLegacySource(source.path));
+    const sources = entry.sources
+      .filter(isSource)
+      .filter((source) => !isLegacySource(source.path));
     const folders = Array.isArray(entry.folders)
-      ? entry.folders.filter(isFolder).filter(folder => !isLegacySource(folder.path))
+      ? entry.folders
+          .filter(isFolder)
+          .filter((folder) => !isLegacySource(folder.path))
       : [];
     setCatalog({ version: entry.version || 1, sources, folders });
   };
   const reload = async (force = false) => {
     setLoading(true);
-    setError("");
+    setError('');
     try {
-      const raw = await readCatalogAsset("sources/index.json", {
+      const raw = await readCatalogAsset('sources/index.json', {
         force,
         onUpdated: (text) => {
           try {
@@ -217,8 +232,8 @@ export default function FolderSources() {
       const listener = () => {
         void reload(true);
       };
-      import.meta.hot.on("youtv:sources-changed", listener);
-      return () => import.meta.hot?.off("youtv:sources-changed", listener);
+      import.meta.hot.on('youtv:sources-changed', listener);
+      return () => import.meta.hot?.off('youtv:sources-changed', listener);
     }
   }, []);
 
@@ -230,16 +245,16 @@ export default function FolderSources() {
     const paths = [
       ...new Set(
         sources.flatMap((source) => {
-          const parts = source.path.split("/");
+          const parts = source.path.split('/');
           return parts
             .slice(0, -1)
-            .map((_, index) => parts.slice(0, index + 1).join("/"));
+            .map((_, index) => parts.slice(0, index + 1).join('/'));
         }),
       ),
     ];
     const count = (path: string) => {
       const matches = sources.filter((source) =>
-        source.path.startsWith(path ? `${path}/` : ""),
+        source.path.startsWith(path ? `${path}/` : ''),
       );
       return {
         fileCount: matches.length,
@@ -250,10 +265,10 @@ export default function FolderSources() {
       };
     };
     return [
-      { path: "", name: "sources", readme: null, ...count("") },
+      { path: '', name: 'sources', readme: null, ...count('') },
       ...paths.map((path) => ({
         path,
-        name: path.split("/").at(-1) || path,
+        name: path.split('/').at(-1) || path,
         readme: null,
         ...count(path),
       })),
@@ -263,7 +278,24 @@ export default function FolderSources() {
     () =>
       sources.filter(
         (source) =>
-          !normalized || [source.path, sourceDisplayName(source.path, settings.language), sourceDisplayName(source.path, "en"), ...source.path.split("/").slice(0, -1).map((_, i) => sourceDisplayName(source.path.split("/").slice(0, i + 1).join("/"), settings.language))].some(value => value.toLocaleLowerCase().includes(normalized)),
+          !normalized ||
+          [
+            source.path,
+            sourceDisplayName(source.path, settings.language),
+            sourceDisplayName(source.path, 'en'),
+            ...source.path
+              .split('/')
+              .slice(0, -1)
+              .map((_, i) =>
+                sourceDisplayName(
+                  source.path
+                    .split('/')
+                    .slice(0, i + 1)
+                    .join('/'),
+                  settings.language,
+                ),
+              ),
+          ].some((value) => value.toLocaleLowerCase().includes(normalized)),
       ),
     [sources, normalized, settings.language],
   );
@@ -271,11 +303,13 @@ export default function FolderSources() {
     if (!normalized) return effectiveFolders;
     return effectiveFolders.filter(
       (folder) =>
-        folder.path === "" ||
+        folder.path === '' ||
         folder.path.toLocaleLowerCase().includes(normalized) ||
-        sourceDisplayName(folder.path, settings.language).toLocaleLowerCase().includes(normalized) ||
+        sourceDisplayName(folder.path, settings.language)
+          .toLocaleLowerCase()
+          .includes(normalized) ||
         visibleSources.some((source) =>
-          source.path.startsWith(folder.path ? `${folder.path}/` : ""),
+          source.path.startsWith(folder.path ? `${folder.path}/` : ''),
         ),
     );
   }, [effectiveFolders, normalized, visibleSources, settings.language]);
@@ -285,20 +319,29 @@ export default function FolderSources() {
       const parent = parentOf(source.path);
       out.set(parent, [...(out.get(parent) || []), source]);
     }
-    for (const items of out.values()) items.sort((a, b) => Number(b.path === DEFAULT_COUNTRY_SOURCE) - Number(a.path === DEFAULT_COUNTRY_SOURCE) || sourceDisplayName(a.path, settings.language).localeCompare(sourceDisplayName(b.path, settings.language), settings.language));
+    for (const items of out.values())
+      items.sort(
+        (a, b) =>
+          Number(b.path === DEFAULT_COUNTRY_SOURCE) -
+            Number(a.path === DEFAULT_COUNTRY_SOURCE) ||
+          sourceDisplayName(a.path, settings.language).localeCompare(
+            sourceDisplayName(b.path, settings.language),
+            settings.language,
+          ),
+      );
     return out;
   }, [visibleSources, settings.language]);
   const directFolders = useMemo(() => {
     const out = new Map<string, SourceFolder[]>();
     for (const folder of visibleFolders) {
-      if (folder.path === "") continue;
+      if (folder.path === '') continue;
       const parent = parentOf(folder.path);
       out.set(parent, [...(out.get(parent) || []), folder]);
     }
     return out;
   }, [visibleFolders]);
-  const activeCount = sources.filter(
-    (source) => isFolderSourceEnabled(source.path, settings),
+  const activeCount = sources.filter((source) =>
+    isFolderSourceEnabled(source.path, settings),
   ).length;
   const availableChannels = sources.reduce(
     (sum, source) => sum + source.channelCount,
@@ -323,17 +366,17 @@ export default function FolderSources() {
       });
       return;
     }
-    if (source.kind === "invalid") {
+    if (source.kind === 'invalid') {
       setMessages((previous) => ({
         ...previous,
         [source.path]: fa
-          ? "این فایل آدرس رسانه قابل خواندن ندارد."
-          : "No readable media URLs in this file.",
+          ? 'این فایل آدرس رسانه قابل خواندن ندارد.'
+          : 'No readable media URLs in this file.',
       }));
       return;
     }
     setBusy(source.path);
-    setMessages((previous) => ({ ...previous, [source.path]: "" }));
+    setMessages((previous) => ({ ...previous, [source.path]: '' }));
     try {
       const id = FOLDER_SOURCE_PREFIX + source.path;
       const result = await readFolderPlaylist(source.path, source.kind);
@@ -344,11 +387,11 @@ export default function FolderSources() {
       savePlaylist({
         id,
         name: source.path,
-        url: "",
+        url: '',
         count: result.channels.length,
         importedAt: existing?.importedAt ?? Date.now(),
         refreshedAt: Date.now(),
-        refreshWorkerId: "",
+        refreshWorkerId: '',
       });
       update({
         folderSourceEnabled: {
@@ -358,7 +401,7 @@ export default function FolderSources() {
       });
       setMessages((previous) => ({
         ...previous,
-        [source.path]: `${result.channels.length.toLocaleString()} ${fa ? "شبکه بارگذاری شد" : "channels imported"}${result.warnings.length ? ` · ${result.warnings.length} ${fa ? "هشدار" : "warnings"}` : ""}`,
+        [source.path]: `${result.channels.length.toLocaleString()} ${fa ? 'شبکه بارگذاری شد' : 'channels imported'}${result.warnings.length ? ` · ${result.warnings.length} ${fa ? 'هشدار' : 'warnings'}` : ''}`,
       }));
     } catch (e) {
       setMessages((previous) => ({
@@ -366,24 +409,26 @@ export default function FolderSources() {
         [source.path]: normalizeError(e),
       }));
     } finally {
-      setBusy("");
+      setBusy('');
     }
   };
 
   const renderSource = (source: Source) => {
     const enabled = isFolderSourceEnabled(source.path, settings);
     const count = importedCounts.get(FOLDER_SOURCE_PREFIX + source.path);
-    const usable = source.kind !== "invalid" && !isIndexSource(source.path);
+    const usable = source.kind !== 'invalid' && !isIndexSource(source.path);
     return (
       <div className="folder-source-row" key={source.path}>
         <div className="folder-source-info">
-          <strong title={source.path}>{sourceDisplayName(source.path, settings.language)}</strong>
+          <strong title={source.path}>
+            {sourceDisplayName(source.path, settings.language)}
+          </strong>
           <small>
-            {`${count ?? source.channelCount} ${source.kind === "hls" ? (fa ? "استریم HLS" : "HLS stream") : fa ? "شبکه" : "channels"}`}{" "}
-            ·{" "}
+            {`${count ?? source.channelCount} ${source.kind === 'hls' ? (fa ? 'استریم HLS' : 'HLS stream') : fa ? 'شبکه' : 'channels'}`}{' '}
+            ·{' '}
             {new Intl.NumberFormat(settings.language, {
               maximumFractionDigits: 1,
-            }).format(source.bytes / 1024)}{" "}
+            }).format(source.bytes / 1024)}{' '}
             KB
           </small>
           {messages[source.path] && (
@@ -393,21 +438,29 @@ export default function FolderSources() {
           )}
         </div>
         {isIndexSource(source.path) ? (
-          <Button asChild size="sm" variant="outline"><a href={sourceUrl(source.path)} download>{fa ? "دانلود نمایه" : "Download index"}</a></Button>
-        ) : <label className="folder-source-toggle">
-          <Checkbox
-            disabled={Boolean(busy) || (!usable && !enabled)}
-            checked={enabled}
-            onChange={(event) => void toggle(source, event.target.checked)}
-          />
-          <span>{enabled ? (fa ? "فعال" : "On") : fa ? "غیرفعال" : "Off"}</span>
-        </label>}
+          <Button asChild size="sm" variant="outline">
+            <a href={sourceUrl(source.path)} download>
+              {fa ? 'دانلود نمایه' : 'Download index'}
+            </a>
+          </Button>
+        ) : (
+          <label className="folder-source-toggle">
+            <Checkbox
+              disabled={Boolean(busy) || (!usable && !enabled)}
+              checked={enabled}
+              onChange={(event) => void toggle(source, event.target.checked)}
+            />
+            <span>
+              {enabled ? (fa ? 'فعال' : 'On') : fa ? 'غیرفعال' : 'Off'}
+            </span>
+          </label>
+        )}
         {enabled && (
           <ActionButton
             className="folder-source-refresh"
             disabled={Boolean(busy)}
             onClick={() => void toggle(source, true)}
-            title={fa ? "بازخوانی" : "Reload"}
+            title={fa ? 'بازخوانی' : 'Reload'}
           >
             <RefreshCw size={16} />
           </ActionButton>
@@ -416,14 +469,14 @@ export default function FolderSources() {
     );
   };
   const renderFolder = (folder: SourceFolder, depth: number): ReactNode => {
-    const expanded = opened[folder.path] ?? (!normalized && folder.path === "");
+    const expanded = opened[folder.path] ?? (!normalized && folder.path === '');
     const readmeVisible = readmeOpen[folder.path] === true;
     const children = directFolders.get(folder.path) || [];
     const files = directSources.get(folder.path) || [];
     return (
       <section
-        key={folder.path || "root"}
-        className={`source-tree-folder ${folder.path ? "" : "source-tree-root"}`}
+        key={folder.path || 'root'}
+        className={`source-tree-folder ${folder.path ? '' : 'source-tree-root'}`}
       >
         {folder.path && (
           <ActionButton
@@ -438,17 +491,19 @@ export default function FolderSources() {
           >
             {expanded ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
             {expanded ? <FolderOpen size={19} /> : <Folder size={19} />}
-            <strong dir="auto">{sourceDisplayName(folder.path, settings.language)}</strong>
+            <strong dir="auto">
+              {sourceDisplayName(folder.path, settings.language)}
+            </strong>
             <span>
-              {folder.fileCount.toLocaleString()} {fa ? "فایل" : "files"} ·{" "}
-              {folder.channelCount.toLocaleString()} {fa ? "شبکه" : "channels"}
+              {folder.fileCount.toLocaleString()} {fa ? 'فایل' : 'files'} ·{' '}
+              {folder.channelCount.toLocaleString()} {fa ? 'شبکه' : 'channels'}
             </span>
           </ActionButton>
         )}
-        {(expanded || normalized || folder.path === "") && (
+        {(expanded || normalized || folder.path === '') && (
           <div
             className="source-tree-contents"
-            style={{ "--tree-depth": Math.min(depth, 6) } as CSSProperties}
+            style={{ '--tree-depth': Math.min(depth, 6) } as CSSProperties}
           >
             {folder.readme && (
               <div className="source-readme-container">
@@ -465,10 +520,10 @@ export default function FolderSources() {
                   <FileText size={17} />
                   <strong>
                     {fa
-                      ? "اطلاعات و کاتالوگ منابع"
-                      : "Source information & catalog"}
+                      ? 'اطلاعات و کاتالوگ منابع'
+                      : 'Source information & catalog'}
                   </strong>
-                  <span>{folder.readme.split("/").at(-1)}</span>
+                  <span>{folder.readme.split('/').at(-1)}</span>
                   {readmeVisible ? (
                     <ChevronDown size={15} />
                   ) : (
@@ -490,9 +545,9 @@ export default function FolderSources() {
     );
   };
 
-  const root = effectiveFolders.find((folder) => folder.path === "") || {
-    path: "",
-    name: "sources",
+  const root = effectiveFolders.find((folder) => folder.path === '') || {
+    path: '',
+    name: 'sources',
     readme: null,
     fileCount: 0,
     channelCount: 0,
@@ -501,21 +556,25 @@ export default function FolderSources() {
   return (
     <section
       className="folder-sources"
-      aria-label={fa ? "منابع پوشه‌ای" : "Folder sources"}
+      aria-label={fa ? 'منابع پوشه‌ای' : 'Folder sources'}
     >
       <div className="folder-sources-heading">
         <div>
           <h2>
             <FolderOpen size={20} />
-            {fa ? "منابع پوشه‌ای" : "Folder sources"}
+            {fa ? 'منابع پوشه‌ای' : 'Folder sources'}
           </h2>
           <p className="muted">
-            {sources.length.toLocaleString()} {fa ? "فایل" : "files"} ·{" "}
-            {activeCount.toLocaleString()} {fa ? "فعال" : "enabled"} ·{" "}
-            {availableChannels.toLocaleString()}{" "}
-            {fa ? "ورودی شبکه" : "channel entries"}
+            {sources.length.toLocaleString()} {fa ? 'فایل' : 'files'} ·{' '}
+            {activeCount.toLocaleString()} {fa ? 'فعال' : 'enabled'} ·{' '}
+            {availableChannels.toLocaleString()}{' '}
+            {fa ? 'ورودی شبکه' : 'channel entries'}
           </p>
-          <p className="muted">{fa ? "ایران به‌طور پیش‌فرض فعال است. مجموعه جهانی و مناطق با کشورها هم‌پوشانی دارند؛ نمایه‌ها فقط قابل دانلود هستند." : "Iran is enabled by default. World and regional collections overlap with countries; indexes are download-only."}</p>
+          <p className="muted">
+            {fa
+              ? 'ایران به‌طور پیش‌فرض فعال است. مجموعه جهانی و مناطق با کشورها هم‌پوشانی دارند؛ نمایه‌ها فقط قابل دانلود هستند.'
+              : 'Iran is enabled by default. World and regional collections overlap with countries; indexes are download-only.'}
+          </p>
         </div>
         <ActionButton
           className="folder-sources-reload"
@@ -523,7 +582,7 @@ export default function FolderSources() {
           disabled={loading}
         >
           <RefreshCw size={16} />
-          {fa ? "به‌روزرسانی" : "Refresh"}
+          {fa ? 'به‌روزرسانی' : 'Refresh'}
         </ActionButton>
       </div>
       {sources.length > 0 && (
@@ -533,7 +592,7 @@ export default function FolderSources() {
           value={query}
           onChange={setQuery}
           placeholder={
-            fa ? "جست‌وجوی پوشه یا فایل…" : "Search folders and files…"
+            fa ? 'جست‌وجوی پوشه یا فایل…' : 'Search folders and files…'
           }
         />
       )}
@@ -545,14 +604,14 @@ export default function FolderSources() {
       )}
       {loading && (
         <p className="folder-source-empty">
-          {fa ? "در حال خواندن منابع…" : "Reading sources…"}
+          {fa ? 'در حال خواندن منابع…' : 'Reading sources…'}
         </p>
       )}
       {!loading && !error && sources.length === 0 && (
         <p className="folder-source-empty">
           {fa
-            ? "فایل M3U یا M3U8 در پوشه منابع پیدا نشد."
-            : "No M3U or M3U8 files found."}
+            ? 'فایل M3U یا M3U8 در پوشه منابع پیدا نشد.'
+            : 'No M3U or M3U8 files found.'}
         </p>
       )}
       {!loading && !error && (
@@ -560,7 +619,7 @@ export default function FolderSources() {
       )}
       {normalized && visibleSources.length === 0 && (
         <p className="folder-source-empty">
-          {fa ? "فایلی با این نام پیدا نشد." : "No matching files."}
+          {fa ? 'فایلی با این نام پیدا نشد.' : 'No matching files.'}
         </p>
       )}
     </section>

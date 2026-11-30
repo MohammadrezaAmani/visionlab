@@ -1,14 +1,14 @@
-import {ThemeEditor} from "@/template/ui/ThemeEditor";
-import {DensityControl} from "@/template/ui/Density";
-import { useConfirm } from "@/template/ui/ConfirmProvider";
-import { Select, SelectOption } from "@/template/ui/select";
-import { Checkbox } from "@/template/ui/checkbox";
-import { Slider } from "@/template/ui/slider";
-import { FileInput } from "@/template/ui/file-input";
-import { ActionButton } from "@/template/ui/action-button";
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { ThemeEditor } from '@/template/ui/ThemeEditor';
+import { DensityControl } from '@/template/ui/Density';
+import { useConfirm } from '@/template/ui/ConfirmProvider';
+import { Select, SelectOption } from '@/template/ui/select';
+import { Checkbox } from '@/template/ui/checkbox';
+import { Slider } from '@/template/ui/slider';
+import { FileInput } from '@/template/ui/file-input';
+import { ActionButton } from '@/template/ui/action-button';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Download,
   Upload,
@@ -22,69 +22,83 @@ import {
   Volume2,
   MonitorPlay,
   Cloud,
-} from "lucide-react";
-import i18n from "@/locales";
-import { Button } from "@/template/ui/Button";
-import { useYoutv } from "@/stores/useYoutv";
+} from 'lucide-react';
+import i18n from '@/locales';
+import { Button } from '@/template/ui/Button';
+import { useYoutv } from '@/stores/useYoutv';
 import {
   downloadBackup,
   importBackupText,
   parseBackupText,
   type RestoreMode,
-} from "@/lib/backup";
-import { DEFAULT_COUNTRY_SOURCE } from "@youtv/shared";
-import { DEFAULT_COUNTRY_ID, isFolderSourceEnabled } from "@/lib/builtin";
-import { downloadText, toM3u } from "@/lib/playlist";
-import { normalizeError } from "@/lib/utils";
-import type { Settings } from "@youtv/shared";
-import PwaSettings from "@/features/pwa/PwaSettings";
-import { Input } from "@/template/ui/Input";
+} from '@/lib/backup';
+import { DEFAULT_COUNTRY_SOURCE } from '@youtv/shared';
+import { DEFAULT_COUNTRY_ID, isFolderSourceEnabled } from '@/lib/builtin';
+import { downloadText, toM3u } from '@/lib/playlist';
+import { normalizeError } from '@/lib/utils';
+import type { Settings } from '@youtv/shared';
+import PwaSettings from '@/features/pwa/PwaSettings';
+import { Input } from '@/template/ui/Input';
 
-const themes: Settings["theme"][] = [
-  "dark",
-  "light",
-  "mint",
-  "oled",
-  "ocean",
-  "emerald",
-  "violet",
+const themes: Settings['theme'][] = [
+  'dark',
+  'light',
+  'mint',
+  'oled',
+  'ocean',
+  'emerald',
+  'violet',
 ];
-const themeLabels: Record<Settings["theme"], { fa: string; en: string }> = {
-  dark: { fa: "رز تیره", en: "Rose Dark" },
-  light: { fa: "رز روشن", en: "Rose Light" },
-  mint: { fa: "سبز روشن", en: "Mint Light" },
-  oled: { fa: "مشکی OLED", en: "OLED Black" },
-  ocean: { fa: "آبی اقیانوسی", en: "Ocean" },
-  emerald: { fa: "سبز تیره", en: "Emerald Dark" },
-  violet: { fa: "بنفش", en: "Violet" },
+const themeLabels: Record<Settings['theme'], { fa: string; en: string }> = {
+  dark: { fa: 'رز تیره', en: 'Rose Dark' },
+  light: { fa: 'رز روشن', en: 'Rose Light' },
+  mint: { fa: 'سبز روشن', en: 'Mint Light' },
+  oled: { fa: 'مشکی OLED', en: 'OLED Black' },
+  ocean: { fa: 'آبی اقیانوسی', en: 'Ocean' },
+  emerald: { fa: 'سبز تیره', en: 'Emerald Dark' },
+  violet: { fa: 'بنفش', en: 'Violet' },
 };
-const langs: Record<Settings["language"], string> = {
-  fa: "فارسی",
-  en: "English",
-  ar: "العربية",
-  tr: "Türkçe",
-  ru: "Русский",
+const langs: Record<Settings['language'], string> = {
+  fa: 'فارسی',
+  en: 'English',
+  ar: 'العربية',
+  tr: 'Türkçe',
+  ru: 'Русский',
 };
 export default function SettingsPage() {
-  const confirm=useConfirm();
+  const confirm = useConfirm();
   const { t } = useTranslation();
   const settings = useYoutv((s) => s.settings),
     update = useYoutv((s) => s.updateSettings),
     channels = useYoutv((s) => s.channels),
     reset = useYoutv((s) => s.reset);
-  const fa = settings.language === "fa";
-  const [section, setSection] = useState<"general" | "playback" | "data">("general");
+  const fa = settings.language === 'fa';
+  const [section, setSection] = useState<'general' | 'playback' | 'data'>(
+    'general',
+  );
   const sections = [
-    { id: "general", label: fa ? "ظاهر و برنامه" : "Appearance & app", icon: Palette },
-    { id: "playback", label: fa ? "پخش و زیرنویس" : "Playback & captions", icon: MonitorPlay },
-    { id: "data", label: fa ? "داده‌ها و پشتیبان" : "Data & backup", icon: Database },
+    {
+      id: 'general',
+      label: fa ? 'ظاهر و برنامه' : 'Appearance & app',
+      icon: Palette,
+    },
+    {
+      id: 'playback',
+      label: fa ? 'پخش و زیرنویس' : 'Playback & captions',
+      icon: MonitorPlay,
+    },
+    {
+      id: 'data',
+      label: fa ? 'داده‌ها و پشتیبان' : 'Data & backup',
+      icon: Database,
+    },
   ] as const;
   const file = useRef<HTMLInputElement>(null);
-  const [message, setMessage] = useState("");
-  const [restoreMode, setRestoreMode] = useState<RestoreMode>("merge");
+  const [message, setMessage] = useState('');
+  const [restoreMode, setRestoreMode] = useState<RestoreMode>('merge');
   const [includeSecrets, setIncludeSecrets] = useState(false);
-  const [backupInfo, setBackupInfo] = useState("");
-  const changeLang = (language: Settings["language"]) => {
+  const [backupInfo, setBackupInfo] = useState('');
+  const changeLang = (language: Settings['language']) => {
     update({ language });
     void i18n.changeLanguage(language);
   };
@@ -97,16 +111,27 @@ export default function SettingsPage() {
         `${preview.data.channels.length} channels · ${preview.data.playlists.length} playlists · ${preview.data.workers.length} Workers`,
       );
       const msg =
-        restoreMode === "replace"
-          ? (fa ? "تمام داده‌های فعلی با این پشتیبان جایگزین شوند؟" : "Replace ALL current YouTV data with this backup?")
-          : (fa ? "داده‌های پشتیبان با کتابخانه فعلی ادغام شوند؟" : "Merge backup data into your current YouTV library?");
-      if (!await confirm({title:t("importBackup"),description:msg,destructive:restoreMode==="replace"})) return;
+        restoreMode === 'replace'
+          ? fa
+            ? 'تمام داده‌های فعلی با این پشتیبان جایگزین شوند؟'
+            : 'Replace ALL current YouTV data with this backup?'
+          : fa
+            ? 'داده‌های پشتیبان با کتابخانه فعلی ادغام شوند؟'
+            : 'Merge backup data into your current YouTV library?';
+      if (
+        !(await confirm({
+          title: t('importBackup'),
+          description: msg,
+          destructive: restoreMode === 'replace',
+        }))
+      )
+        return;
       const next = importBackupText(content, useYoutv.getState(), restoreMode);
       useYoutv.getState().importState(next);
       void i18n.changeLanguage(next.settings.language);
-      setMessage(`${t("success")}: ${preview.data.channels.length} channels`);
+      setMessage(`${t('success')}: ${preview.data.channels.length} channels`);
     } catch (e) {
-      setMessage(`${t("error")}: ${normalizeError(e)}`);
+      setMessage(`${t('error')}: ${normalizeError(e)}`);
     }
   };
   return (
@@ -116,79 +141,112 @@ export default function SettingsPage() {
           <div className="eyebrow">PERSONALIZATION</div>
           <h1>
             <Palette size={29} />
-            {t("settings")}
+            {t('settings')}
           </h1>
-          <p>{fa ? "تغییرات تنظیمات به‌صورت خودکار در همین مرورگر ذخیره می‌شوند." : "Preferences are saved automatically in this browser."}</p>
+          <p>
+            {fa
+              ? 'تغییرات تنظیمات به‌صورت خودکار در همین مرورگر ذخیره می‌شوند.'
+              : 'Preferences are saved automatically in this browser.'}
+          </p>
         </div>
       </div>
-      <nav className="preferences-nav" aria-label={t("settings")}>
-        {sections.map(({ id, label, icon: Icon }) => <Button key={id} size="sm" variant={section === id ? "secondary" : "ghost"} aria-pressed={section === id} onClick={() => setSection(id)}><Icon size={17} />{label}</Button>)}
-        <Button asChild size="sm" variant="ghost"><Link to="/proxy"><Cloud size={17} />{fa ? "Worker و پروکسی" : "Workers & proxy"}</Link></Button>
+      <nav className="preferences-nav" aria-label={t('settings')}>
+        {sections.map(({ id, label, icon: Icon }) => (
+          <Button
+            key={id}
+            size="sm"
+            variant={section === id ? 'secondary' : 'ghost'}
+            aria-pressed={section === id}
+            onClick={() => setSection(id)}
+          >
+            <Icon size={17} />
+            {label}
+          </Button>
+        ))}
+        <Button asChild size="sm" variant="ghost">
+          <Link to="/proxy">
+            <Cloud size={17} />
+            {fa ? 'Worker و پروکسی' : 'Workers & proxy'}
+          </Link>
+        </Button>
       </nav>
-      <div className="settings-grid preferences-grid" hidden={section !== "general"}>
-        <div className="panel-card"><h3>{fa?"تراکم رابط کاربری":"Interface density"}</h3><DensityControl locale={settings.language}/></div>
+      <div
+        className="settings-grid preferences-grid"
+        hidden={section !== 'general'}
+      >
+        <div className="panel-card">
+          <h3>{fa ? 'تراکم رابط کاربری' : 'Interface density'}</h3>
+          <DensityControl locale={settings.language} />
+        </div>
         <div className="panel-card">
           <h3>
             <Database size={20} />
-            {settings.language === "fa"
-              ? "منبع پیش‌فرض کانال‌ها"
-              : "Bundled channel source"}
+            {settings.language === 'fa'
+              ? 'منبع پیش‌فرض کانال‌ها'
+              : 'Bundled channel source'}
           </h3>
           <label className="checkbox-row">
             <Checkbox
               checked={isFolderSourceEnabled(DEFAULT_COUNTRY_SOURCE, settings)}
               onChange={(e) =>
-                update({ folderSourceEnabled: { ...settings.folderSourceEnabled, [DEFAULT_COUNTRY_SOURCE]: e.target.checked } })
+                update({
+                  folderSourceEnabled: {
+                    ...settings.folderSourceEnabled,
+                    [DEFAULT_COUNTRY_SOURCE]: e.target.checked,
+                  },
+                })
               }
             />
-            {settings.language === "fa"
-              ? "فعال بودن کانال‌های ایران"
-              : "Enable Iran channels"}
+            {settings.language === 'fa'
+              ? 'فعال بودن کانال‌های ایران'
+              : 'Enable Iran channels'}
           </label>
           <p className="muted">
-            {settings.language === "fa"
-              ? "با خاموش‌کردن، کانال‌ها پنهان می‌شوند اما Favorites، تگ‌ها و تاریخچه حذف نمی‌شوند."
-              : "Disabling hides default channels without deleting your tags or favorites."}
+            {settings.language === 'fa'
+              ? 'با خاموش‌کردن، کانال‌ها پنهان می‌شوند اما Favorites، تگ‌ها و تاریخچه حذف نمی‌شوند.'
+              : 'Disabling hides default channels without deleting your tags or favorites.'}
           </p>
           <p className="muted">
-            {channels.filter((c) => c.sourceId === DEFAULT_COUNTRY_ID).length}{" "}
+            {channels.filter((c) => c.sourceId === DEFAULT_COUNTRY_ID).length}{' '}
             imported channels
           </p>
         </div>
         <div className="panel-card preferences-theme-card">
           <h3>
             <Palette size={20} />
-            {t("appearance")}
+            {t('appearance')}
           </h3>
           <div className="theme-grid">
             {themes.map((theme) => (
               <ActionButton
-                className={`theme-preview theme-${theme} ${settings.theme === theme ? "theme-selected" : ""}`}
+                className={`theme-preview theme-${theme} ${settings.theme === theme ? 'theme-selected' : ''}`}
                 key={theme}
                 onClick={() => update({ theme })}
                 aria-pressed={settings.theme === theme}
               >
                 <span className="theme-bar" />
                 <span className="theme-text">
-                  {themeLabels[theme][settings.language === "fa" ? "fa" : "en"]}
+                  {themeLabels[theme][settings.language === 'fa' ? 'fa' : 'en']}
                 </span>
               </ActionButton>
             ))}
           </div>
         </div>
-        <div className="panel-card ds-theme-settings"><ThemeEditor locale={settings.language}/></div>
+        <div className="panel-card ds-theme-settings">
+          <ThemeEditor locale={settings.language} />
+        </div>
         <div className="panel-card">
           <h3>
             <Languages size={20} />
-            {t("language")}
+            {t('language')}
           </h3>
           <div className="form-stack">
             <label>
-              {t("language")}
+              {t('language')}
               <Select
                 value={settings.language}
                 onChange={(e) =>
-                  changeLang(e.target.value as Settings["language"])
+                  changeLang(e.target.value as Settings['language'])
                 }
               >
                 {Object.entries(langs).map(([code, label]) => (
@@ -198,24 +256,31 @@ export default function SettingsPage() {
                 ))}
               </Select>
             </label>
-            <p className="muted">{fa ? "جهت نمایش رابط کاربری به‌صورت خودکار با زبان هماهنگ می‌شود." : "RTL / LTR automatically follows the selected language."}</p>
+            <p className="muted">
+              {fa
+                ? 'جهت نمایش رابط کاربری به‌صورت خودکار با زبان هماهنگ می‌شود.'
+                : 'RTL / LTR automatically follows the selected language.'}
+            </p>
           </div>
         </div>
         <PwaSettings />
       </div>
-      <div className="settings-grid preferences-grid" hidden={section !== "playback"}>
+      <div
+        className="settings-grid preferences-grid"
+        hidden={section !== 'playback'}
+      >
         <div className="panel-card">
           <h3>
             <Subtitles size={20} />
-            {settings.language === "fa"
-              ? "زیرنویس و زبان صدا"
-              : "Subtitles & Audio"}
+            {settings.language === 'fa'
+              ? 'زیرنویس و زبان صدا'
+              : 'Subtitles & Audio'}
           </h3>
           <div className="form-stack">
             <label>
-              {settings.language === "fa"
-                ? "زبان صوتی ترجیحی"
-                : "Preferred audio language"}
+              {settings.language === 'fa'
+                ? 'زبان صوتی ترجیحی'
+                : 'Preferred audio language'}
               <Input
                 value={settings.preferredAudio}
                 onChange={(e) => update({ preferredAudio: e.target.value })}
@@ -223,9 +288,9 @@ export default function SettingsPage() {
               />
             </label>
             <label>
-              {settings.language === "fa"
-                ? "زبان زیرنویس ترجیحی"
-                : "Preferred subtitle language"}
+              {settings.language === 'fa'
+                ? 'زبان زیرنویس ترجیحی'
+                : 'Preferred subtitle language'}
               <Input
                 value={settings.preferredSubtitle}
                 onChange={(e) => update({ preferredSubtitle: e.target.value })}
@@ -237,18 +302,18 @@ export default function SettingsPage() {
                 checked={settings.captionsEnabled}
                 onChange={(e) => update({ captionsEnabled: e.target.checked })}
               />
-              {settings.language === "fa"
-                ? "فعال بودن زیرنویس در شروع"
-                : "Enable captions by default"}
+              {settings.language === 'fa'
+                ? 'فعال بودن زیرنویس در شروع'
+                : 'Enable captions by default'}
             </label>
             <div className="form-two">
               <label>
-                {settings.language === "fa" ? "اندازه زیرنویس" : "Caption size"}
+                {settings.language === 'fa' ? 'اندازه زیرنویس' : 'Caption size'}
                 <Select
                   value={settings.captionSize}
                   onChange={(e) =>
                     update({
-                      captionSize: e.target.value as Settings["captionSize"],
+                      captionSize: e.target.value as Settings['captionSize'],
                     })
                   }
                 >
@@ -258,15 +323,15 @@ export default function SettingsPage() {
                 </Select>
               </label>
               <label>
-                {settings.language === "fa"
-                  ? "پس‌زمینه زیرنویس"
-                  : "Caption background"}
+                {settings.language === 'fa'
+                  ? 'پس‌زمینه زیرنویس'
+                  : 'Caption background'}
                 <Select
                   value={settings.captionBackground}
                   onChange={(e) =>
                     update({
                       captionBackground: e.target
-                        .value as Settings["captionBackground"],
+                        .value as Settings['captionBackground'],
                     })
                   }
                 >
@@ -281,7 +346,7 @@ export default function SettingsPage() {
         <div className="panel-card">
           <h3>
             <MonitorPlay size={20} />
-            {settings.language === "fa" ? "تنظیمات پلیر" : "Player preferences"}
+            {settings.language === 'fa' ? 'تنظیمات پلیر' : 'Player preferences'}
           </h3>
           <div className="form-stack">
             <label className="checkbox-row">
@@ -289,15 +354,15 @@ export default function SettingsPage() {
                 checked={settings.autoplay}
                 onChange={(e) => update({ autoplay: e.target.checked })}
               />
-              {settings.language === "fa"
-                ? "تلاش برای پخش خودکار"
-                : "Try autoplay (browser dependent)"}
+              {settings.language === 'fa'
+                ? 'تلاش برای پخش خودکار'
+                : 'Try autoplay (browser dependent)'}
             </label>
             <label>
               <Volume2 size={15} />
-              {settings.language === "fa"
-                ? "حجم صدای پیش‌فرض"
-                : "Default volume"}
+              {settings.language === 'fa'
+                ? 'حجم صدای پیش‌فرض'
+                : 'Default volume'}
               <Slider
                 min="0"
                 max="1"
@@ -316,14 +381,14 @@ export default function SettingsPage() {
                 checked={settings.autoReconnect}
                 onChange={(e) => update({ autoReconnect: e.target.checked })}
               />
-              {settings.language === "fa"
-                ? "اتصال مجدد خودکار بدون زدن Continue"
-                : "Automatically reconnect on playback failure"}
+              {settings.language === 'fa'
+                ? 'اتصال مجدد خودکار بدون زدن Continue'
+                : 'Automatically reconnect on playback failure'}
             </label>
             <label>
-              {settings.language === "fa"
-                ? "حداکثر تلاش مجدد"
-                : "Reconnect attempts"}
+              {settings.language === 'fa'
+                ? 'حداکثر تلاش مجدد'
+                : 'Reconnect attempts'}
               <Select
                 value={settings.reconnectMaxAttempts}
                 onChange={(e) =>
@@ -338,16 +403,16 @@ export default function SettingsPage() {
               </Select>
             </label>
             <label>
-              {settings.language === "fa"
-                ? "کیفیت ترجیحی"
-                : "Preferred quality"}
+              {settings.language === 'fa'
+                ? 'کیفیت ترجیحی'
+                : 'Preferred quality'}
               <Select
                 value={settings.preferredQuality}
                 onChange={(e) =>
                   update({
                     preferredQuality:
-                      e.target.value === "auto"
-                        ? "auto"
+                      e.target.value === 'auto'
+                        ? 'auto'
                         : Number(e.target.value),
                   })
                 }
@@ -361,37 +426,37 @@ export default function SettingsPage() {
               </Select>
             </label>
             <label>
-              {settings.language === "fa"
-                ? "حالت پخش HLS"
-                : "HLS playback mode"}
+              {settings.language === 'fa'
+                ? 'حالت پخش HLS'
+                : 'HLS playback mode'}
               <Select
                 value={settings.hlsLatencyMode}
                 onChange={(e) =>
                   update({
                     hlsLatencyMode: e.target
-                      .value as Settings["hlsLatencyMode"],
+                      .value as Settings['hlsLatencyMode'],
                   })
                 }
               >
                 <SelectOption value="stable">
-                  {settings.language === "fa"
-                    ? "پایدار (مناسب اینترنت کند)"
-                    : "Stable (recommended for slow networks)"}
+                  {settings.language === 'fa'
+                    ? 'پایدار (مناسب اینترنت کند)'
+                    : 'Stable (recommended for slow networks)'}
                 </SelectOption>
                 <SelectOption value="low">
-                  {settings.language === "fa"
-                    ? "کم‌تأخیر (LL-HLS)"
-                    : "Low latency (LL-HLS)"}
+                  {settings.language === 'fa'
+                    ? 'کم‌تأخیر (LL-HLS)'
+                    : 'Low latency (LL-HLS)'}
                 </SelectOption>
               </Select>
             </label>
             <p className="muted">
-              {settings.language === "fa"
-                ? "حالت کم‌تأخیر فقط برای منابع سازگار با LL-HLS کاربرد دارد و ممکن است در اینترنت کند بافر بیشتری ایجاد کند."
-                : "Low latency requires compatible HLS sources and may increase buffering on slow connections."}
+              {settings.language === 'fa'
+                ? 'حالت کم‌تأخیر فقط برای منابع سازگار با LL-HLS کاربرد دارد و ممکن است در اینترنت کند بافر بیشتری ایجاد کند.'
+                : 'Low latency requires compatible HLS sources and may increase buffering on slow connections.'}
             </p>
             <label>
-              {settings.language === "fa" ? "بیت‌ریت ضبط" : "Recording bitrate"}
+              {settings.language === 'fa' ? 'بیت‌ریت ضبط' : 'Recording bitrate'}
               <Select
                 value={settings.recordingBitrate}
                 onChange={(e) =>
@@ -408,9 +473,9 @@ export default function SettingsPage() {
               </Select>
             </label>
             <label>
-              {settings.language === "fa"
-                ? "سرعت پخش پیش‌فرض"
-                : "Default playback speed"}
+              {settings.language === 'fa'
+                ? 'سرعت پخش پیش‌فرض'
+                : 'Default playback speed'}
               <Select
                 value={settings.defaultPlaybackRate}
                 onChange={(e) =>
@@ -427,16 +492,19 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
-      <div className="settings-grid preferences-grid" hidden={section !== "data"}>
+      <div
+        className="settings-grid preferences-grid"
+        hidden={section !== 'data'}
+      >
         <div className="panel-card">
           <h3>
             <Database size={20} />
-            {t("exportBackup")}
+            {t('exportBackup')}
           </h3>
           <p className="muted">
-            {settings.language === "fa"
-              ? "پشتیبان کامل: کانال‌ها، تگ‌ها، Favorites، منابع، تنظیمات پلیر، پروکسی، نتایج اسکن و تاریخچه."
-              : "Full backup: channels, tags, favorites, playlists, player settings, proxy profiles, scan results and history."}
+            {settings.language === 'fa'
+              ? 'پشتیبان کامل: کانال‌ها، تگ‌ها، Favorites، منابع، تنظیمات پلیر، پروکسی، نتایج اسکن و تاریخچه.'
+              : 'Full backup: channels, tags, favorites, playlists, player settings, proxy profiles, scan results and history.'}
           </p>
           <div className="form-stack">
             <label className="checkbox-row">
@@ -444,22 +512,24 @@ export default function SettingsPage() {
                 checked={includeSecrets}
                 onChange={(e) => setIncludeSecrets(e.target.checked)}
               />
-              {settings.language === "fa"
-                ? "شامل توکن‌های دسترسی Worker در فایل خروجی (خطر امنیتی)"
-                : "Include Worker access tokens (sensitive!)"}
+              {settings.language === 'fa'
+                ? 'شامل توکن‌های دسترسی Worker در فایل خروجی (خطر امنیتی)'
+                : 'Include Worker access tokens (sensitive!)'}
             </label>
             <label>
-              {settings.language === "fa"
-                ? "روش بازیابی اطلاعات"
-                : "Restore method"}
+              {settings.language === 'fa'
+                ? 'روش بازیابی اطلاعات'
+                : 'Restore method'}
               <Select
                 value={restoreMode}
                 onChange={(e) => setRestoreMode(e.target.value as RestoreMode)}
               >
                 <SelectOption value="merge">
-                  {fa ? "ادغام با داده‌های موجود" : "Merge with existing data"}
+                  {fa ? 'ادغام با داده‌های موجود' : 'Merge with existing data'}
                 </SelectOption>
-                <SelectOption value="replace">{fa ? "جایگزینی همه داده‌ها" : "Replace all data"}</SelectOption>
+                <SelectOption value="replace">
+                  {fa ? 'جایگزینی همه داده‌ها' : 'Replace all data'}
+                </SelectOption>
               </Select>
             </label>
           </div>
@@ -471,11 +541,11 @@ export default function SettingsPage() {
               }
             >
               <Download size={16} />
-              {t("exportBackup")}
+              {t('exportBackup')}
             </Button>
             <Button variant="outline" onClick={() => file.current?.click()}>
               <Upload size={16} />
-              {t("restoreBackup")}
+              {t('restoreBackup')}
             </Button>
             <FileInput
               hidden
@@ -483,7 +553,7 @@ export default function SettingsPage() {
               accept=".json,application/json"
               onChange={(e) => {
                 const selected = e.target.files?.[0];
-                e.target.value = "";
+                e.target.value = '';
                 void importFile(selected);
               }}
             />
@@ -493,13 +563,13 @@ export default function SettingsPage() {
               onClick={() =>
                 downloadText(
                   toM3u(channels),
-                  "youtv-channels.m3u",
-                  "application/x-mpegurl",
+                  'youtv-channels.m3u',
+                  'application/x-mpegurl',
                 )
               }
             >
               <FileDown size={16} />
-              {t("exportM3u")}
+              {t('exportM3u')}
             </Button>
           </div>
           {backupInfo && <p className="muted">{backupInfo}</p>}
@@ -507,30 +577,39 @@ export default function SettingsPage() {
         <div className="panel-card">
           <h3>
             <Shield size={20} />
-            {t("security")}
+            {t('security')}
           </h3>
-          <p className="muted">{t("security")}</p>
+          <p className="muted">{t('security')}</p>
           <div className="info-box">
-            {fa ? "توکن دسترسی پروکسی در ذخیره‌سازی محلی همین مرورگر نگهداری می‌شود؛ رمزنگاری نشده است. توکن‌های مدیریتی Cloudflare ذخیره نمی‌شوند. توکن پروکسی فقط با انتخاب صریح در پشتیبان قرار می‌گیرد." : "Proxy access tokens are stored locally in this browser, not encrypted. Cloudflare management tokens are not persisted. Backups include proxy tokens only when explicitly selected."}
+            {fa
+              ? 'توکن دسترسی پروکسی در ذخیره‌سازی محلی همین مرورگر نگهداری می‌شود؛ رمزنگاری نشده است. توکن‌های مدیریتی Cloudflare ذخیره نمی‌شوند. توکن پروکسی فقط با انتخاب صریح در پشتیبان قرار می‌گیرد.'
+              : 'Proxy access tokens are stored locally in this browser, not encrypted. Cloudflare management tokens are not persisted. Backups include proxy tokens only when explicitly selected.'}
           </div>
           <Button
             variant="destructive"
             onClick={async () => {
-              if (await confirm({title:t("confirmReset"),description:t("resetWarning"),confirmLabel:t("clearData"),destructive:true})) {
+              if (
+                await confirm({
+                  title: t('confirmReset'),
+                  description: t('resetWarning'),
+                  confirmLabel: t('clearData'),
+                  destructive: true,
+                })
+              ) {
                 reset();
-                setMessage(t("success"));
+                setMessage(t('success'));
               }
             }}
           >
             <Trash2 size={16} />
-            {t("clearData")}
+            {t('clearData')}
           </Button>
         </div>
       </div>
       {message && (
         <div className="toast-notice" role="status">
           {message}
-          <ActionButton onClick={() => setMessage("")}>×</ActionButton>
+          <ActionButton onClick={() => setMessage('')}>×</ActionButton>
         </div>
       )}
     </section>

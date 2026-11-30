@@ -1,25 +1,25 @@
-import { Select, SelectOption } from "@/template/ui/select";
-import { Checkbox } from "@/template/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/template/shadcn/radio-group";
-import { FilePicker } from "@/template/ui/file-input";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { FileUp, Link2, AlertTriangle } from "lucide-react";
-import { createChannel, type Channel, type Playlist } from "@youtv/shared";
+import { Select, SelectOption } from '@/template/ui/select';
+import { Checkbox } from '@/template/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/template/shadcn/radio-group';
+import { FilePicker } from '@/template/ui/file-input';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FileUp, Link2, AlertTriangle } from 'lucide-react';
+import { createChannel, type Channel, type Playlist } from '@youtv/shared';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from "@/template/ui/dialog";
-import { Button } from "@/template/ui/Button";
-import { Input } from "@/template/ui/Input";
-import { parseM3u } from "@/lib/playlist";
-import { needsHttpsRelay } from "@/lib/proxy";
-import { fetchPlaylist } from "@/lib/playlistFetch";
-import { normalizeError } from "@/lib/utils";
-import { ui } from "@/lib/labels";
-import { useYoutv } from "@/stores/useYoutv";
+} from '@/template/ui/dialog';
+import { Button } from '@/template/ui/Button';
+import { Input } from '@/template/ui/Input';
+import { parseM3u } from '@/lib/playlist';
+import { needsHttpsRelay } from '@/lib/proxy';
+import { fetchPlaylist } from '@/lib/playlistFetch';
+import { normalizeError } from '@/lib/utils';
+import { ui } from '@/lib/labels';
+import { useYoutv } from '@/stores/useYoutv';
 
 type Props = {
   open: boolean;
@@ -32,18 +32,18 @@ export default function PlaylistDialog({
   onImported,
 }: Props) {
   const { t } = useTranslation();
-  const [mergeMode, setMergeMode] = useState<"merge" | "skip">("merge");
+  const [mergeMode, setMergeMode] = useState<'merge' | 'skip'>('merge');
   const [previewPage, setPreviewPage] = useState(0);
-  const [previewWorkerId, setPreviewWorkerId] = useState("");
+  const [previewWorkerId, setPreviewWorkerId] = useState('');
   const previewPageSize = 50;
-  const [kind, setKind] = useState<"file" | "url">("file"),
-    [url, setUrl] = useState(""),
-    [name, setName] = useState(""),
+  const [kind, setKind] = useState<'file' | 'url'>('file'),
+    [url, setUrl] = useState(''),
+    [name, setName] = useState(''),
     [fromWorker, setFromWorker] = useState(false),
-    [workerId, setWorkerId] = useState(""),
+    [workerId, setWorkerId] = useState(''),
     [results, setResults] = useState<Channel[]>([]),
     [warnings, setWarnings] = useState<string[]>([]),
-    [error, setError] = useState(""),
+    [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   const workers = useYoutv((s) => s.workers),
     settings = useYoutv((s) => s.settings),
@@ -53,20 +53,20 @@ export default function PlaylistDialog({
   const reset = () => {
     setResults([]);
     setWarnings([]);
-    setError("");
+    setError('');
     setPreviewPage(0);
-    setPreviewWorkerId("");
+    setPreviewWorkerId('');
   };
   const parse = (text: string, source?: string) => {
     const value = parseM3u(text, source);
     setResults(value.channels);
     setWarnings(value.warnings);
-    setError("");
+    setError('');
   };
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     reset();
-    setName(file.name.replace(/\.m3u8?$/i, ""));
+    setName(file.name.replace(/\.m3u8?$/i, ''));
     try {
       parse(await file.text());
     } catch (e) {
@@ -78,14 +78,20 @@ export default function PlaylistDialog({
     reset();
     try {
       const source = new URL(url.trim());
-      if (!/^https?:$/.test(source.protocol)) throw new Error(t("invalidUrl"));
-      const { value, workerId: usedWorker } = await fetchPlaylist(source.toString(), settings, workers, workerId, fromWorker);
+      if (!/^https?:$/.test(source.protocol)) throw new Error(t('invalidUrl'));
+      const { value, workerId: usedWorker } = await fetchPlaylist(
+        source.toString(),
+        settings,
+        workers,
+        workerId,
+        fromWorker,
+      );
       setResults(value.channels);
       setWarnings(value.warnings);
-      setPreviewWorkerId(fromWorker ? usedWorker : "");
+      setPreviewWorkerId(fromWorker ? usedWorker : '');
       if (!name) setName(source.hostname);
     } catch (e) {
-      setError(`${normalizeError(e)}. ${t("sourceRequiresCors")}`);
+      setError(`${normalizeError(e)}. ${t('sourceRequiresCors')}`);
     } finally {
       setBusy(false);
     }
@@ -95,17 +101,17 @@ export default function PlaylistDialog({
   const commit = () => {
     if (!results.length) return;
     const selected =
-      mergeMode === "skip"
+      mergeMode === 'skip'
         ? results.filter((c) => !existingUrls.has(c.url))
         : results;
     const existing = useYoutv
       .getState()
       .playlists.find(
         (p) =>
-          !p.id.startsWith("youtv:folder:") &&
-          p.id !== "youtv:builtin:default" &&
-          (kind === "file"
-            ? !p.url && p.name === (name.trim() || "")
+          !p.id.startsWith('youtv:folder:') &&
+          p.id !== 'youtv:builtin:default' &&
+          (kind === 'file'
+            ? !p.url && p.name === (name.trim() || '')
             : !!p.url && p.url === url.trim()),
       );
     const id = existing?.id || crypto.randomUUID(),
@@ -113,7 +119,7 @@ export default function PlaylistDialog({
     const source: Playlist = {
       id,
       name: name.trim() || `Playlist ${new Date().toLocaleDateString()}`,
-      url: kind === "url" ? url.trim() : "",
+      url: kind === 'url' ? url.trim() : '',
       importedAt: existing?.importedAt ?? now,
       refreshedAt: now,
       count: selected.length,
@@ -127,57 +133,61 @@ export default function PlaylistDialog({
     );
     setResults([]);
     setWarnings([]);
-    setError("");
-    setName("");
-    setUrl("");
+    setError('');
+    setName('');
+    setUrl('');
     onOpenChange(false);
     onImported?.();
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle className="modal-title">{t("importPlaylist")}</DialogTitle>
+        <DialogTitle className="modal-title">{t('importPlaylist')}</DialogTitle>
         <DialogDescription className="modal-subtitle">
-          {t("playlistImportNote")}
+          {t('playlistImportNote')}
         </DialogDescription>
         <div className="switch-row">
           <Button
-            variant={kind === "file" ? "default" : "ghost"}
+            variant={kind === 'file' ? 'default' : 'ghost'}
             size="sm"
             onClick={() => {
-              setKind("file");
+              setKind('file');
               reset();
             }}
           >
             <FileUp size={16} />
-            {t("fileImport")}
+            {t('fileImport')}
           </Button>
           <Button
-            variant={kind === "url" ? "default" : "ghost"}
+            variant={kind === 'url' ? 'default' : 'ghost'}
             size="sm"
             onClick={() => {
-              setKind("url");
+              setKind('url');
               reset();
             }}
           >
             <Link2 size={16} />
-            {t("urlImport")}
+            {t('urlImport')}
           </Button>
         </div>
         <div className="form-stack">
           <label>
-            {t("playlistName")}
+            {t('playlistName')}
             <Input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
-          {kind === "file" ? (
-            <FilePicker className="file-drop" accept=".m3u,.m3u8,application/vnd.apple.mpegurl,text/plain" onChange={e=>void readFile(e.target.files?.[0])}>
+          {kind === 'file' ? (
+            <FilePicker
+              className="file-drop"
+              accept=".m3u,.m3u8,application/vnd.apple.mpegurl,text/plain"
+              onChange={(e) => void readFile(e.target.files?.[0])}
+            >
               <FileUp size={24} />
-              <span>{t("selectFile")}</span>
+              <span>{t('selectFile')}</span>
             </FilePicker>
           ) : (
             <>
               <label>
-                {t("playlistUrl")}
+                {t('playlistUrl')}
                 <Input
                   type="url"
                   dir="ltr"
@@ -191,13 +201,13 @@ export default function PlaylistDialog({
                   checked={fromWorker}
                   onChange={(e) => setFromWorker(e.target.checked)}
                 />
-                {t("importUsingProxy")}
+                {t('importUsingProxy')}
               </label>
               {needsHttpsRelay(url.trim()) && (
                 <small className="muted">
-                  {settings.language === "fa"
-                    ? "این Playlist با HTTP است؛ هنگام دریافت، به‌صورت خودکار از Worker HTTPS استفاده می‌شود."
-                    : "This HTTP playlist is fetched automatically through an HTTPS Worker."}
+                  {settings.language === 'fa'
+                    ? 'این Playlist با HTTP است؛ هنگام دریافت، به‌صورت خودکار از Worker HTTPS استفاده می‌شود.'
+                    : 'This HTTP playlist is fetched automatically through an HTTPS Worker.'}
                 </small>
               )}
               {fromWorker && (
@@ -206,7 +216,7 @@ export default function PlaylistDialog({
                   value={workerId || settings.defaultWorkerId}
                   onChange={(e) => setWorkerId(e.target.value)}
                 >
-                  <SelectOption value="">{t("selectProfile")}</SelectOption>
+                  <SelectOption value="">{t('selectProfile')}</SelectOption>
                   {workers
                     .filter((w) => w.enabled)
                     .map((w) => (
@@ -217,7 +227,7 @@ export default function PlaylistDialog({
                 </Select>
               )}
               <Button disabled={!url || busy} onClick={() => void fetchUrl()}>
-                {busy ? t("importing") : t("preview")}
+                {busy ? t('importing') : t('preview')}
               </Button>
             </>
           )}
@@ -229,21 +239,35 @@ export default function PlaylistDialog({
           {results.length > 0 && (
             <div className="preview-box">
               <strong>
-                {results.length.toLocaleString()} {t("foundChannels")}
+                {results.length.toLocaleString()} {t('foundChannels')}
               </strong>
               <span className="muted">
-                {new Set(results.map((c) => c.group).filter(Boolean)).size}{" "}
-                {t("groups")} · {duplicateCount}{" "}
-                {ui("existing", settings.language)}
+                {new Set(results.map((c) => c.group).filter(Boolean)).size}{' '}
+                {t('groups')} · {duplicateCount}{' '}
+                {ui('existing', settings.language)}
               </span>
-              <RadioGroup className="import-mode" aria-label="Duplicate import policy" value={mergeMode} onValueChange={value=>{if(value==='merge'||value==='skip')setMergeMode(value);}}>
-                <label><RadioGroupItem value="merge"/>{ui("mergePreserve", settings.language)}</label>
-                <label><RadioGroupItem value="skip"/>{ui("skipExisting", settings.language)}</label>
+              <RadioGroup
+                className="import-mode"
+                aria-label="Duplicate import policy"
+                value={mergeMode}
+                onValueChange={(value) => {
+                  if (value === 'merge' || value === 'skip')
+                    setMergeMode(value);
+                }}
+              >
+                <label>
+                  <RadioGroupItem value="merge" />
+                  {ui('mergePreserve', settings.language)}
+                </label>
+                <label>
+                  <RadioGroupItem value="skip" />
+                  {ui('skipExisting', settings.language)}
+                </label>
               </RadioGroup>
               <div
                 className="preview-names preview-names-scroll"
                 role="list"
-                aria-label={t("foundChannels")}
+                aria-label={t('foundChannels')}
               >
                 {results
                   .slice(
@@ -273,7 +297,7 @@ export default function PlaylistDialog({
                     {Math.min(
                       results.length,
                       (previewPage + 1) * previewPageSize,
-                    )}{" "}
+                    )}{' '}
                     / {results.length.toLocaleString()}
                   </span>
                   <Button
@@ -291,25 +315,25 @@ export default function PlaylistDialog({
               {warnings.length > 0 && (
                 <div className="warning-text">
                   <AlertTriangle size={15} />
-                  {warnings.length} warnings: {warnings.slice(0, 2).join(", ")}
+                  {warnings.length} warnings: {warnings.slice(0, 2).join(', ')}
                 </div>
               )}
-              <small>{t("duplicates")}</small>
+              <small>{t('duplicates')}</small>
             </div>
           )}
           <div className="modal-actions">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              {t("cancel")}
+              {t('cancel')}
             </Button>
             <Button
               disabled={
                 !results.length ||
-                (mergeMode === "skip" && duplicateCount === results.length)
+                (mergeMode === 'skip' && duplicateCount === results.length)
               }
               onClick={commit}
             >
-              {t("import")} (
-              {mergeMode === "skip"
+              {t('import')} (
+              {mergeMode === 'skip'
                 ? results.length - duplicateCount
                 : results.length}
               )

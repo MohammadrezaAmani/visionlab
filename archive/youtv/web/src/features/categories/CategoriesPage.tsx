@@ -1,21 +1,21 @@
-import { ChannelImage } from "@/components/common/RoutedAsset";
-import type { Channel } from "@youtv/shared";
-import { useMemo, useState } from "react";
+import { ChannelImage } from '@/components/common/RoutedAsset';
+import type { Channel } from '@youtv/shared';
+import { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   FolderOpen,
   Radio,
   Heart,
   CheckCircle2,
-} from "lucide-react";
-import { useYoutv } from "@/stores/useYoutv";
-import { isVisibleChannel } from "@/lib/builtin";
-import { searchNormalize } from "@/lib/library";
-import { SearchBox } from "@/template/ui/search-box";
-import { Select, SelectOption } from "@/template/ui/select";
-import { ActionButton } from "@/template/ui/action-button";
+} from 'lucide-react';
+import { useYoutv } from '@/stores/useYoutv';
+import { isVisibleChannel } from '@/lib/builtin';
+import { searchNormalize } from '@/lib/library';
+import { SearchBox } from '@/template/ui/search-box';
+import { Select, SelectOption } from '@/template/ui/select';
+import { ActionButton } from '@/template/ui/action-button';
 
-type Sort = "count" | "name" | "favorites";
+type Sort = 'count' | 'name' | 'favorites';
 export default function CategoriesPage({
   onOpen,
 }: {
@@ -24,9 +24,9 @@ export default function CategoriesPage({
   const channels = useYoutv((s) => s.channels),
     settings = useYoutv((s) => s.settings),
     health = useYoutv((s) => s.health);
-  const [query, setQuery] = useState(""),
-    [sort, setSort] = useState<Sort>("count");
-  const fa = settings.language === "fa";
+  const [query, setQuery] = useState(''),
+    [sort, setSort] = useState<Sort>('count');
+  const fa = settings.language === 'fa';
   const groups = useMemo(() => {
     const grouped = new Map<
       string,
@@ -40,7 +40,7 @@ export default function CategoriesPage({
     >();
     for (const c of channels) {
       if (!isVisibleChannel(c, settings)) continue;
-      const group = c.group.trim() || (fa ? "بدون دسته" : "Uncategorized");
+      const group = c.group.trim() || (fa ? 'بدون دسته' : 'Uncategorized');
       const item = grouped.get(group) || {
         name: group,
         total: 0,
@@ -50,16 +50,16 @@ export default function CategoriesPage({
       };
       item.total++;
       if (c.favorite) item.favorites++;
-      if (health[c.id]?.status === "online") item.online++;
+      if (health[c.id]?.status === 'online') item.online++;
       if (!item.logoChannel && c.logo) item.logoChannel = c;
       grouped.set(group, item);
     }
     return [...grouped.values()]
       .filter((g) => searchNormalize(g.name).includes(searchNormalize(query)))
       .sort((a, b) =>
-        sort === "name"
-          ? a.name.localeCompare(b.name, fa ? "fa" : "en")
-          : sort === "favorites"
+        sort === 'name'
+          ? a.name.localeCompare(b.name, fa ? 'fa' : 'en')
+          : sort === 'favorites'
             ? b.favorites - a.favorites || b.total - a.total
             : b.total - a.total || a.name.localeCompare(b.name),
       );
@@ -68,16 +68,16 @@ export default function CategoriesPage({
     <section className="page-content categories-page">
       <header className="category-page-header">
         <div className="eyebrow">
-          {fa ? "کتابخانه / دسته‌بندی‌ها" : "LIBRARY / CATEGORIES"}
+          {fa ? 'کتابخانه / دسته‌بندی‌ها' : 'LIBRARY / CATEGORIES'}
         </div>
         <h1>
           <FolderOpen size={27} />
-          {fa ? "دسته‌بندی شبکه‌ها" : "Channel categories"}
+          {fa ? 'دسته‌بندی شبکه‌ها' : 'Channel categories'}
         </h1>
         <p>
           {fa
-            ? "همه گروه‌های واقعی پلی‌لیست‌ها، با تعداد کانال، علاقه‌مندی‌ها و نتیجه تست اتصال."
-            : "Every group from your real playlists, with counts, favorites and connection results."}
+            ? 'همه گروه‌های واقعی پلی‌لیست‌ها، با تعداد کانال، علاقه‌مندی‌ها و نتیجه تست اتصال.'
+            : 'Every group from your real playlists, with counts, favorites and connection results.'}
         </p>
       </header>
       <div className="category-toolbar">
@@ -86,24 +86,24 @@ export default function CategoriesPage({
           size="compact"
           value={query}
           onChange={setQuery}
-          placeholder={fa ? "جست‌وجوی گروه‌ها…" : "Search categories…"}
-          ariaLabel={fa ? "جست‌وجوی گروه‌ها" : "Search categories"}
+          placeholder={fa ? 'جست‌وجوی گروه‌ها…' : 'Search categories…'}
+          ariaLabel={fa ? 'جست‌وجوی گروه‌ها' : 'Search categories'}
         />
         <Select
-          aria-label={fa ? "مرتب‌سازی گروه‌ها" : "Sort groups"}
+          aria-label={fa ? 'مرتب‌سازی گروه‌ها' : 'Sort groups'}
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
         >
           <SelectOption value="count">
-            {fa ? "بیشترین شبکه" : "Most channels"}
+            {fa ? 'بیشترین شبکه' : 'Most channels'}
           </SelectOption>
-          <SelectOption value="name">{fa ? "نام گروه" : "Name"}</SelectOption>
+          <SelectOption value="name">{fa ? 'نام گروه' : 'Name'}</SelectOption>
           <SelectOption value="favorites">
-            {fa ? "بیشترین محبوب‌ها" : "Most favorites"}
+            {fa ? 'بیشترین محبوب‌ها' : 'Most favorites'}
           </SelectOption>
         </Select>
         <span className="category-total">
-          {groups.length.toLocaleString()} {fa ? "گروه" : "groups"}
+          {groups.length.toLocaleString()} {fa ? 'گروه' : 'groups'}
         </span>
       </div>
       <div className="category-grid">
@@ -113,15 +113,20 @@ export default function CategoriesPage({
             className="category-tile"
             onClick={() =>
               onOpen(
-                group.name === (fa ? "بدون دسته" : "Uncategorized")
-                  ? "__ungrouped__"
+                group.name === (fa ? 'بدون دسته' : 'Uncategorized')
+                  ? '__ungrouped__'
                   : group.name,
               )
             }
           >
             <div className="category-tile-art">
               {group.logoChannel ? (
-                <ChannelImage loading="lazy" channel={group.logoChannel} alt="" fallback={<Radio size={32} />} />
+                <ChannelImage
+                  loading="lazy"
+                  channel={group.logoChannel}
+                  alt=""
+                  fallback={<Radio size={32} />}
+                />
               ) : (
                 <Radio size={32} />
               )}
@@ -132,7 +137,7 @@ export default function CategoriesPage({
             <div className="category-tile-body">
               <strong title={group.name}>{group.name}</strong>
               <span>
-                {group.total.toLocaleString()} {fa ? "شبکه" : "channels"}
+                {group.total.toLocaleString()} {fa ? 'شبکه' : 'channels'}
               </span>
             </div>
             <div className="category-tile-meta">
@@ -140,8 +145,8 @@ export default function CategoriesPage({
                 <Heart size={14} /> {group.favorites}
               </span>
               <span>
-                <CheckCircle2 size={14} /> {group.online}{" "}
-                {fa ? "متصل" : "online"}
+                <CheckCircle2 size={14} /> {group.online}{' '}
+                {fa ? 'متصل' : 'online'}
               </span>
             </div>
           </ActionButton>
@@ -149,7 +154,7 @@ export default function CategoriesPage({
       </div>
       {!groups.length && (
         <div className="category-empty">
-          {fa ? "دسته‌ای با این جست‌وجو پیدا نشد." : "No matching categories."}
+          {fa ? 'دسته‌ای با این جست‌وجو پیدا نشد.' : 'No matching categories.'}
         </div>
       )}
     </section>

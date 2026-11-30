@@ -4,12 +4,12 @@ import {
   useRef,
   useState,
   type RefObject,
-} from "react";
+} from 'react';
 import {
   LocalRecordingSession,
   initialRecorder,
   type RecorderSnapshot,
-} from "./recorder";
+} from './recorder';
 export function useLocalRecorder(
   videoRef: RefObject<HTMLVideoElement | null>,
   channelName: string,
@@ -31,7 +31,7 @@ export function useLocalRecorder(
       } catch (error) {
         setSnapshot((state) => ({
           ...state,
-          phase: "error",
+          phase: 'error',
           message: error instanceof Error ? error.message : String(error),
         }));
       }

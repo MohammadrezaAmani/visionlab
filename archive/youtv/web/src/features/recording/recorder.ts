@@ -1,12 +1,12 @@
 /** Browser-only recording of the decoded media element. No remote server, no mocked streams. */
 export type RecorderPhase =
-  | "idle"
-  | "starting"
-  | "recording"
-  | "paused"
-  | "saving"
-  | "complete"
-  | "error";
+  | 'idle'
+  | 'starting'
+  | 'recording'
+  | 'paused'
+  | 'saving'
+  | 'complete'
+  | 'error';
 export type RecorderSnapshot = {
   phase: RecorderPhase;
   elapsedMs: number;
@@ -17,24 +17,24 @@ export type RecorderSnapshot = {
   downloadUrl?: string;
 };
 export const initialRecorder: RecorderSnapshot = {
-  phase: "idle",
+  phase: 'idle',
   elapsedMs: 0,
   bytes: 0,
-  filename: "",
-  format: "",
-  message: "",
+  filename: '',
+  format: '',
+  message: '',
 };
 const CANDIDATES = [
-  "video/webm;codecs=vp9,opus",
-  "video/webm;codecs=vp8,opus",
-  "video/webm",
-  "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-  "video/mp4",
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm',
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4',
 ];
 export function chooseRecorderMime(
   isSupported: (value: string) => boolean,
 ): string {
-  return CANDIDATES.find((value) => isSupported(value)) || "";
+  return CANDIDATES.find((value) => isSupported(value)) || '';
 }
 export function recordingFilename(
   channelName: string,
@@ -43,16 +43,16 @@ export function recordingFilename(
 ): string {
   const base =
     channelName
-      .normalize("NFKC")
-      .replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")
+      .normalize('NFKC')
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
       .trim()
-      .slice(0, 70) || "channel";
-  return `${base}-${now.toISOString().replace(/[:.]/g, "-")}.${mime.startsWith("video/mp4") ? "mp4" : "webm"}`;
+      .slice(0, 70) || 'channel';
+  return `${base}-${now.toISOString().replace(/[:.]/g, '-')}.${mime.startsWith('video/mp4') ? 'mp4' : 'webm'}`;
 }
 export function readableBytes(value: number) {
   if (value < 1024) return `${value} B`;
   const unit = Math.min(3, Math.floor(Math.log(value) / Math.log(1024)));
-  return `${(value / 1024 ** unit).toFixed(1)} ${["B", "KiB", "MiB", "GiB"][unit]}`;
+  return `${(value / 1024 ** unit).toFixed(1)} ${['B', 'KiB', 'MiB', 'GiB'][unit]}`;
 }
 
 type FileWriter = {
@@ -108,25 +108,25 @@ export class LocalRecordingSession {
     channelName: string,
     videoBitsPerSecond = 4_000_000,
   ) {
-    if (this.recorder && this.recorder.state !== "inactive")
-      throw Error("A recording is already running");
-    if (typeof MediaRecorder === "undefined")
-      throw Error("MediaRecorder is unavailable in this browser.");
+    if (this.recorder && this.recorder.state !== 'inactive')
+      throw Error('A recording is already running');
+    if (typeof MediaRecorder === 'undefined')
+      throw Error('MediaRecorder is unavailable in this browser.');
     const captureVideo = video as CapturableVideo;
     if (!captureVideo.captureStream && !captureVideo.mozCaptureStream)
-      throw Error("Recording video playback is not supported by this browser.");
+      throw Error('Recording video playback is not supported by this browser.');
     if (video.paused || video.readyState < 2)
-      throw Error("Start playback before recording.");
-    this.emit({ ...initialRecorder, phase: "starting" });
+      throw Error('Start playback before recording.');
+    this.emit({ ...initialRecorder, phase: 'starting' });
     const mime = chooseRecorderMime((type) =>
       MediaRecorder.isTypeSupported(type),
     );
     if (!mime)
       throw Error(
-        "This browser does not provide a supported WebM/MP4 recording format.",
+        'This browser does not provide a supported WebM/MP4 recording format.',
       );
     const filename = recordingFilename(channelName, mime);
-    const ext = filename.endsWith(".mp4") ? ".mp4" : ".webm";
+    const ext = filename.endsWith('.mp4') ? '.mp4' : '.webm';
     try {
       // Must be invoked directly from a user gesture, before asynchronous capture work.
       const picker = (window as PickerWindow).showSaveFilePicker;
@@ -135,8 +135,8 @@ export class LocalRecordingSession {
           suggestedName: filename,
           types: [
             {
-              description: "YouTV video recording",
-              accept: { [ext === ".mp4" ? "video/mp4" : "video/webm"]: [ext] },
+              description: 'YouTV video recording',
+              accept: { [ext === '.mp4' ? 'video/mp4' : 'video/webm']: [ext] },
             },
           ],
         });
@@ -146,7 +146,7 @@ export class LocalRecordingSession {
         captureVideo.mozCaptureStream)!.call(video);
       if (!this.stream.getTracks().length)
         throw Error(
-          "This stream does not expose recordable media tracks. Check browser and source CORS support.",
+          'This stream does not expose recordable media tracks. Check browser and source CORS support.',
         );
       const recorder = new MediaRecorder(
         this.stream,
@@ -165,28 +165,28 @@ export class LocalRecordingSession {
             .then(() => sink.write(e.data))
             .catch((error) => {
               this.emit({
-                phase: "error",
+                phase: 'error',
                 message: `Could not write recording: ${String(error)}`,
               });
-              if (recorder.state !== "inactive") recorder.stop();
+              if (recorder.state !== 'inactive') recorder.stop();
             });
         } else {
           this.chunks.push(e.data);
           if (this.snapshot.bytes > MEMORY_LIMIT) {
             this.emit({
               message:
-                "Memory recording limit reached (350 MiB); saving this clip now.",
+                'Memory recording limit reached (350 MiB); saving this clip now.',
             });
-            if (recorder.state !== "inactive") recorder.stop();
+            if (recorder.state !== 'inactive') recorder.stop();
           }
         }
       };
       recorder.onerror = () => {
         this.emit({
-          phase: "error",
-          message: "The browser encoder failed while recording.",
+          phase: 'error',
+          message: 'The browser encoder failed while recording.',
         });
-        if (recorder.state !== "inactive") recorder.stop();
+        if (recorder.state !== 'inactive') recorder.stop();
       };
       recorder.onstop = () => {
         void this.finalize();
@@ -195,12 +195,12 @@ export class LocalRecordingSession {
       this.startedAt = Date.now();
       this.elapsedPrior = 0;
       this.emit({
-        phase: "recording",
+        phase: 'recording',
         filename,
-        format: recorder.mimeType || mime || "browser default",
+        format: recorder.mimeType || mime || 'browser default',
         message: this.sink
-          ? "Saving directly to the selected file"
-          : "Browser download mode: short recordings only",
+          ? 'Saving directly to the selected file'
+          : 'Browser download mode: short recordings only',
       });
       this.tickId = setInterval(
         () => this.emit({ elapsedMs: this.elapsed() }),
@@ -218,31 +218,31 @@ export class LocalRecordingSession {
       this.sink = null;
       this.stream = null;
       this.emit({
-        phase: "error",
+        phase: 'error',
         message: error instanceof Error ? error.message : String(error),
       });
       throw error;
     }
   }
   pause() {
-    if (this.recorder?.state !== "recording") return;
+    if (this.recorder?.state !== 'recording') return;
     this.recorder.pause();
     this.elapsedPrior = this.elapsed();
     this.startedAt = 0;
-    this.emit({ phase: "paused", elapsedMs: this.elapsedPrior });
+    this.emit({ phase: 'paused', elapsedMs: this.elapsedPrior });
   }
   resume() {
-    if (this.recorder?.state !== "paused") return;
+    if (this.recorder?.state !== 'paused') return;
     this.recorder.resume();
     this.startedAt = Date.now();
-    this.emit({ phase: "recording" });
+    this.emit({ phase: 'recording' });
   }
   stop() {
-    if (!this.recorder || this.recorder.state === "inactive") return;
+    if (!this.recorder || this.recorder.state === 'inactive') return;
     this.elapsedPrior = this.elapsed();
     this.startedAt = 0;
     this.stopTick();
-    this.emit({ phase: "saving", elapsedMs: this.elapsedPrior });
+    this.emit({ phase: 'saving', elapsedMs: this.elapsedPrior });
     this.recorder.stop();
   }
   private async finalize() {
@@ -255,13 +255,13 @@ export class LocalRecordingSession {
         await this.sink.close();
       } else if (this.chunks.length) {
         const blob = new Blob(this.chunks, {
-          type: this.recorder?.mimeType || "video/webm",
+          type: this.recorder?.mimeType || 'video/webm',
         });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
+        const link = document.createElement('a');
         link.href = url;
         link.download = this.snapshot.filename;
-        link.style.display = "none";
+        link.style.display = 'none';
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -269,16 +269,16 @@ export class LocalRecordingSession {
         this.emit({ downloadUrl: url });
         setTimeout(() => URL.revokeObjectURL(url), 15 * 60_000);
       }
-      if (this.snapshot.phase !== "error")
+      if (this.snapshot.phase !== 'error')
         this.emit({
-          phase: "complete",
+          phase: 'complete',
           message: this.sink
-            ? "Recording saved to the file you selected."
-            : "Download prepared. If the browser blocked it, use Download again.",
+            ? 'Recording saved to the file you selected.'
+            : 'Download prepared. If the browser blocked it, use Download again.',
         });
     } catch (e) {
       this.emit({
-        phase: "error",
+        phase: 'error',
         message: `Recording could not be saved: ${String(e)}`,
       });
     } finally {
