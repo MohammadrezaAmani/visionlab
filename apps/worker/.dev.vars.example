@@ -1,0 +1,3 @@
+# Optional. Leave PROXY_TOKEN entirely unset for passwordless local development.
+# To require a key, uncomment and replace with your own random 24+ character secret.
+# PROXY_TOKEN=replace-with-a-long-random-secret
