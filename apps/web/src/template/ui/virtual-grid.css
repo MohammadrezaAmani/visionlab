@@ -1,1 +1,24 @@
-.ds-virtual-grid{min-width:0;width:100%;overflow:auto;overscroll-behavior:contain}.ds-virtual-grid-row{display:grid;align-items:stretch;min-width:0}.ds-virtual-grid-item{min-width:0;display:grid}.ds-virtual-grid-position{position:absolute;inset-inline:0;box-sizing:border-box}.ds-virtual-grid-static{display:grid;min-width:0}
+.ds-virtual-grid {
+  min-width: 0;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ds-virtual-grid-row {
+  display: grid;
+  align-items: stretch;
+  min-width: 0;
+}
+.ds-virtual-grid-item {
+  min-width: 0;
+  display: grid;
+}
+.ds-virtual-grid-position {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+}
+.ds-virtual-grid-static {
+  display: grid;
+  min-width: 0;
+}

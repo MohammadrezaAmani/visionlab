@@ -44,11 +44,11 @@ export * from './data/workbook-model';
 export * from './forms/PhoneInput';
 export * from './forms/LazyCodeInput';
 
-export * from "./forms/form-definition";
-export * from "./forms/compile-definition";
-export * from "./forms/FormBuilder";
-export * from "./data/worksheet-model";
-export * from "./data/table-operations";
+export * from './forms/form-definition';
+export * from './forms/compile-definition';
+export * from './forms/FormBuilder';
+export * from './data/worksheet-model';
+export * from './data/table-operations';
 
 export * from './forms/FormulaEditor';
 export * from './forms/RichTextEditor';
@@ -98,7 +98,7 @@ export * from './data/remote-events';
 export * from './data/remote-mutations';
 export * from './data/RemoteMutationDialog';
 
-export {ImageEditButton} from './forms/ImageEditButton';
-export type {ImageEditorProps} from './forms/ImageEditor';
+export { ImageEditButton } from './forms/ImageEditButton';
+export type { ImageEditorProps } from './forms/ImageEditor';
 export * from './forms/image-edit-model';
-export {ImageGallery} from './forms/ImageGallery';
+export { ImageGallery } from './forms/ImageGallery';
