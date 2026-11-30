@@ -35,3 +35,6 @@ apps/web/.pages-public/
 
 # Portable Git history exports
 *.bundle
+
+# Generated design hook cache
+.impeccable/
