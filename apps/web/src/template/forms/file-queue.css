@@ -1,3 +1,128 @@
-.ds-file-queue{display:grid;gap:12px;min-width:0}.ds-queue-header,.ds-queue-job-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ds-queue-header>div:first-child,.ds-queue-job-heading>div:first-child{display:grid;gap:4px;min-width:0;flex:1}.ds-queue-job-heading bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-queue-header small,.ds-queue-job small,.ds-queue-note{color:var(--muted)}.ds-queue-concurrency,.ds-queue-priority{display:flex;align-items:center;gap:8px}.ds-queue-concurrency .tpl-input-group,.ds-queue-priority .tpl-input-group{width:130px}.ds-queue-job{display:grid;gap:10px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:var(--tpl-control-radius);background:var(--surface)}.ds-queue-job code{display:block;overflow-wrap:anywhere;font-size:12px;color:var(--muted);background:var(--surface-2);padding:8px;border-radius:6px}.ds-queue-job-heading .tpl-row{flex-shrink:0;gap:3px}.ds-queue-priority{justify-content:flex-start;font-size:.8rem}.queue-toolbar{display:flex;flex-wrap:wrap;gap:8px}
-.ds-queue-storage{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-radius:var(--tpl-control-radius)}.ds-queue-storage>div:first-child{display:grid;gap:4px}.ds-queue-storage small{color:var(--muted)}
-.ds-file-inspector{max-height:90dvh;overflow:auto}.ds-file-inspector dl{display:grid;gap:6px;min-width:0}.ds-file-inspector dl>div{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,2fr);gap:8px}.ds-file-inspector dt{color:var(--muted)}.ds-file-inspector dd{margin:0;overflow-wrap:anywhere}.ds-file-inspector img,.ds-file-inspector video{max-width:100%;max-height:42dvh;object-fit:contain;margin-inline:auto}.ds-file-inspector pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30dvh;overflow:auto;background:var(--surface-2);padding:10px;border-radius:var(--tpl-control-radius)}.ds-file-download{display:flex;gap:6px;align-items:center;color:var(--accent)}
+.ds-file-queue {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ds-queue-header,
+.ds-queue-job-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ds-queue-header > div:first-child,
+.ds-queue-job-heading > div:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.ds-queue-job-heading bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-queue-header small,
+.ds-queue-job small,
+.ds-queue-note {
+  color: var(--muted);
+}
+.ds-queue-concurrency,
+.ds-queue-priority {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-queue-concurrency .tpl-input-group,
+.ds-queue-priority .tpl-input-group {
+  width: 130px;
+}
+.ds-queue-job {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--tpl-control-radius);
+  background: var(--surface);
+}
+.ds-queue-job code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 8px;
+  border-radius: 6px;
+}
+.ds-queue-job-heading .tpl-row {
+  flex-shrink: 0;
+  gap: 3px;
+}
+.ds-queue-priority {
+  justify-content: flex-start;
+  font-size: 0.8rem;
+}
+.queue-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ds-queue-storage {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--tpl-control-radius);
+}
+.ds-queue-storage > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.ds-queue-storage small {
+  color: var(--muted);
+}
+.ds-file-inspector {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.ds-file-inspector dl {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.ds-file-inspector dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: 8px;
+}
+.ds-file-inspector dt {
+  color: var(--muted);
+}
+.ds-file-inspector dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ds-file-inspector img,
+.ds-file-inspector video {
+  max-width: 100%;
+  max-height: 42dvh;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.ds-file-inspector pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 30dvh;
+  overflow: auto;
+  background: var(--surface-2);
+  padding: 10px;
+  border-radius: var(--tpl-control-radius);
+}
+.ds-file-download {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--accent);
+}

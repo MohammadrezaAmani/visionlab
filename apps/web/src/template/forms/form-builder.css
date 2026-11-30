@@ -1,15 +1,192 @@
-.form-builder,.builder-field-list,.builder-field-body,.builder-options,.builder-nested,.builder-preview{display:grid;gap:12px;min-width:0}
-.builder-header,.builder-step>header,.builder-field>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-.builder-header h2{margin:0;font-size:20px}.builder-header p{color:var(--muted);font-size:13px;line-height:1.7;margin:4px 0 0}
-.form-builder label{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--muted)}
-.builder-actions{display:flex;align-items:center;gap:3px;flex:0 0 auto}.builder-step{padding:14px;border:1px solid var(--border);border-radius:var(--tpl-control-radius);background:var(--surface);display:grid;gap:12px;min-width:0}
-.builder-step>header>label{flex:1}.builder-field{border:1px solid var(--border);border-radius:var(--tpl-control-radius);background:var(--surface-2);min-width:0}
-.builder-field>header{padding:6px 8px;gap:4px}.builder-field-title[data-slot="button"]{display:grid;justify-items:start;flex:1;min-width:0;white-space:normal;text-align:start;height:auto;padding:8px;gap:3px}
-.builder-field-title span,.builder-field-title small{overflow-wrap:anywhere;max-width:100%;min-width:0}.builder-field-title small{font-size:11px;color:var(--muted);font-weight:400}
-.builder-field-body{padding:12px;border-block-start:1px solid var(--border)}.builder-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.builder-flags{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.builder-flags label{display:flex;align-items:center;gap:7px;color:var(--text)}
-.builder-option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
-.builder-options,.builder-nested{border:1px solid var(--border);border-radius:8px;padding:10px}.builder-nested{border-inline-start:3px solid var(--accent)}
-@media(max-width:600px){.builder-header{align-items:stretch;flex-direction:column}.builder-grid{grid-template-columns:1fr}.builder-step{padding:8px}.builder-field-body{padding:8px}.builder-field-title[data-slot="button"]{padding:5px}.builder-actions [data-tpl-size="icon"]{width:32px;height:36px;min-width:32px;min-height:36px}.builder-nested{padding:7px}}
+.form-builder,
+.builder-field-list,
+.builder-field-body,
+.builder-options,
+.builder-nested,
+.builder-preview {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.builder-header,
+.builder-step > header,
+.builder-field > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.builder-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.builder-header p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 4px 0 0;
+}
+.form-builder label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.builder-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.builder-step {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--tpl-control-radius);
+  background: var(--surface);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.builder-step > header > label {
+  flex: 1;
+}
+.builder-field {
+  border: 1px solid var(--border);
+  border-radius: var(--tpl-control-radius);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.builder-field > header {
+  padding: 6px 8px;
+  gap: 4px;
+}
+.builder-field-title[data-slot='button'] {
+  display: grid;
+  justify-items: start;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  text-align: start;
+  height: auto;
+  padding: 8px;
+  gap: 3px;
+}
+.builder-field-title span,
+.builder-field-title small {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+}
+.builder-field-title small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.builder-field-body {
+  padding: 12px;
+  border-block-start: 1px solid var(--border);
+}
+.builder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.builder-flags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.builder-flags label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+}
+.builder-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.builder-options,
+.builder-nested {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+.builder-nested {
+  border-inline-start: 3px solid var(--accent);
+}
+@media (max-width: 600px) {
+  .builder-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .builder-grid {
+    grid-template-columns: 1fr;
+  }
+  .builder-step {
+    padding: 8px;
+  }
+  .builder-field-body {
+    padding: 8px;
+  }
+  .builder-field-title[data-slot='button'] {
+    padding: 5px;
+  }
+  .builder-actions [data-tpl-size='icon'] {
+    width: 32px;
+    height: 36px;
+    min-width: 32px;
+    min-height: 36px;
+  }
+  .builder-nested {
+    padding: 7px;
+  }
+}
 
-.ds-rule-editor-body{display:grid;gap:8px;margin-block-start:10px}.ds-rule-card{border:1px solid var(--border);padding:10px;border-radius:var(--tpl-control-radius);min-width:0}.ds-rule-card>header{display:flex;justify-content:space-between;align-items:center;gap:8px}.ds-rule-expression{display:grid;gap:8px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:8px;margin-block-start:8px}.ds-rule-literal,.ds-rule-binary,.ds-rule-group{display:grid;gap:8px;min-width:0}.ds-rule-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:start}.ds-rule-expression .ds-rule-expression{background:color-mix(in srgb,var(--surface-2) 50%,transparent)}
+.ds-rule-editor-body {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 10px;
+}
+.ds-rule-card {
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: var(--tpl-control-radius);
+  min-width: 0;
+}
+.ds-rule-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ds-rule-expression {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-block-start: 8px;
+}
+.ds-rule-literal,
+.ds-rule-binary,
+.ds-rule-group {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ds-rule-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: start;
+}
+.ds-rule-expression .ds-rule-expression {
+  background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+}
