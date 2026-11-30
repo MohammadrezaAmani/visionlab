@@ -1,9 +1,9 @@
-import type { WorkerProfile } from "@youtv/shared";
-import { instagramFetchUrl, proxyDownloadUrl } from "@/lib/proxy";
+import type { WorkerProfile } from '@youtv/shared';
+import { instagramFetchUrl, proxyDownloadUrl } from '@/lib/proxy';
 
 export type InstagramAsset = {
   id: string;
-  kind: "image" | "video";
+  kind: 'image' | 'video';
   url: string;
   thumbnail: string;
   filename: string;
@@ -21,15 +21,15 @@ export type InstagramPost = {
 function safeName(value: string): string {
   return (
     value
-      .normalize("NFKC")
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
-      .replace(/\s+/g, " ")
+      .normalize('NFKC')
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+      .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 120) || "instagram-media"
+      .slice(0, 120) || 'instagram-media'
   );
 }
 function parseBalancedJson(source: string, start: number): unknown | null {
-  if (source[start] !== "{") return null;
+  if (source[start] !== '{') return null;
   let depth = 0,
     quoted = false,
     escaped = false;
@@ -37,7 +37,7 @@ function parseBalancedJson(source: string, start: number): unknown | null {
     const c = source[i]!;
     if (quoted) {
       if (escaped) escaped = false;
-      else if (c === "\\") escaped = true;
+      else if (c === '\\') escaped = true;
       else if (c === '"') quoted = false;
       continue;
     }
@@ -45,8 +45,8 @@ function parseBalancedJson(source: string, start: number): unknown | null {
       quoted = true;
       continue;
     }
-    if (c === "{") depth++;
-    else if (c === "}" && --depth === 0) {
+    if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) {
       try {
         return JSON.parse(source.slice(start, i + 1));
       } catch {
@@ -58,11 +58,11 @@ function parseBalancedJson(source: string, start: number): unknown | null {
 }
 function jsonCandidates(html: string): unknown[] {
   const candidates: unknown[] = [];
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  for (const script of Array.from(doc.querySelectorAll("script"))) {
-    const text = script.textContent?.trim() || "";
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  for (const script of Array.from(doc.querySelectorAll('script'))) {
+    const text = script.textContent?.trim() || '';
     if (!text) continue;
-    if (text.startsWith("{")) {
+    if (text.startsWith('{')) {
       try {
         candidates.push(JSON.parse(text));
         continue;
@@ -71,14 +71,14 @@ function jsonCandidates(html: string): unknown[] {
       }
     }
     const markers = [
-      "window._sharedData =",
-      "window.__additionalDataLoaded(",
+      'window._sharedData =',
+      'window.__additionalDataLoaded(',
       '"xdt_shortcode_media":',
     ];
     for (const marker of markers) {
       const index = text.indexOf(marker);
       if (index < 0) continue;
-      const start = text.indexOf("{", index + marker.length);
+      const start = text.indexOf('{', index + marker.length);
       if (start >= 0) {
         const parsed = parseBalancedJson(text, start);
         if (parsed) candidates.push(parsed);
@@ -117,12 +117,12 @@ function extractAssets(
   const seen = new Set<string>();
   const add = (
     urlValue: unknown,
-    kind: "image" | "video",
+    kind: 'image' | 'video',
     width = 0,
     height = 0,
-    thumbnail = "",
+    thumbnail = '',
   ) => {
-    if (typeof urlValue !== "string" || !urlValue.startsWith("https://"))
+    if (typeof urlValue !== 'string' || !urlValue.startsWith('https://'))
       return;
     let url: string;
     try {
@@ -139,12 +139,12 @@ function extractAssets(
       thumbnail: thumbnail || url,
       width: Number(width) || 0,
       height: Number(height) || 0,
-      filename: `instagram-${assets.length + 1}.${kind === "video" ? "mp4" : "jpg"}`,
+      filename: `instagram-${assets.length + 1}.${kind === 'video' ? 'mp4' : 'jpg'}`,
     });
   };
   const visited = new WeakSet<object>();
   const walk = (value: unknown, depth = 0) => {
-    if (depth > 32 || !value || typeof value !== "object") return;
+    if (depth > 32 || !value || typeof value !== 'object') return;
     if (visited.has(value as object)) return;
     visited.add(value as object);
     if (Array.isArray(value)) {
@@ -167,20 +167,20 @@ function extractAssets(
     if (video?.url) {
       add(
         video.url,
-        "video",
+        'video',
         video.width,
         video.height,
-        node.display_url || node.thumbnail_src || "",
+        node.display_url || node.thumbnail_src || '',
       );
       return;
     }
-    if (typeof node.video_url === "string") {
+    if (typeof node.video_url === 'string') {
       add(
         node.video_url,
-        "video",
+        'video',
         node.original_width,
         node.original_height,
-        node.display_url || "",
+        node.display_url || '',
       );
       return;
     }
@@ -190,51 +190,51 @@ function extractAssets(
         node.thumbnail_resources,
     );
     if (image?.url) {
-      add(image.url, "image", image.width, image.height);
+      add(image.url, 'image', image.width, image.height);
       return;
     }
     if (
-      typeof node.display_url === "string" &&
-      node.display_url.startsWith("https://")
+      typeof node.display_url === 'string' &&
+      node.display_url.startsWith('https://')
     ) {
       add(
         node.display_url,
-        "image",
+        'image',
         node.dimensions?.width,
         node.dimensions?.height,
       );
       return;
     }
     if (
-      typeof node.src === "string" &&
-      node.src.startsWith("https://") &&
-      /image/i.test(String(node.mime_type || ""))
+      typeof node.src === 'string' &&
+      node.src.startsWith('https://') &&
+      /image/i.test(String(node.mime_type || ''))
     )
-      add(node.src, "image");
+      add(node.src, 'image');
     for (const child of Object.values(node)) walk(child, depth + 1);
   };
   for (const payload of payloads) walk(payload);
   if (!assets.length) {
-    const doc = new DOMParser().parseFromString(html, "text/html");
+    const doc = new DOMParser().parseFromString(html, 'text/html');
     const video = doc
       .querySelector(
         'meta[property="og:video:secure_url"],meta[property="og:video"]',
       )
-      ?.getAttribute("content");
+      ?.getAttribute('content');
     const image = doc
       .querySelector('meta[property="og:image"]')
-      ?.getAttribute("content");
-    if (video) add(video, "video", 0, 0, image || "");
-    else if (image) add(image, "image");
+      ?.getAttribute('content');
+    if (video) add(video, 'video', 0, 0, image || '');
+    else if (image) add(image, 'image');
   }
   return assets;
 }
 
 function extractCaptionFromPayloads(payloads: unknown[]): string {
   const visited = new WeakSet<object>();
-  let caption = "";
+  let caption = '';
   const walk = (value: unknown, depth = 0) => {
-    if (caption || depth > 32 || !value || typeof value !== "object") return;
+    if (caption || depth > 32 || !value || typeof value !== 'object') return;
     if (visited.has(value as object)) return;
     visited.add(value as object);
     if (Array.isArray(value)) {
@@ -249,7 +249,7 @@ function extractCaptionFromPayloads(payloads: unknown[]): string {
       node.accessibility_caption,
     ];
     const found = candidates.find(
-      (item) => typeof item === "string" && item.trim(),
+      (item) => typeof item === 'string' && item.trim(),
     );
     if (found) {
       caption = String(found).trim();
@@ -262,9 +262,9 @@ function extractCaptionFromPayloads(payloads: unknown[]): string {
 }
 function extractAuthorFromPayloads(payloads: unknown[]): string {
   const visited = new WeakSet<object>();
-  let author = "";
+  let author = '';
   const walk = (value: unknown, depth = 0) => {
-    if (author || depth > 32 || !value || typeof value !== "object") return;
+    if (author || depth > 32 || !value || typeof value !== 'object') return;
     if (visited.has(value as object)) return;
     visited.add(value as object);
     if (Array.isArray(value)) {
@@ -277,7 +277,7 @@ function extractAuthorFromPayloads(payloads: unknown[]): string {
       node.user?.username ||
       node.owner?.full_name ||
       node.user?.full_name;
-    if (typeof candidate === "string" && candidate.trim()) {
+    if (typeof candidate === 'string' && candidate.trim()) {
       author = candidate.trim();
       return;
     }
@@ -288,24 +288,24 @@ function extractAuthorFromPayloads(payloads: unknown[]): string {
 }
 export function extractInstagramPostHtml(
   html: string,
-  canonical = "https://www.instagram.com/p/unknown/",
+  canonical = 'https://www.instagram.com/p/unknown/',
 ): InstagramPost | null {
   const payloads = jsonCandidates(html);
   const assets = extractAssets(payloads, html, canonical);
-  const doc = new DOMParser().parseFromString(html, "text/html");
+  const doc = new DOMParser().parseFromString(html, 'text/html');
   const caption =
     extractCaptionFromPayloads(payloads) ||
     doc
       .querySelector('meta[property="og:description"]')
-      ?.getAttribute("content") ||
-    "";
+      ?.getAttribute('content') ||
+    '';
   const thumbnail =
-    doc.querySelector('meta[property="og:image"]')?.getAttribute("content") ||
+    doc.querySelector('meta[property="og:image"]')?.getAttribute('content') ||
     assets[0]?.thumbnail ||
-    "";
+    '';
   const title =
-    doc.querySelector('meta[property="og:title"]')?.getAttribute("content") ||
-    "";
+    doc.querySelector('meta[property="og:title"]')?.getAttribute('content') ||
+    '';
   if (
     !assets.length &&
     (/log\s*in|sign\s*up/i.test(title) || (!caption && !thumbnail))
@@ -315,7 +315,7 @@ export function extractInstagramPostHtml(
     extractAuthorFromPayloads(payloads) ||
     caption.match(/(?:by|from)\s+([^·]+)/i)?.[1]?.trim() ||
     title.match(/^([^(:]+)/)?.[1]?.trim() ||
-    "";
+    '';
   return { url: canonical, caption, author, thumbnail, assets };
 }
 
@@ -329,15 +329,19 @@ export async function resolveInstagramPost(
     /^\/(p|reel|tv)\/([A-Za-z0-9_-]+)\/?$/,
   );
   if (!path)
-    throw new Error("آدرس باید مربوط به Post، Reel یا IGTV عمومی باشد");
+    throw new Error('آدرس باید مربوط به Post، Reel یا IGTV عمومی باشد');
   const canonical = `https://www.instagram.com/${path[1]}/${path[2]}/`;
-  let html = "",
-    lastError = "";
-  for (const variant of ["json", "html", "embed"] as const) {
+  let html = '',
+    lastError = '';
+  for (const variant of ['json', 'html', 'embed'] as const) {
     try {
       const response = await fetch(
-        instagramFetchUrl(worker, variant === "embed" ? `${canonical}embed/` : canonical, variant === "json"),
-        { credentials: "omit", cache: "no-store", signal },
+        instagramFetchUrl(
+          worker,
+          variant === 'embed' ? `${canonical}embed/` : canonical,
+          variant === 'json',
+        ),
+        { credentials: 'omit', cache: 'no-store', signal },
       );
       if (!response.ok) {
         lastError = `Instagram HTTP ${response.status}`;
@@ -345,9 +349,9 @@ export async function resolveInstagramPost(
       }
       html = await response.text();
       if (html.length > 8_000_000)
-        throw new Error("Instagram page is too large");
-      const contentType = response.headers.get("Content-Type") || "";
-      if (contentType.includes("application/json")) {
+        throw new Error('Instagram page is too large');
+      const contentType = response.headers.get('Content-Type') || '';
+      if (contentType.includes('application/json')) {
         try {
           const payload = JSON.parse(html);
           const assets = extractAssets([payload], html, canonical);
@@ -356,7 +360,7 @@ export async function resolveInstagramPost(
               url: canonical,
               caption: extractCaptionFromPayloads([payload]),
               author: extractAuthorFromPayloads([payload]),
-              thumbnail: assets[0]?.thumbnail || "",
+              thumbnail: assets[0]?.thumbnail || '',
               assets,
             };
         } catch {
@@ -368,16 +372,16 @@ export async function resolveInstagramPost(
     } catch (error) {
       signal?.throwIfAborted();
       lastError =
-        error instanceof Error ? error.message : "Instagram request failed";
+        error instanceof Error ? error.message : 'Instagram request failed';
     }
   }
   if (/login|challenge|consent|rate.?limit/i.test(html + lastError))
     throw new Error(
-      "این محتوای Instagram برای دسترسی عمومی در دسترس نیست یا Instagram درخواست را محدود کرده است. محتوای خصوصی یا نیازمند ورود پشتیبانی نمی‌شود.",
+      'این محتوای Instagram برای دسترسی عمومی در دسترس نیست یا Instagram درخواست را محدود کرده است. محتوای خصوصی یا نیازمند ورود پشتیبانی نمی‌شود.',
     );
   throw new Error(
     lastError ||
-      "رسانه‌ای از صفحه عمومی Instagram استخراج نشد؛ ممکن است صفحه نیازمند ورود یا محافظت ضدربات باشد",
+      'رسانه‌ای از صفحه عمومی Instagram استخراج نشد؛ ممکن است صفحه نیازمند ورود یا محافظت ضدربات باشد',
   );
 }
 

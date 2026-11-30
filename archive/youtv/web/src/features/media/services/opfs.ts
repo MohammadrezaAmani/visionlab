@@ -1,4 +1,4 @@
-import { fileWriteBytes } from "./byteStream.ts";
+import { fileWriteBytes } from './byteStream.ts';
 
 export type TempFile = {
   handle: FileSystemFileHandle;
@@ -10,9 +10,7 @@ type OpfsStorage = StorageManager & {
   getDirectory?: () => Promise<FileSystemDirectoryHandle>;
 };
 
-export async function createTempFile(
-  prefix = "media",
-): Promise<{
+export async function createTempFile(prefix = 'media'): Promise<{
   handle: FileSystemFileHandle;
   remove: () => Promise<void>;
 } | null> {
@@ -21,10 +19,10 @@ export async function createTempFile(
       ?.getDirectory;
     if (!getDirectory) return null;
     const root = await getDirectory.call(navigator.storage);
-    const directory = await root.getDirectoryHandle("youtv-media-temp", {
+    const directory = await root.getDirectoryHandle('youtv-media-temp', {
       create: true,
     });
-    const name = `${prefix.replace(/[^a-z0-9_-]/gi, "_").slice(0, 24)}-${crypto.randomUUID()}.tmp`;
+    const name = `${prefix.replace(/[^a-z0-9_-]/gi, '_').slice(0, 24)}-${crypto.randomUUID()}.tmp`;
     const handle = await directory.getFileHandle(name, { create: true });
     return {
       handle,
@@ -50,7 +48,7 @@ export async function writeStreamToTempFile(
   const temp = await createTempFile(prefix);
   if (!temp)
     throw new Error(
-      "Origin Private File System is unavailable in this browser",
+      'Origin Private File System is unavailable in this browser',
     );
   let writable: FileSystemWritableFileStream;
   try {
@@ -63,11 +61,11 @@ export async function writeStreamToTempFile(
   const abort = () => {
     void reader.cancel(signal?.reason).catch(() => undefined);
   };
-  signal?.addEventListener("abort", abort, { once: true });
+  signal?.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
       if (signal?.aborted)
-        throw signal.reason || new DOMException("Aborted", "AbortError");
+        throw signal.reason || new DOMException('Aborted', 'AbortError');
       const { done, value } = await reader.read();
       signal?.throwIfAborted();
       if (done) break;
@@ -88,7 +86,7 @@ export async function writeStreamToTempFile(
     await temp.remove();
     throw error;
   } finally {
-    signal?.removeEventListener("abort", abort);
+    signal?.removeEventListener('abort', abort);
     reader.releaseLock();
   }
 }
@@ -142,11 +140,11 @@ export async function writeStreamToExistingTempFile(
   const abort = () => {
     void reader.cancel(signal?.reason).catch(() => undefined);
   };
-  signal?.addEventListener("abort", abort, { once: true });
+  signal?.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
       if (signal?.aborted)
-        throw signal.reason || new DOMException("Aborted", "AbortError");
+        throw signal.reason || new DOMException('Aborted', 'AbortError');
       const { done, value } = await reader.read();
       signal?.throwIfAborted();
       if (done) break;
@@ -167,7 +165,7 @@ export async function writeStreamToExistingTempFile(
     await temp.remove();
     throw error;
   } finally {
-    signal?.removeEventListener("abort", abort);
+    signal?.removeEventListener('abort', abort);
     reader.releaseLock();
   }
 }

@@ -1,5 +1,5 @@
-import { createTempFile } from "./opfs.ts";
-import { fileWriteBytes } from "./byteStream.ts";
+import { createTempFile } from './opfs.ts';
+import { fileWriteBytes } from './byteStream.ts';
 
 export type DownloadProgress = {
   loaded: number;
@@ -27,30 +27,30 @@ const FALLBACK_MAX_BYTES = 350 * 1024 * 1024;
 function safeFilename(value: string): string {
   return (
     value
-      .normalize("NFKC")
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
-      .replace(/\s+/g, " ")
-      .replace(/^\.+/, "")
+      .normalize('NFKC')
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_')
+      .replace(/\s+/g, ' ')
+      .replace(/^\.+/, '')
       .trim()
-      .slice(0, 160) || "download.bin"
+      .slice(0, 160) || 'download.bin'
   );
 }
 function safeArchivePath(value: string): string {
   return (
     value
-      .split("/")
+      .split('/')
       .map((part) => safeFilename(part))
       .filter(Boolean)
-      .join("/") || "file.bin"
+      .join('/') || 'file.bin'
   );
 }
 export function triggerBlobDownload(blob: Blob, filename: string): void {
   const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
+  const anchor = document.createElement('a');
   anchor.href = objectUrl;
   anchor.download = safeFilename(filename);
-  anchor.rel = "noopener";
-  anchor.style.display = "none";
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -80,14 +80,14 @@ async function createSink(filename: string): Promise<Sink> {
       // Fall back to OPFS, but never ignore an explicit picker cancellation.
       if (
         !(error instanceof DOMException) ||
-        !["SecurityError", "NotAllowedError"].includes(error.name)
+        !['SecurityError', 'NotAllowedError'].includes(error.name)
       )
         throw error;
     }
   }
   // Safari/iOS does not expose showSaveFilePicker. Prefer OPFS so large ZIPs and
   // YouTube streams do not accumulate in JS memory before the browser download.
-  const temp = await createTempFile("download");
+  const temp = await createTempFile('download');
   if (temp) {
     let writable: FileSystemWritableFileStream;
     try {
@@ -119,13 +119,13 @@ async function createSink(filename: string): Promise<Sink> {
       size += chunk.byteLength;
       if (size > FALLBACK_MAX_BYTES)
         throw new Error(
-          "این مرورگر ذخیره‌سازی جریانی فایل بزرگ یا OPFS را پشتیبانی نمی‌کند؛ از Chrome/Edge دسکتاپ استفاده کن.",
+          'این مرورگر ذخیره‌سازی جریانی فایل بزرگ یا OPFS را پشتیبانی نمی‌کند؛ از Chrome/Edge دسکتاپ استفاده کن.',
         );
       chunks.push(new Uint8Array(chunk));
     },
     close: async () =>
       triggerBlobDownload(
-        new Blob(chunks, { type: "application/octet-stream" }),
+        new Blob(chunks, { type: 'application/octet-stream' }),
         filename,
       ),
     abort: async () => {
@@ -148,14 +148,14 @@ async function streamToSink(
   const abort = () => {
     void reader.cancel(signal?.reason).catch(() => undefined);
   };
-  signal?.addEventListener("abort", abort, { once: true });
+  signal?.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
       if (signal?.aborted)
-        throw signal.reason || new DOMException("Aborted", "AbortError");
+        throw signal.reason || new DOMException('Aborted', 'AbortError');
       const { done, value } = await reader.read();
       if (signal?.aborted)
-        throw signal.reason || new DOMException("Aborted", "AbortError");
+        throw signal.reason || new DOMException('Aborted', 'AbortError');
       if (done) break;
       if (value) {
         await sink.write(value);
@@ -167,7 +167,7 @@ async function streamToSink(
     await reader.cancel(error).catch(() => undefined);
     throw error;
   } finally {
-    signal?.removeEventListener("abort", abort);
+    signal?.removeEventListener('abort', abort);
     reader.releaseLock();
   }
 }
@@ -198,11 +198,11 @@ export async function downloadUrl(
   // Keep direct attachment navigation for browsers without the File System API:
   // the Worker streams the file and supplies Content-Disposition.
   if (!(window as FilePickerWindow).showSaveFilePicker) {
-    const anchor = document.createElement("a");
+    const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = safeFilename(filename);
-    anchor.rel = "noopener";
-    anchor.style.display = "none";
+    anchor.rel = 'noopener';
+    anchor.style.display = 'none';
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -219,15 +219,15 @@ export async function downloadUrl(
   const sink = await createSink(filename);
   try {
     const response = await fetch(url, {
-      credentials: "omit",
-      cache: "no-store",
+      credentials: 'omit',
+      cache: 'no-store',
       signal,
     });
     if (!response.ok)
       throw new Error(`Download failed: HTTP ${response.status}`);
     if (!response.body)
-      throw new Error("Download response has no readable body");
-    const total = Number(response.headers.get("Content-Length")) || null;
+      throw new Error('Download response has no readable body');
+    const total = Number(response.headers.get('Content-Length')) || null;
     await streamToSink(
       response.body,
       sink,
@@ -270,7 +270,7 @@ export async function downloadStreamFactory(
   const sink = await createSink(filename);
   try {
     if (signal?.aborted)
-      throw signal.reason || new DOMException("Aborted", "AbortError");
+      throw signal.reason || new DOMException('Aborted', 'AbortError');
     const stream = await open();
     await streamToSink(stream, sink, onProgress, filename, total, 1, 1, signal);
     signal?.throwIfAborted();
@@ -293,13 +293,13 @@ export async function downloadZipLazy(
   let zip: any;
   const usedPaths = new Set<string>();
   try {
-    const { Zip, ZipPassThrough } = await import("fflate");
+    const { Zip, ZipPassThrough } = await import('fflate');
     const entries = await buildEntries(signal);
     if (!entries.length)
-      throw new Error("هیچ فایلی برای دانلود انتخاب نشده است");
+      throw new Error('هیچ فایلی برای دانلود انتخاب نشده است');
     if (entries.length > 65000)
       throw new Error(
-        "ZIP32 supports at most 65000 entries; split this download into batches.",
+        'ZIP32 supports at most 65000 entries; split this download into batches.',
       );
     zip = new Zip((error, data) => {
       if (error) {
@@ -310,15 +310,15 @@ export async function downloadZipLazy(
     });
     for (let index = 0; index < entries.length; index++) {
       if (signal?.aborted)
-        throw signal.reason || new DOMException("Aborted", "AbortError");
+        throw signal.reason || new DOMException('Aborted', 'AbortError');
       const entry = entries[index]!;
       let path = safeArchivePath(entry.filename);
       let count = 2;
       const original = path;
       while (usedPaths.has(path)) {
-        const dot = original.lastIndexOf(".");
+        const dot = original.lastIndexOf('.');
         path =
-          dot > original.lastIndexOf("/")
+          dot > original.lastIndexOf('/')
             ? `${original.slice(0, dot)}-${count++}${original.slice(dot)}`
             : `${original}-${count++}`;
       }
@@ -330,14 +330,14 @@ export async function downloadZipLazy(
       const abort = () => {
         void reader.cancel(signal?.reason).catch(() => undefined);
       };
-      signal?.addEventListener("abort", abort, { once: true });
+      signal?.addEventListener('abort', abort, { once: true });
       try {
         while (true) {
           if (signal?.aborted)
-            throw signal.reason || new DOMException("Aborted", "AbortError");
+            throw signal.reason || new DOMException('Aborted', 'AbortError');
           const { done, value } = await reader.read();
           if (signal?.aborted)
-            throw signal.reason || new DOMException("Aborted", "AbortError");
+            throw signal.reason || new DOMException('Aborted', 'AbortError');
           if (done) break;
           if (value) {
             file.push(value);
@@ -346,7 +346,7 @@ export async function downloadZipLazy(
             loaded += value.byteLength;
             if (loaded > 3_900_000_000)
               throw new Error(
-                "ZIP32 size limit reached; split the download into smaller archives.",
+                'ZIP32 size limit reached; split the download into smaller archives.',
               );
             onProgress({
               loaded,
@@ -361,7 +361,7 @@ export async function downloadZipLazy(
         await reader.cancel(error).catch(() => undefined);
         throw error;
       } finally {
-        signal?.removeEventListener("abort", abort);
+        signal?.removeEventListener('abort', abort);
         reader.releaseLock();
       }
       file.push(new Uint8Array(0), true);
